@@ -1,22 +1,17 @@
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
 #tbr em,#wsk{display:none}
+.wonly{display:none}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 /* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
-body.tbon #tbr{left:auto;right:22px;top:auto;bottom:22px;width:88px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:12px 8px;border-radius:32px}
+body.tbon #tbr{left:auto;right:22px;top:auto;bottom:22px;width:88px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:10px;border-radius:32px}
 body.tbon #tbr .tbp,body.tbon #tbr::before{display:none}
 body.tbon #tbr button,body.tbon #tbr button.on{flex:none;width:100%!important;height:74px!important;padding:0!important;border-radius:22px!important;grid-template-rows:54px 16px;align-content:start;transition:background .2s}
 body.tbon #tbr button.on{background:rgba(255,255,255,.82)!important;box-shadow:0 2px 8px rgba(60,45,20,.12)!important}
 body.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!important}
 body.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;margin-top:-2px;color:#5a4e40;white-space:nowrap}
 body.tbon #tbr button.on em{color:#2a2620}
-body.tbon #wsk{display:flex;position:fixed;right:22px;bottom:444px;width:88px;box-sizing:border-box;z-index:54;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 12px;border-radius:28px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);pointer-events:none}
+body.tbon #wsk{display:flex;position:fixed;right:22px;bottom:440px;width:88px;box-sizing:border-box;z-index:54;flex-direction:column;align-items:center;padding:10px;border-radius:28px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);pointer-events:none}
 body.tbon #wsk .fl{width:56px;height:64px}body.tbon #wsk .fl svg{display:block;width:100%;height:100%}
-body.tbon #wsk b{font-size:11.5px;font-weight:800;color:#6f6656;line-height:1.2;text-align:center;white-space:nowrap}
-body.tbon #wsk .fl.on+b{color:#e8493d}
-body.tbon #wsk .wd{display:flex;gap:3px}
-body.tbon #wsk .wd i{width:8px;height:8px;border-radius:50%;border:1.5px solid #d9cfbd;box-sizing:border-box}
-body.tbon #wsk .wd i.on{background:#e8493d;border-color:#e8493d}
-body.tbon #wsk .wd i.td:not(.on){border-color:#e8493d}
 body.tbon #app .kb>.card.stk{display:none}
 /* 본문: 제목 · 버튼형 칩 · D-day · 피드백을 한 줄로 */
 body.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 140px 56px 44px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
@@ -43,4 +38,16 @@ body.tbon #app .kb:has(>.pfh2)>*{grid-column:2}
 body.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:26px;margin:0}
 /* 소식 · 전체 통계 */
 body.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)){max-width:900px}
+/* 하단 여백: 탭마다 요약 위젯 */
+body.tbon #app .wonly{display:block}
+body.tbon #app .wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.2fr);gap:20px;margin-top:30px;align-items:start}
+body.tbon #app .wx .sec,body.tbon #app .wl .sec{margin-top:0!important}
+body.tbon #app .wl{margin-top:20px}
+body.tbon #app .xcn{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:0}
+body.tbon #app .xcn i{font-style:normal;font-size:44px;line-height:1}
+body.tbon #app .xcn b{display:block;font-size:26px;color:#c8423b;line-height:1.2}
+body.tbon #app .xcn small{font-size:13px;color:var(--mut)}
+body.tbon #app .wx .wk4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.tbon #app .wx .wk4 .card{padding:12px 10px}
+body.tbon #app .wx .wk4 b{font-size:18px}
 }

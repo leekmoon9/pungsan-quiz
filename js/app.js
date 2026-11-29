@@ -275,9 +275,13 @@ const DD_EX='2026-12-07',DD_END='2026-12-11',DD_NAME='기말고사';
 function ddayHTML(t=dkey()){const u=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
  if(t>DD_END)return '';const n=u(DD_EX)-u(t),day=n<=0;
  return `<div class="dd${day?' dy':''}" role="img" aria-label="${DD_NAME} ${day?'당일':n+'일 남음'}">${GTXT(day?'D-DAY':'D-'+n,1.5)}</div>`}
+function xmCd(){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5,y=n.getFullYear(),xm=Date.UTC(y,11,25)/864e5,ny=Date.UTC(y+1,0,1)/864e5;let big,sm;
+ if(xm-t>0){big='D-'+(xm-t);sm='크리스마스까지'}else if(xm==t){big='메리 크리스마스!';sm='오늘은 12월 25일'}else if(ny-t>0&&n.getMonth()==11){big='D-'+(ny-t);sm='새해까지'}else{big='새해 복 많이 받으세요';sm='올해도 같이 힘내요'}
+ return `<section><h3 class="sec">크리스마스</h3><div class="card xcn"><i>🎄</i><div><b>${big}</b><small>${sm}</small></div></div></section>`}
+function wxHTML(){let w='';try{w=(window.XMS?xmCd():'')+`<section>${weekHTML()}</section><section>${recHTML()}</section>`}catch(e){}return `<div class="wonly wx">${w}</div>`}
 function homeHTML(){const ALL=SUBJ.flat(),SEL=Array.isArray(R._sel)?R._sel:[],mine=ALL.filter(([n])=>COMMON.includes(n)||SEL.includes(n)),c=KCH.home,grid=L=>`<div class="sg c2">${L.map(x=>sgCard(...x)).join('')}</div>`;
  let b=c==0?streakHTML()+pdfSec():'';
- if(c==0){b+=`<h3 class="sec">공통과목</h3>`+grid(ALL.filter(([n])=>COMMON.includes(n)));b+=`<h3 class="sec">선택과목</h3>`+(SEL.length?grid(ALL.filter(([n])=>SEL.includes(n))):`<div class="card kmt">고른 선택과목이 없어요.</div>`)}
+ if(c==0){b+=`<h3 class="sec">공통과목</h3>`+grid(ALL.filter(([n])=>COMMON.includes(n)));b+=`<h3 class="sec">선택과목</h3>`+(SEL.length?grid(ALL.filter(([n])=>SEL.includes(n))):`<div class="card kmt">고른 선택과목이 없어요.</div>`);b+=wxHTML()}
  else{const rows=c==1?SUBJ.map(row=>row.filter(([n])=>!mine.some(m=>m[0]==n))):SUBJ;let any=0;
   rows.forEach((row,ri)=>{if(!row.length)return;any=1;b+=`<h3 class="sec">${SECN[ri]}</h3>`+grid(row)});if(!any)b+=`<div class="card kmt">다른 과목이 없어요.</div>`}
  return kPage('home',kHead(`<h2 class="hwt" aria-label="풍산 학습">${HW_TITLE}</h2>${ddayHTML()}`,[['txt:피드백','피드백 보내기','fbForm(0)']],'home'),b)}
@@ -529,7 +533,7 @@ function leaderHTML(){const c=KCH.lb,L=LBC[lbKey()];let b='';
  if(!DB||!NICK)b+=`<div class="card kmt">서버에 연결되면 순위를 볼 수 있어요.</div>`;
  else if(L===undefined)b+=skMsgs(5);
  else{const my=L.findIndex(x=>x.nick==NICK),mx=(L[0]&&L[0].n)||1,ME=' <em class="lbme">나</em>';
-  b+='<div class="lbl">'+lbMe(c,L,my);  b+=`<div class="lbp">${[1,0,2].map(i=>{const x=L[i];if(!x)return `<div class="p${i+1} emp"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav"></i><b>빈 자리</b></div>`;return `<div class="p${i+1}${x.nick==NICK?' me':''}"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav" style="--avc:${avc(x.nick)};box-shadow:0 0 0 3px ${MEDAL[i]}">${esc([...x.nick][0]||'?')}</i><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><strong>${lbFmt(c,x.n)}</strong></div>`}).join('')}</div></div><div class="lbq">`;
+  b+='<div class="lbl">'+lbMe(c,L,my);  b+=`<div class="lbp">${[1,0,2].map(i=>{const x=L[i];if(!x)return `<div class="p${i+1} emp"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav"></i><b>빈 자리</b></div>`;return `<div class="p${i+1}${x.nick==NICK?' me':''}"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav" style="--avc:${avc(x.nick)};box-shadow:0 0 0 3px ${MEDAL[i]}">${esc([...x.nick][0]||'?')}</i><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><strong>${lbFmt(c,x.n)}</strong></div>`}).join('')}</div><div class="wonly wl">${(()=>{try{return recHTML()}catch(e){return ''}})()}</div></div><div class="lbq">`;
   b+=L.slice(3).map((x,i)=>`<div class="lbr${x.nick==NICK?' me':''}"><i>${i+4}</i><i class="lav sm" style="--avc:${avc(x.nick)}">${esc([...x.nick][0]||'?')}</i><div class="lbb"><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><s><u style="width:${Math.max(4,Math.round(x.n/mx*100))}%"></u></s></div>${lbFmt(c,x.n)}</div>`).join('');
   if(L.length&&L.length<4)b+=`<p class="lbfew">아직 ${L.length}명이 참여했어요. 공부할수록 순위가 채워져요.</p>`;b+='</div>'}
  let hd=kHead('<h2>리더보드</h2>',[],'lb');
@@ -1699,7 +1703,7 @@ function tbSetIcons(a){const t=document.getElementById('tbr');if(!t)return;t.que
 let WSK='';
 function wskSync(){if(!NICK){const o=document.getElementById('wsk');if(o)o.remove();WSK='';return}let w=document.getElementById('wsk');if(!w){w=document.createElement('div');w.id='wsk';w.setAttribute('aria-label','연속 학습');document.body.appendChild(w);WSK=''}
  const n=streakN(),td=dayOK(dkey()),now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let d='';for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);const k=dkey(x);d+=`<i class="${dayOK(k)?'on':''}${k==dkey(now)?' td':''}"></i>`}
- const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div><b>${td?'연속 학습 중':'오늘 학습 전'}</b><div class="wd">${d}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}}
+ const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}}
 function tabBar(){wskSync();let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
  const a=tbKey();
  if(!t){t=document.createElement('div');t.id='tbr';t.setAttribute('role','tablist');document.body.appendChild(t);

@@ -6,6 +6,7 @@
   for(let i=0;i<26;i++){const f=document.createElement('i');f.style.cssText=`--x:${rnd(0,100).toFixed(1)}%;--s:${rnd(3,6.5).toFixed(1)}px;--d:${rnd(9,17).toFixed(1)}s;--l:-${rnd(0,16).toFixed(1)}s;--w:${rnd(-40,40).toFixed(0)}px;--y:${rnd(0,95).toFixed(0)}%`;s.appendChild(f)}document.body.appendChild(s)}
  window.xsOn=snowOn;window.xsToggle=function(){try{localStorage.setItem('xs',snowOn()?'0':'1')}catch(e){}snow();if(typeof profile=='function')profile()};
  if(!window.XMS)return;document.body.classList.add('xm');
+ if(!document.getElementById('xmw')){const w=document.createElement('div');w.id='xmw';document.body.appendChild(w)}
  if(!document.getElementById('xmg')){const g=document.createElement('div');g.id='xmg';document.body.appendChild(g)}
  snow();
  const nt=()=>{const h=new Date().getHours();document.body.classList.toggle('xmn',h>=19||h<5)};nt();setInterval(nt,60000)})();
