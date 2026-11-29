@@ -1,3 +1,6 @@
+/* 관리자 기기: 스크롤 막대 숨김 (스크롤은 그대로 됨) */
+html:has(body.beta){scrollbar-width:none}
+html:has(body.beta)::-webkit-scrollbar,body.beta::-webkit-scrollbar{display:none;width:0;height:0}
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
 #tbr em,#wsk{display:none}
 .wonly{display:none}
@@ -119,6 +122,7 @@ body.beta.tbon #xtb svg{width:34px;height:34px}
 .trl2{padding:6px 14px}
 .trl2>div{display:grid;grid-template-columns:22px 14px minmax(0,1fr) 70px 46px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln,#e8dfcc)}
 .trl2>div:last-child{border-bottom:0}
+.trl2>.kmt{display:block;text-align:center;padding:18px 0;color:var(--mut);font-size:14px}
 .trl2 em{font-style:normal;font-weight:800;color:var(--mut);font-size:13px}.trl2 i{width:12px;height:12px;border-radius:50%}
 .trl2 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trl2 b u{text-decoration:none;font-size:11px;background:#fde4dc;color:#c8423b;border-radius:99px;padding:1px 7px;margin-left:4px}
 .trl2 s{display:block;height:8px;border-radius:99px;background:#efe7d6;overflow:hidden;text-decoration:none}.trl2 s u{display:block;height:100%;border-radius:99px}
@@ -140,4 +144,4 @@ body.beta #app .xtr .trm{flex:none;width:120px;filter:drop-shadow(0 6px 8px rgba
 body.beta #app .xtr .trm svg{display:block;width:100%;height:auto}
 }
 body.beta.tbon #app .xtr .trm svg{width:100%;height:auto}
-@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){body.beta:has(.trg) .qback{left:max(14px,calc(50% - 520px + 44px - 54px))}}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){body.beta:has(.trg) .qback{left:14px}body.beta main#app:has(.trg){padding-top:30px;padding-left:72px}}
