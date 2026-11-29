@@ -278,12 +278,12 @@ function ddayHTML(t=dkey()){const u=k=>{const [y,m,d]=k.split('-').map(Number);r
 // ===== 가로 화면 하단 장식 (가로 화면에서만 보여요) =====
 const XM_SLOT=[[50,38],[38,56],[62,54],[28,76],[50,74],[72,76],[20,98],[40,96],[60,98],[80,96],[30,118],[52,116],[74,118],[88,118]],XM_COL=['#e8493d','#f3cf5a','#5b8fcf','#fff','#e98ab0'];
 // ===== 풍산 공동 트리: 모두의 공부 시간이 장식이 돼요 (지금은 관리자 기기에서만 보여요) =====
-const TR_FROM='2026-11-29',TR_TO='2026-12-25',TR_UNIT=10800,TR_LV=[0,8,24,50,90,140,200,280],TR_NM=['씨앗 트리','새싹 트리','작은 트리','튼튼한 트리','반짝 트리','큰 트리','눈꽃 트리','풍산 트리'];
+const TR_FROM='2026-11-29',TR_TO='2026-12-25',TR_UNIT=10800,TR_LV=[0,5,15,30,55,85,120,160],TR_NM=['씨앗 트리','새싹 트리','작은 트리','튼튼한 트리','반짝 트리','큰 트리','눈꽃 트리','풍산 트리'];
 const TR_TI=[[44,108,38],[74,152,56],[108,200,74],[148,250,92],[190,286,110]];
 const TR_SLOTS=(()=>{const o=[];TR_TI.forEach(([ay,by,hw],t)=>{[by-15,by-42,by-68].forEach((y,r)=>{const f=(y-ay)/(by-ay);if(f<.2)return;const w=hw*f*.78,n=Math.max(1,Math.floor(w*2/27));for(let j=0;j<n;j++){const u=n==1?((t+r)%2?.28:-.28)*w:(j/(n-1)-.5)*2*w;o.push([150+u+Math.sin((t*5+r*3+j)*2.3)*2.5,y+Math.cos((t*3+r*7+j)*1.9)*2])}})});return o})();
 const TR_ORD=TR_SLOTS.map((_,i)=>i).sort((a,b)=>Math.sin(a*12.9898+4.1)*43758.5453%1-Math.sin(b*12.9898+4.1)*43758.5453%1);
 let TREE=null;
-async function treeLoad(force){if(!DB||!NICK)return;if(TREE&&!TREE.err&&!force&&Date.now()-TREE.at<45000)return;try{const {data,error}=await DB.rpc('lb_rank',Object.assign(whoP(),{p_w0:TR_FROM,p_w1:TR_TO,p_kind:'time'}));if(error)throw 0;TREE={L:Array.isArray(data)?data:[],at:Date.now()}}catch(e){if(!TREE)TREE={L:[],at:0,err:1}}}
+async function treeLoad(force){if(!DB||!NICK)return;if(TREE&&!TREE.err&&!force&&Date.now()-TREE.at<45000)return;try{const {data,error}=await DB.rpc('tree_rank',Object.assign(whoP(),{p_w0:TR_FROM,p_w1:TR_TO}));if(error)throw 0;TREE={L:Array.isArray(data)?data:[],at:Date.now()}}catch(e){if(!TREE)TREE={L:[],at:0,err:1}}}
 function trCalc(){const L=(TREE&&TREE.L)||[],per=L.map(x=>({nick:x.nick,n:x.n,k:Math.floor(x.n/TR_UNIT)})),T=per.reduce((a,x)=>a+x.k,0),sec=L.reduce((a,x)=>a+x.n,0);let lv=0;TR_LV.forEach((v,i)=>{if(T>=v)lv=i});
  const vis=Math.min(TR_SLOTS.length,Math.ceil(TR_SLOTS.length*T/TR_LV[7])),q=per.filter(x=>x.k>0),orn=[];let r=0,more=true;while(orn.length<vis&&more){more=false;for(const x of q){if(x.k>r){orn.push(x.nick);more=true;if(orn.length>=vis)break}}r++}
  return {per,T,sec,lv,orn,nx:TR_LV[lv+1]}}
@@ -318,6 +318,7 @@ function trSvg(c,mini){const lv=c.lv,m=mini?'m':'f',F=n=>(+n).toFixed(1);
  const back=(lv>=6?pine(-4,298,.8)+pine(304,296,.72):'')+(lv>=5?lamp(18)+lamp(282):'');
  const front=(lv>=1?gift(194,296,30,26,'#e45a4d','#f3cf5a'):'')+(lv>=2?gift(72,300,26,22,'#5b8fcf','#fff'):'')+(lv>=3?sack(262,316):'')+(lv>=4?snowman(30,318):'')+(lv>=5?gift(104,306,22,18,'#9a78d0','#f7e08a')+gift(168,310,24,20,'#4fa979','#fff'):'')+(lv>=6?cane(-6)+cane(296):'')+(lv>=7?gift(220,310,20,16,'#f0b24b','#e8493d')+gift(130,318,16,14,'#e98ab0','#fff'):'');
  return `<svg viewBox="-20 0 340 346" aria-hidden="true"><defs>${defs}</defs>${lv>=7?`<circle cx="150" cy="170" r="160" fill="url(#bg${m})"/>`:''}${back}<path d="M-30 324Q40 298 100 308T200 306T330 320V350H-30Z" fill="url(#gd${m})"/><ellipse cx="150" cy="306" rx="78" ry="8" fill="#3b5a7a" opacity=".16"/><rect x="136" y="280" width="28" height="28" rx="7" fill="url(#tk${m})"/>${tiers}${gl}${orn}${star}${spk}${front}</svg>`}
+addEventListener('scroll',()=>{const k=document.querySelector('#app .kt');if(k)k.classList.toggle('sc',scrollY>6)},{passive:true});
 function trDd(){const n=new Date(),y=n.getFullYear();return Math.round((Date.UTC(y,11,25)-Date.UTC(y,n.getMonth(),n.getDate()))/864e5)}
 function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),loading=!TREE,ld=c.nx?Math.min(100,Math.round((c.T-TR_LV[c.lv])/(c.nx-TR_LV[c.lv])*100)):100;
  const top=c.per.filter(x=>x.k>0).slice(0,10),mx=(top[0]&&top[0].k)||1;
@@ -1643,7 +1644,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v255';
+const APPV='v256';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
 function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
