@@ -19,6 +19,7 @@ body.beta.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!import
 body.beta.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;margin-top:-2px;color:#5a4e40;white-space:nowrap}
 body.beta.tbon #tbr button.on em{color:#2a2620}
 body.beta.tbon #wsk{display:flex;position:fixed;right:22px;bottom:calc(50vh + 213px);width:96px;height:96px;box-sizing:border-box;z-index:54;align-items:center;justify-content:center;border-radius:30px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);cursor:pointer;transition:transform .2s,box-shadow .2s}
+body.beta.tbon #app .kh .ki .kt.kfb{position:fixed;right:206px;top:max(8px,calc(50vh - 361px));width:96px;box-sizing:border-box;justify-content:center;z-index:54}
 body.beta.tbon #wsk:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(60,45,20,.2)}
 body.beta.tbon #wsk:active{transform:scale(.96)}
 body.beta.tbon #wsk.on{box-shadow:0 0 0 3px rgba(232,73,61,.35),0 8px 24px rgba(60,45,20,.14)}
