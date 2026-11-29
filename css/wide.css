@@ -1,0 +1,39 @@
+/* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
+#tbr em{display:none}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+/* 아래 탭바 → 왼쪽 메뉴 */
+body.tbon #tbr{left:20px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:88px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:12px 8px;border-radius:32px}
+body.tbon #tbr .tbp{display:none}
+body.tbon #tbr button,body.tbon #tbr button.on{flex:none;width:100%!important;height:auto!important;padding:0 0 9px!important;border-radius:22px!important;grid-template-rows:54px auto;align-content:start;transition:background .2s}
+body.tbon #tbr button.on{background:rgba(255,255,255,.82)!important;box-shadow:0 2px 8px rgba(60,45,20,.12)!important}
+body.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!important}
+body.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1.1;margin-top:-4px;color:#4a4034;white-space:nowrap}
+body.tbon #tbr button.on em{color:#2a2620}
+body.tbon #tbr::before{display:none}
+/* 본문 폭 넓히기 */
+body.tbon main#app{max-width:1260px;margin:0 auto;padding:26px 44px 56px 150px}
+body.tbon #app .kc{max-width:520px}
+body.tbon #app .kh{margin-bottom:6px}
+body.tbon #app h2.hwt svg{height:40px}
+/* 홈: 왼쪽 연속 학습 · 오른쪽 과목 카드 */
+body.tbon #app .kb{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start}
+body.tbon #app .kb:has(>.card.stk){grid-template-columns:350px minmax(0,1fr)}
+body.tbon #app .kb:has(>.card.stk)>*{grid-column:2}
+body.tbon #app .kb:has(>.card.stk)>.card.stk{grid-column:1;grid-row:1/span 12;position:sticky;top:26px;margin:0}
+body.tbon #app .kb:has(>.card.stk)>.card.stk{flex-direction:column;align-items:stretch;gap:14px;padding:22px 20px 20px}
+body.tbon #app .stk .fl{align-self:center;width:84px;height:96px}
+body.tbon #app .stk .stw>b{text-align:center;font-size:15px;margin:0 0 14px}
+body.tbon #app .sg.c2,body.tbon #app .sg{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+body.tbon #app .kb>h3.sec{margin-top:18px!important}
+/* 리더보드: 왼쪽 내 순위·시상대 · 오른쪽 순위표 */
+body.tbon #app .kb:has(>.lbl){grid-template-columns:420px minmax(0,1fr);gap:0 32px}
+body.tbon #app .kb>.lbl{position:sticky;top:26px}
+body.tbon #app .kb>.lbq{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+body.tbon #app .kb>.lbq>*{margin:0!important}
+/* 프로필: 왼쪽 정보 · 오른쪽 설정 */
+body.tbon #app .kb:has(>.pfh2){grid-template-columns:380px minmax(0,1fr)}
+body.tbon #app .kb:has(>.pfh2)>*{grid-column:2}
+body.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:26px;margin:0}
+/* 소식 · 전체 통계: 가운데 정렬된 넓은 단 */
+body.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)){max-width:860px}
+}
