@@ -8,4 +8,4 @@
  if(!window.XMS)return;document.body.classList.add('xm');
  if(!document.getElementById('xmg')){const g=document.createElement('div');g.id='xmg';document.body.appendChild(g)}
  snow();
- const nt=()=>{const h=new Date().getHours();document.body.classList.toggle('xmn',h>=21||h<5)};nt();setInterval(nt,60000)})();
+ const nt=()=>{const h=new Date().getHours();document.body.classList.toggle('xmn',h>=19||h<5)};nt();setInterval(nt,60000)})();
