@@ -298,7 +298,7 @@ function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),lo
  <div class="card trp"><div class="trpl"><span>${c.nx?`다음 단계까지 장식 <b>${c.nx-c.T}개</b>`:'가장 큰 트리가 됐어요!'}</span><span>${c.T}${c.nx?` / ${c.nx}`:''}</span></div><div class="trb"><i style="width:${ld}%"></i></div></div>
  <h3 class="sec">장식을 단 사람</h3><div class="card trl2">${top.length?top.map((x,i)=>`<div class="${x.nick==NICK?'me':''}"><em>${i+1}</em><i style="background:${avc(x.nick)}"></i><b>${esc(x.nick)}${x.nick==NICK?' <u>나</u>':''}</b><s><u style="width:${Math.max(6,Math.round(x.k/mx*100))}%;background:${avc(x.nick)}"></u></s><span>${x.k}개</span></div>`).join(''):`<div class="kmt">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 장식이 없어요. 30분 공부하면 첫 장식이 달려요!'}</div>`}</div></div></div>`}
 async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')show(treeHTML())}
-function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 30분마다 장식이 하나씩 달려요.</p><span class="xcd">트리 보러 가기</span></div>`}
+function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 30분마다 장식이 하나씩 달려요.</p><span class="xtcd">트리 보러 가기</span></div>`}
 function trTree(){return `<div class="wonly wx"><button class="card xtr" onclick="treePage()">${trMini()}</button></div>`}
 function trTreeUp(){treeLoad().then(()=>{const b=document.querySelector('.wx .xtr');if(b)b.innerHTML=trMini()})}
 function trBtn(){const b=document.body;b.classList.toggle('beta',!!AK());let t=document.getElementById('xtb');if(!AK()||!NICK){if(t)t.remove();return}if(!t){t=document.createElement('button');t.id='xtb';t.setAttribute('aria-label','풍산 트리');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="4" fill="#2c7a55"/><ellipse cx="12" cy="12" rx="6.2" ry="3.8" fill="#3a9068"/><ellipse cx="12" cy="7.6" rx="4.2" ry="3.2" fill="#2c7a55"/><rect x="10.6" y="19.6" width="2.8" height="2.6" rx="1" fill="#8a5a3a"/><path d="M12 1.2l1 2 2.2.3-1.6 1.5.4 2.2L12 6.2 10 7.2l.4-2.2L8.8 3.5l2.2-.3z" fill="#f6c928"/><circle cx="9.5" cy="13" r="1" fill="#e8493d"/><circle cx="14.6" cy="16" r="1" fill="#f3cf5a"/><circle cx="8.6" cy="17.4" r="1" fill="#5b8fcf"/></svg>';t.onclick=()=>treePage();document.body.appendChild(t)}}
@@ -311,7 +311,7 @@ function homeHTML(){const ALL=SUBJ.flat(),SEL=Array.isArray(R._sel)?R._sel:[],mi
  let b=c==0?streakHTML()+pdfSec():'';
  if(c==0){b+=`<h3 class="sec">공통과목</h3>`+grid(ALL.filter(([n])=>COMMON.includes(n)));b+=`<h3 class="sec">선택과목</h3>`+(SEL.length?grid(ALL.filter(([n])=>SEL.includes(n))):`<div class="card kmt">고른 선택과목이 없어요.</div>`);b+=wxHTML()}
  else{const rows=c==1?SUBJ.map(row=>row.filter(([n])=>!mine.some(m=>m[0]==n))):SUBJ;let any=0;
-  rows.forEach((row,ri)=>{if(!row.length)return;any=1;b+=`<h3 class="sec">${SECN[ri]}</h3>`+grid(row)});if(!any)b+=`<div class="card kmt">다른 과목이 없어요.</div>`}
+  rows.forEach((row,ri)=>{if(!row.length)return;any=1;b+=`<div class="ar"><h3 class="sec">${SECN[ri]}</h3>`+grid(row)+'</div>'});if(!any)b+=`<div class="card kmt">다른 과목이 없어요.</div>`}
  return kPage('home',kHead(`<h2 class="hwt" aria-label="풍산 학습">${HW_TITLE}</h2>${ddayHTML()}`,[['txt:피드백','피드백 보내기','fbForm(0)']],'home'),b)}
 function subjects(){if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome()}
 let FBF=0;
@@ -522,7 +522,7 @@ function boardHTML(){const c=KCH.noti,L=nsList(c),A=nsItems(),nn=[0,1,2,3].map(k
  else if(!L.length)b+=`<div class="card kmt s${c%2}">${['받은 소식이 없어요.','올라온 공지가 없어요.','올라온 업데이트가 없어요.','받은 메시지가 없어요.'][c]}</div>`;
  else b+=L.map(i=>{const sel=MSEL&&i.m;const pn=pinI(i)>=0,bd=i.x&&i.x.bd?' bd'+i.x.bd:'';return `<button class="mgc${i.nw?'':' rd'}${sel?' msk':''}${sel&&MSEL.has(i.m.id)?' sel':''}${pn?' pnd':''}${bd}" ${OWNER&&i.x?`data-pid="${i.x.id}" onpointerdown="lpDown(event,${i.x.id})" onpointerup="lpUp()" onpointerleave="lpUp()" onpointercancel="lpUp()" onpointermove="lpMv(event)" oncontextmenu="return false" `:''}onclick="if(LPF){LPF=0;return}${i.on}">${sel?'<span class="msc"></span>':'<span class="mgd"></span>'}<span class="mgb"><b>${pn?ICN_LP:''}${esc(i.title)}</b><small><i class="tg ${i.x?PKC[i.k]:NTC[i.t]}">${i.x?PKN[i.k]:NTG[i.t]}</i>${fdt(i.at)}${i.x&&+HRT.c[i.x.id]?`<i class="lkn${HRT.m.has(+i.x.id)?' on':''}">${ICN_HEART}${HRT.c[i.x.id]}</i>`:''}</small></span>${sel?'':'<span class="chev">›</span>'}</button>`}).join('');
  const ic=[];if(c==3&&mMsgs().length)ic.push(['trash','메시지 골라서 지우기','msOn()']);if(OWNER&&DB&&c!=3)ic.push(['plus','공지 올리기','postForm()']);
- b+=xmSay();return kPage('noti',kHead('<h2>소식</h2>',ic,'noti',nn),b)}
+ return kPage('noti',kHead('<h2>소식</h2>',ic,'noti',nn),b)}
 
 // ===== 공지 꾹 눌러서 고정 (관리자 본인만 보임) =====
 let LPT=0,LPF=0,LPX=0,LPY=0;const PNMAX=5;
@@ -797,7 +797,7 @@ function admin(force){const i=kIdx('pf','관리자');if(i>=0)KCH.pf=i;if(force){
 function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad()}
  const pend=FB.filter(x=>x.st!='done').length,AP=ADM.filter(r=>r.nick!==ADM_NICK),act=AP.filter(r=>Date.now()-r.t<7*864e5).length;
  let h=`<div class="ast"><div><b>${AP.length}</b><span>참여자</span></div><div><b>${act}</b><span>이번 주 활동</span></div><div class="${pend?'hot':''}"><b>${pend}</b><span>답장 대기</span></div></div>`;
- h+=`<h3 class="sec">소식 전하기</h3><div class="hub">${hbBtn('#8fb8ec',ICN_BELL2,'알림 보내기','','noticeForm()')}${hbBtn('#e3b55a',ICN_MEGA,'공지 올리기','','postForm()')}</div>`;
+ h+=`<div class="adg"><div class="adl"><h3 class="sec">소식 전하기</h3><div class="hub">${hbBtn('#8fb8ec',ICN_BELL2,'알림 보내기','','noticeForm()')}${hbBtn('#e3b55a',ICN_MEGA,'공지 올리기','','postForm()')}</div>`;
  const now=Date.now(),rec=FB.filter(x=>now-x.t<14*864e5),base=rec.length?rec:FB,cnt={};FBT.forEach(t=>cnt[t[0]]=0);base.forEach(x=>cnt[x.k]++);
  const urg=cnt.bug+cnt.qerr,imp=cnt.ui+cnt.req;
  const [sl,sc]=!base.length?['의견 없음','#c9c2b3']:urg>=3?['수정 시급','#e05a4f']:urg>=1?['수정 의견 있음','#f0a35e']:imp>=3?['개선 요청 많음','#e6b93f']:['양호','#5fb27c'];
@@ -807,8 +807,8 @@ function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad(
  const top=FB.filter(x=>x.st!='done'&&FT(x.k)[3]>=2).sort((a,b)=>FT(b.k)[3]-FT(a.k)[3]||b.t-a.t).slice(0,3);
  h+=`<div class="sbt">가장 시급한 것</div>`+(top.length?top.map(fbCard).join(''):'<div class="card mut">지금 급하게 고칠 의견은 없어요.</div>');
  h+=`<div class="hub">${hbBtn('#c9a7e8',ICN_GRID,'유형별 보기','','fbTypes()')}${hbBtn('#9bd3ae',ICN_PPL,'개인별 보기','','fbPeople()')}</div><div class="hub hub1">${hbBtn('#f0a35e',ICN_CLIP,'클로드에게 보낼 피드백 복사','','fbCopy()')}</div><h3 class="sec">선택과목</h3><div class="hub hub1">${hbBtn('#8fb8ec',ICN_PPL,'친구들 선택과목 보기','','selView()')}</div>`;
- h+=`<h3 class="sec">개인별 관리</h3>`+(ADM.length?`<div class="ppl" id="ppl">${pplHTML()}</div>`:'<div class="card mut">아직 참여한 사람이 없어요.</div>');if(!SUBS&&!ownAdminBody.sl){ownAdminBody.sl=1;setTimeout(subList)}
- return h+wrongAna()}
+ h+=`</div><div class="adr"><h3 class="sec">개인별 관리</h3>`+(ADM.length?`<div class="ppl" id="ppl">${pplHTML()}</div>`:'<div class="card mut">아직 참여한 사람이 없어요.</div>');if(!SUBS&&!ownAdminBody.sl){ownAdminBody.sl=1;setTimeout(subList)}
+ return h+wrongAna()+'</div></div>'}
 async function fbTypes(){if(!(await admLoad()))return admin();const cnt={};FBT.forEach(t=>cnt[t[0]]=0);FB.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
  let h=`<h2>유형별 의견</h2><p class="tag">전체 ${FB.length}개</p>`;
  FBT.forEach(t=>{h+=`<div class="card pc tyc" onclick="fbType('${t[0]}')"><div class="al"><span>${chip(t[0])}</span><b>${cnt[t[0]]}개</b></div><div class="bar"><i data-w="${Math.round(cnt[t[0]]/mx*100)}" style="width:0;background:${t[2]}"></i></div></div>`});
@@ -1611,7 +1611,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v251';
+const APPV='v252';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
 function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
@@ -1625,7 +1625,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div>${window.XMS?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}${ADMINMODE||SUBMODE?'':`<div class="pr"><span>학번</span><b>${R._sid?esc(R._sid):'아직 안 적었어요'}</b><button class="lk" onclick="sidAsk(true)">${R._sid?'바꾸기':'적기'}</button></div><div class="mut" style="font-size:12px;padding:0 4px 4px">학번은 관리자만 볼 수 있어요.</div>`}</div>
  
  <p class="mut" style="text-align:center;font-size:12px;margin-top:18px">앱 버전 ${APPV}</p>`;
- b+=nm=='프로필'||KCH.pf==0?xmSay():'';return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
+ return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
 function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;show(pfHTML(),kKey('pf'));animBars()}
 const ICN_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>';
 const RSI={chk:'<path d="M5 12.5 10 17l9-10"/>',re:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',msg:'<path d="M4 5.5h16v10.5H9l-5 3.5z"/>',usr:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.4-5.3 6.5-5.3 1.6 0 3 .5 4.1 1.3"/><path d="m16 15 5 5m0-5-5 5"/>'};

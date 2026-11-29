@@ -2,6 +2,8 @@
 #tbr em,#wsk{display:none}
 .wonly{display:none}
 #wskp{display:none}
+.ar,.adg,.adl,.adr{display:contents}
+#app .kb>.ar:first-child>h3.sec{margin-top:2px!important}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 /* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
 body.beta.tbon #tbr{left:auto;right:22px;top:auto;bottom:calc(50vh - 203px);width:96px;box-sizing:border-box;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:10px;border-radius:32px}
@@ -41,7 +43,30 @@ body.beta.tbon #app .kb:has(>.pfh2){grid-template-columns:380px minmax(0,1fr)}
 body.beta.tbon #app .kb:has(>.pfh2)>*{grid-column:2}
 body.beta.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:26px;margin:0}
 /* 소식 · 전체 통계 */
-body.beta.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)){max-width:900px}
+body.beta.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)):not(:has(>.ar)):not(:has(>.mgc)):not(:has(>.adg)):not(:has(.wk4)){max-width:900px}
+/* 홈 다른 과목·전체: 영역을 2열로, 영역 안 과목도 2열로 */
+body.beta.tbon #app .kb:has(>.ar){display:block;column-count:2;column-gap:40px}
+body.beta.tbon #app .ar{display:block;break-inside:avoid;padding-bottom:6px}
+body.beta.tbon #app .ar .sg,body.beta.tbon #app .ar .sg.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body.beta.tbon #app .ar>h3.sec{margin:6px 0 10px!important}
+/* 소식: 최신순으로 좌우좌우 두 줄 */
+body.beta.tbon #app .kb:has(>.mgc){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+body.beta.tbon #app .kb:has(>.mgc)>*{margin:0!important}
+body.beta.tbon #app .kb:has(>.mgc)>.kmt,body.beta.tbon #app .kb:has(>.mgc)>.msb{grid-column:1/-1}
+/* 전체 통계 요약: 목표·진도를 나란히, 이번 주는 한 줄 4칸 */
+body.beta.tbon #app .kb:has(>.wk4){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+body.beta.tbon #app .kb:has(>.wk4)>*{margin:0!important}
+body.beta.tbon #app .kb:has(>.wk4)>h3.sec,body.beta.tbon #app .kb:has(>.wk4)>.wk4{grid-column:1/-1}
+body.beta.tbon #app .kb>.wk4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+body.beta.tbon #app .kb>.wk4 .card{padding:18px 20px}
+/* 관리자: 왼쪽 소식·피드백 · 오른쪽 개인별 관리 */
+body.beta.tbon #app .kb:has(>.adg){max-width:none}
+body.beta.tbon #app .adg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
+body.beta.tbon #app .adl,body.beta.tbon #app .adr{display:block;min-width:0}
+body.beta.tbon #app .adr>h3.sec:first-child{margin-top:20px!important}
+body.beta.tbon #app .kb:has(>.adg)>.ast{max-width:none}
+/* 프로필 탭의 관리자 배지가 글자를 가리지 않게 */
+body.beta.tbon #tbr .tbad{left:calc(50% + 8px);top:30px;bottom:auto}
 /* 하단 여백: 탭마다 장식 위젯 */
 body.beta.tbon #app .wonly{display:block}
 body.beta.tbon #app .wx{margin-top:34px}
@@ -52,7 +77,7 @@ body.beta.tbon #app .xtt b{font-size:36px;line-height:1.1;color:#c8423b}
 body.beta.tbon #app .xtt b small{font-size:15px;color:var(--mut);font-weight:700}
 body.beta.tbon #app .xtt p{margin:8px 0 10px;font-size:13.5px;line-height:1.55;color:var(--mut)}
 body.beta.tbon #app .xtt p em{font-style:normal;font-weight:800;color:var(--tx)}
-body.beta.tbon #app .xcd{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde4dc;border:1.5px solid #f0a798;color:#e8493d;font-weight:800;font-size:13.5px}
+body.beta.tbon #app .xtcd{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde4dc;border:1.5px solid #f0a798;color:#e8493d;font-weight:800;font-size:13.5px}
 body.beta.tbon #app .wl{margin-top:22px}
 body.beta.tbon #app .wl .sec{margin-top:0!important}
 body.beta.tbon #app .slr{padding:14px 18px;margin:0;display:grid;gap:10px}
@@ -67,7 +92,8 @@ body.beta.tbon #app .chr{display:flex;align-items:center;gap:16px;padding:18px 2
 body.beta.tbon #app .chr i{font-style:normal;font-size:36px;line-height:1}
 body.beta.tbon #app .chr p{margin:0;font-size:15px;font-weight:700;line-height:1.5}
 /* 불꽃을 누르면 나오는 주간 학습 창 */
-#wskp{display:block;position:fixed;right:132px;bottom:calc(50vh + 213px);width:372px;z-index:60;transform-origin:calc(100% + 14px) calc(100% - 48px);animation:wskin .34s cubic-bezier(.2,1.3,.4,1) both}
+#wskp{display:block;position:fixed;right:132px;bottom:calc(50vh + 213px - 30px);width:560px;z-index:60;transform-origin:calc(100% + 14px) calc(100% - 78px);animation:wskin .34s cubic-bezier(.2,1.3,.4,1) both}
+#wskp .stkw{zoom:1.48}
 #wskp.out{animation:wskout .2s ease-in both}
 #wskp .card{margin:0;box-shadow:0 18px 44px rgba(60,45,20,.28)}
 @keyframes wskin{from{opacity:0;transform:scale(.3) translateX(24px)}to{opacity:1;transform:none}}
@@ -104,8 +130,7 @@ body.beta.tbon #xtb svg{width:34px;height:34px}
 @keyframes trs{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.tro,.trl,.trs{animation:none}}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
-body.beta.tbon #xtb{right:136px;bottom:calc(50vh + 213px);width:56px;height:56px}
-#wskp{bottom:calc(50vh + 213px + 68px)}
+body.beta.tbon #xtb{display:none}
 body.beta main#app:has(.trg){max-width:1040px;padding-right:184px}
 body.beta .trg{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0 36px;align-items:start}
 body.beta .trg .trh{position:sticky;top:26px}
