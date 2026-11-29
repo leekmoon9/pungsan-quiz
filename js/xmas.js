@@ -7,4 +7,5 @@
  window.xsOn=snowOn;window.xsToggle=function(){try{localStorage.setItem('xs',snowOn()?'0':'1')}catch(e){}snow();if(typeof profile=='function')profile()};
  if(!window.XMS)return;document.body.classList.add('xm');
  if(!document.getElementById('xmg')){const g=document.createElement('div');g.id='xmg';document.body.appendChild(g)}
- snow()})();
+ snow();
+ const nt=()=>{const h=new Date().getHours();document.body.classList.toggle('xmn',h>=21||h<5)};nt();setInterval(nt,60000)})();
