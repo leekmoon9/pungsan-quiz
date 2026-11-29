@@ -1716,7 +1716,13 @@ function tbSetIcons(a){const t=document.getElementById('tbr');if(!t)return;t.que
 let WSK='';
 function wskSync(){if(!NICK){const o=document.getElementById('wsk');if(o)o.remove();WSK='';return}let w=document.getElementById('wsk');if(!w){w=document.createElement('div');w.id='wsk';w.setAttribute('aria-label','연속 학습');document.body.appendChild(w);WSK=''}
  const n=streakN(),td=dayOK(dkey()),now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let d='';for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);const k=dkey(x);d+=`<i class="${dayOK(k)?'on':''}${k==dkey(now)?' td':''}"></i>`}
- const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}}
+ const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}
+ if(!w.dataset.b){w.dataset.b=1;w.setAttribute('role','button');w.setAttribute('tabindex','0');w.setAttribute('aria-label','이번 주 연속 학습 보기');w.onclick=wskTog;w.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();wskTog()}}}
+ const o=document.getElementById('wskp');if(o)o.querySelector('.stkw').innerHTML=streakHTML()}
+function wskShut(){const o=document.getElementById('wskp'),w=document.getElementById('wsk');if(w)w.classList.remove('on');if(!o)return;o.classList.add('out');setTimeout(()=>o.remove(),200)}
+function wskTog(){const o=document.getElementById('wskp');if(o)return wskShut();const w=document.getElementById('wsk');if(w)w.classList.add('on');
+ const d=document.createElement('div');d.id='wskp';d.innerHTML='<div class="stkw">'+streakHTML()+'</div>';document.body.appendChild(d);
+ setTimeout(()=>{document.addEventListener('pointerdown',function f(e){if(e.target.closest('#wskp,#wsk')){return}document.removeEventListener('pointerdown',f,true);wskShut()},true)},0)}
 function tabBar(){wskSync();let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
  const a=tbKey();
  if(!t){t=document.createElement('div');t.id='tbr';t.setAttribute('role','tablist');document.body.appendChild(t);

@@ -1,20 +1,24 @@
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
 #tbr em,#wsk{display:none}
 .wonly{display:none}
+#wskp{display:none}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 /* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
-body.tbon #tbr{left:auto;right:22px;top:auto;bottom:calc(50vh - 203px);width:88px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:10px;border-radius:32px}
+body.tbon #tbr{left:auto;right:22px;top:auto;bottom:calc(50vh - 203px);width:96px;box-sizing:border-box;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:10px;border-radius:32px}
 body.tbon #tbr .tbp,body.tbon #tbr::before{display:none}
 body.tbon #tbr button,body.tbon #tbr button.on{flex:none;width:100%!important;height:74px!important;padding:0!important;border-radius:22px!important;grid-template-rows:54px 16px;align-content:start;transition:background .2s}
 body.tbon #tbr button.on{background:rgba(255,255,255,.82)!important;box-shadow:0 2px 8px rgba(60,45,20,.12)!important}
 body.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!important}
 body.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;margin-top:-2px;color:#5a4e40;white-space:nowrap}
 body.tbon #tbr button.on em{color:#2a2620}
-body.tbon #wsk{display:flex;position:fixed;right:22px;bottom:calc(50vh + 213px);width:88px;height:88px;box-sizing:border-box;z-index:54;align-items:center;justify-content:center;border-radius:28px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);pointer-events:none}
-body.tbon #wsk .fl{width:58px;height:66px}body.tbon #wsk .fl svg{display:block;width:100%;height:100%}
+body.tbon #wsk{display:flex;position:fixed;right:22px;bottom:calc(50vh + 213px);width:96px;height:96px;box-sizing:border-box;z-index:54;align-items:center;justify-content:center;border-radius:30px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);cursor:pointer;transition:transform .2s,box-shadow .2s}
+body.tbon #wsk:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(60,45,20,.2)}
+body.tbon #wsk:active{transform:scale(.96)}
+body.tbon #wsk.on{box-shadow:0 0 0 3px rgba(232,73,61,.35),0 8px 24px rgba(60,45,20,.14)}
+body.tbon #wsk .fl{width:62px;height:70px;pointer-events:none}body.tbon #wsk .fl svg{display:block;width:100%;height:100%}
 body.tbon #app .kb>.card.stk{display:none}
 /* 본문: 제목 · 버튼형 칩 · D-day · 피드백을 한 줄로 */
-body.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 140px 56px 44px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
+body.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 184px 56px 44px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
 body.tbon #app .kh{display:contents}
 body.tbon #app .kh>h2{grid-column:1;grid-row:1}
 body.tbon #app .kh h2.hwt svg{height:40px}
@@ -62,4 +66,11 @@ body.tbon #app .wc{margin-top:26px}
 body.tbon #app .chr{display:flex;align-items:center;gap:16px;padding:18px 22px;margin:0;max-width:600px;background:linear-gradient(135deg,#fffdf8,#fbeee9)}
 body.tbon #app .chr i{font-style:normal;font-size:36px;line-height:1}
 body.tbon #app .chr p{margin:0;font-size:15px;font-weight:700;line-height:1.5}
+/* 불꽃을 누르면 나오는 주간 학습 창 */
+#wskp{display:block;position:fixed;right:132px;bottom:calc(50vh + 213px);width:372px;z-index:60;transform-origin:calc(100% + 14px) calc(100% - 48px);animation:wskin .34s cubic-bezier(.2,1.3,.4,1) both}
+#wskp.out{animation:wskout .2s ease-in both}
+#wskp .card{margin:0;box-shadow:0 18px 44px rgba(60,45,20,.28)}
+@keyframes wskin{from{opacity:0;transform:scale(.3) translateX(24px)}to{opacity:1;transform:none}}
+@keyframes wskout{to{opacity:0;transform:scale(.4) translateX(20px)}}
+@media (prefers-reduced-motion:reduce){#wskp,#wskp.out{animation:none}}
 }
