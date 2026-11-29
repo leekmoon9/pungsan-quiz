@@ -277,16 +277,36 @@ function ddayHTML(t=dkey()){const u=k=>{const [y,m,d]=k.split('-').map(Number);r
  return `<div class="dd${day?' dy':''}" role="img" aria-label="${DD_NAME} ${day?'당일':n+'일 남음'}">${GTXT(day?'D-DAY':'D-'+n,1.5)}</div>`}
 // ===== 가로 화면 하단 장식 (가로 화면에서만 보여요) =====
 const XM_SLOT=[[50,38],[38,56],[62,54],[28,76],[50,74],[72,76],[20,98],[40,96],[60,98],[80,96],[30,118],[52,116],[74,118],[88,118]],XM_COL=['#e8493d','#f3cf5a','#5b8fcf','#fff','#e98ab0'];
-function xmTree(){const t=R._t||{},now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let sec=0;for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);sec+=t[dkey(x)]||0}
- const n=Math.min(XM_SLOT.length,Math.floor(sec/1800)),td=dayOK(dkey()),y=now.getFullYear(),dd=Math.round((Date.UTC(y,11,25)-Date.UTC(y,now.getMonth(),now.getDate()))/864e5);
- const orn=XM_SLOT.map(([x,yy],i)=>i<n?`<circle cx="${x}" cy="${yy}" r="6" fill="${XM_COL[i%5]}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="${x-2}" cy="${yy-2}" r="1.6" fill="#fff" fill-opacity=".8"/>`:`<circle cx="${x}" cy="${yy}" r="5.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2.5 3"/>`).join('');
- const cd=window.XMS?(dd>0?`크리스마스 D-${dd}`:dd==0?'메리 크리스마스!':''):'';
- return `<div class="wonly wx"><div class="card xtr"><svg viewBox="0 0 100 150" aria-hidden="true"><rect x="43" y="130" width="14" height="14" rx="4" fill="#8a5a3a"/><ellipse cx="50" cy="112" rx="42" ry="26" fill="#2f7a55"/><ellipse cx="50" cy="82" rx="33" ry="24" fill="#3a8a63"/><ellipse cx="50" cy="52" rx="24" ry="21" fill="#2f7a55"/><ellipse cx="50" cy="30" rx="15" ry="16" fill="#3a8a63"/>${orn}<path d="M50 4l3.4 7 7.6 1-5.6 5.2 1.5 7.5L50 21l-6.9 3.7 1.5-7.5L39 12l7.6-1z" fill="${td?'#f6c928':'#e3d9bd'}" stroke="${td?'#d9a912':'#cfc4a4'}" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="xtt"><h3>나의 학습 트리</h3><b>${n}<small> / ${XM_SLOT.length}개</small></b><p>이번 주에 <em>30분</em> 공부할 때마다 장식이 하나씩 달려요.${td?' 오늘 공부해서 별이 켜졌어요!':' 오늘 공부하면 별이 켜져요.'}</p>${cd?`<span class="xcd">${cd}</span>`:''}</div></div></div>`}
+// ===== 풍산 공동 트리: 모두의 공부 시간이 장식이 돼요 (지금은 관리자 기기에서만 보여요) =====
+const TR_FROM='2026-11-29',TR_TO='2026-12-25',TR_UNIT=1800,TR_LV=[0,8,24,50,90,140,200,280],TR_NM=['씨앗 트리','새싹 트리','작은 트리','튼튼한 트리','반짝 트리','큰 트리','눈꽃 트리','풍산 트리'];
+const TR_SLOTS=(()=>{const o=[];for(let i=0;i<12;i++){const y=50+i*16.6,hw=7+i*7,c=i+2;for(let j=0;j<c;j++){const t=(j+.5)/c-.5;o.push([100+t*2*hw*.88+Math.sin((i*7+j*13)*1.7)*3,y+Math.cos((i*5+j*11)*2.1)*2.4])}}return o})();
+const TR_ORD=TR_SLOTS.map((_,i)=>i).sort((a,b)=>Math.sin(a*12.9898+4.1)*43758.5453%1-Math.sin(b*12.9898+4.1)*43758.5453%1);
+let TREE=null;
+async function treeLoad(force){if(!DB||!NICK)return;if(TREE&&!TREE.err&&!force&&Date.now()-TREE.at<45000)return;try{const {data,error}=await DB.rpc('lb_rank',Object.assign(whoP(),{p_w0:TR_FROM,p_w1:TR_TO,p_kind:'time'}));if(error)throw 0;TREE={L:Array.isArray(data)?data:[],at:Date.now()}}catch(e){if(!TREE)TREE={L:[],at:0,err:1}}}
+function trCalc(){const L=(TREE&&TREE.L)||[],per=L.map(x=>({nick:x.nick,n:x.n,k:Math.floor(x.n/TR_UNIT)})),T=per.reduce((a,x)=>a+x.k,0),sec=L.reduce((a,x)=>a+x.n,0);let lv=0;TR_LV.forEach((v,i)=>{if(T>=v)lv=i});
+ const q=per.filter(x=>x.k>0),orn=[];let r=0,more=true;while(orn.length<TR_SLOTS.length&&more){more=false;for(const x of q){if(x.k>r){orn.push(x.nick);more=true;if(orn.length>=TR_SLOTS.length)break}}r++}
+ return {per,T,sec,lv,orn,nx:TR_LV[lv+1]}}
+function trSvg(c,mini){const lv=c.lv,orn=TR_ORD.map((si,k)=>{const nk=c.orn[k];const [x,y]=TR_SLOTS[si];return nk?`<g class="tro" style="animation-delay:${(k*.37%3).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" fill="${avc(nk)}" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/><circle cx="${(x-1.8).toFixed(1)}" cy="${(y-1.9).toFixed(1)}" r="1.5" fill="#fff" fill-opacity=".85"/></g>`:(mini?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="2.4 3"/>`)}).join('');
+ const gl=lv>=2?`<path d="M62 78Q100 96 138 78M46 122Q100 146 154 122M34 172Q100 202 166 172" fill="none" stroke="#f6e7a4" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`+[[80,87],[120,87],[66,134],[100,141],[134,134],[52,184],[82,196],[118,196],[148,184]].map(([x,y],i)=>`<circle class="trl" style="animation-delay:${i*.3}s" cx="${x}" cy="${y}" r="2.6" fill="#ffe38a"/>`).join(''):'';
+ const sp=lv>=4?[[28,60],[170,90],[24,150],[176,170],[60,30],[140,40]].map(([x,y],i)=>`<path class="trs" style="animation-delay:${i*.5}s" d="M${x} ${y-6}L${x+1.6} ${y-1.6}L${x+6} ${y}L${x+1.6} ${y+1.6}L${x} ${y+6}L${x-1.6} ${y+1.6}L${x-6} ${y}L${x-1.6} ${y-1.6}Z" fill="#fff"/>`).join(''):'';
+ return `<svg viewBox="0 0 200 270" aria-hidden="true"><rect x="86" y="236" width="28" height="26" rx="8" fill="#8a5a3a"/><ellipse cx="100" cy="212" rx="90" ry="40" fill="#2c7a55"/><ellipse cx="100" cy="164" rx="76" ry="38" fill="#3a9068"/><ellipse cx="100" cy="118" rx="62" ry="36" fill="#2c7a55"/><ellipse cx="100" cy="76" rx="46" ry="32" fill="#3a9068"/><ellipse cx="100" cy="42" rx="28" ry="24" fill="#2c7a55"/>${gl}${orn}${sp}<path class="trst${lv>=1?' on':''}" d="M100 4l5.6 11.6 12.6 1.7-9.2 8.8 2.3 12.6L100 32.6 88.7 38.7l2.3-12.6-9.2-8.8 12.6-1.7z" fill="${lv>=1?'#f6c928':'#e6dcc0'}" stroke="${lv>=1?'#d9a912':'#d0c5a5'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+function trDd(){const n=new Date(),y=n.getFullYear();return Math.round((Date.UTC(y,11,25)-Date.UTC(y,n.getMonth(),n.getDate()))/864e5)}
+function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),loading=!TREE,ld=c.nx?Math.min(100,Math.round((c.T-TR_LV[c.lv])/(c.nx-TR_LV[c.lv])*100)):100;
+ const top=c.per.filter(x=>x.k>0).slice(0,10),mx=(top[0]&&top[0].k)||1;
+ return `<h2>풍산 트리</h2><p class="tag">모두가 공부한 시간이 장식이 돼요. 30분마다 장식이 하나씩 달려요.</p><div class="trg"><div class="trh"><div class="trv">${trSvg(c)}</div><div class="trn"><b>${TR_NM[c.lv]}</b><small>Lv.${c.lv+1}${dd>0?` · 크리스마스 D-${dd}`:dd==0?' · 메리 크리스마스!':''}</small></div></div>
+ <div class="trr"><div class="card trs2"><div><span>모두의 공부</span><b>${loading?'…':fmtT(c.sec)}</b></div><div><span>단 장식</span><b>${loading?'…':c.T+'개'}</b></div><div><span>내 장식</span><b style="color:${avc(NICK)}">${me?me.k:0}개</b></div></div>
+ <div class="card trp"><div class="trpl"><span>${c.nx?`다음 단계까지 장식 <b>${c.nx-c.T}개</b>`:'가장 큰 트리가 됐어요!'}</span><span>${c.T}${c.nx?` / ${c.nx}`:''}</span></div><div class="trb"><i style="width:${ld}%"></i></div></div>
+ <h3 class="sec">장식을 단 사람</h3><div class="card trl2">${top.length?top.map((x,i)=>`<div class="${x.nick==NICK?'me':''}"><em>${i+1}</em><i style="background:${avc(x.nick)}"></i><b>${esc(x.nick)}${x.nick==NICK?' <u>나</u>':''}</b><s><u style="width:${Math.max(6,Math.round(x.k/mx*100))}%;background:${avc(x.nick)}"></u></s><span>${x.k}개</span></div>`).join(''):`<div class="kmt">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 장식이 없어요. 30분 공부하면 첫 장식이 달려요!'}</div>`}</div></div></div>`}
+async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')show(treeHTML())}
+function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 30분마다 장식이 하나씩 달려요.</p><span class="xcd">트리 보러 가기</span></div>`}
+function trTree(){return `<div class="wonly wx"><button class="card xtr" onclick="treePage()">${trMini()}</button></div>`}
+function trTreeUp(){treeLoad().then(()=>{const b=document.querySelector('.wx .xtr');if(b)b.innerHTML=trMini()})}
+function trBtn(){const b=document.body;b.classList.toggle('beta',!!AK());let t=document.getElementById('xtb');if(!AK()||!NICK){if(t)t.remove();return}if(!t){t=document.createElement('button');t.id='xtb';t.setAttribute('aria-label','풍산 트리');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="4" fill="#2c7a55"/><ellipse cx="12" cy="12" rx="6.2" ry="3.8" fill="#3a9068"/><ellipse cx="12" cy="7.6" rx="4.2" ry="3.2" fill="#2c7a55"/><rect x="10.6" y="19.6" width="2.8" height="2.6" rx="1" fill="#8a5a3a"/><path d="M12 1.2l1 2 2.2.3-1.6 1.5.4 2.2L12 6.2 10 7.2l.4-2.2L8.8 3.5l2.2-.3z" fill="#f6c928"/><circle cx="9.5" cy="13" r="1" fill="#e8493d"/><circle cx="14.6" cy="16" r="1" fill="#f3cf5a"/><circle cx="8.6" cy="17.4" r="1" fill="#5b8fcf"/></svg>';t.onclick=()=>treePage();document.body.appendChild(t)}}
 const XM_RACE=n=>n;
 function xmRace(c,L){if(!L||!L.length)return '';const mx=L[0].n||1;return `<div class="wonly wl"><h3 class="sec">산타 썰매 레이스</h3><div class="card slr">${L.slice(0,5).map(x=>`<div class="ln${x.nick==NICK?' me':''}"><b>${esc(x.nick)}</b><s style="--p:${Math.round(x.n/mx*100)}"><u>🛷</u></s><i>🎁</i></div>`).join('')}</div></div>`}
 const XM_SAY=['오늘 한 문제가 내일의 선물이 돼요 🎁','눈이 쌓이듯, 공부도 조금씩 쌓여요 ❄️','따뜻한 차 한 잔 마시고 한 단원만 더!','산타도 하루에 한 집씩 돌았어요','지금 풀고 있는 문제가 시험에서 반가운 얼굴이 될 거예요','쉬는 시간도 공부의 일부예요 ☕','완벽하지 않아도 괜찮아요, 오늘도 한 걸음','반짝이는 전구처럼 꾸준히 켜 두기 ✨','틀린 문제는 가장 좋은 선물 포장지예요','오늘의 나에게 칭찬 한 번 🎄','한 번 더 보면 기억이 훨씬 단단해져요','시험 끝나면 눈사람부터 만들러 가요 ⛄'];
 function xmSay(){const d=new Date(),k=(d.getMonth()*31+d.getDate())%XM_SAY.length;return `<div class="wonly wc"><div class="card chr"><i>🎅</i><p>${XM_SAY[k]}</p></div></div>`}
-function wxHTML(){try{return xmTree()}catch(e){return ''}}
+function wxHTML(){try{setTimeout(trTreeUp,0);return trTree()}catch(e){return ''}}
 function homeHTML(){const ALL=SUBJ.flat(),SEL=Array.isArray(R._sel)?R._sel:[],mine=ALL.filter(([n])=>COMMON.includes(n)||SEL.includes(n)),c=KCH.home,grid=L=>`<div class="sg c2">${L.map(x=>sgCard(...x)).join('')}</div>`;
  let b=c==0?streakHTML()+pdfSec():'';
  if(c==0){b+=`<h3 class="sec">공통과목</h3>`+grid(ALL.filter(([n])=>COMMON.includes(n)));b+=`<h3 class="sec">선택과목</h3>`+(SEL.length?grid(ALL.filter(([n])=>SEL.includes(n))):`<div class="card kmt">고른 선택과목이 없어요.</div>`);b+=wxHTML()}
@@ -1591,7 +1611,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v250';
+const APPV='v251';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
 function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
@@ -1714,7 +1734,7 @@ function tbNear(x){const bs=[...document.querySelectorAll('#tbr button')];let bi
 function tbSetIcons(a){const t=document.getElementById('tbr');if(!t)return;t.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=k==a;
   b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const g=b.querySelector(':scope>svg');if(g&&TBI[k])g.innerHTML=TBI[k][on?1:0]})}
 let WSK='';
-function wskSync(){if(!NICK){const o=document.getElementById('wsk');if(o)o.remove();WSK='';return}let w=document.getElementById('wsk');if(!w){w=document.createElement('div');w.id='wsk';w.setAttribute('aria-label','연속 학습');document.body.appendChild(w);WSK=''}
+function wskSync(){if(!NICK||!document.body.classList.contains('beta')){const o=document.getElementById('wsk');if(o)o.remove();WSK='';return}let w=document.getElementById('wsk');if(!w){w=document.createElement('div');w.id='wsk';w.setAttribute('aria-label','연속 학습');document.body.appendChild(w);WSK=''}
  const n=streakN(),td=dayOK(dkey()),now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let d='';for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);const k=dkey(x);d+=`<i class="${dayOK(k)?'on':''}${k==dkey(now)?' td':''}"></i>`}
  const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}
  if(!w.dataset.b){w.dataset.b=1;w.setAttribute('role','button');w.setAttribute('tabindex','0');w.setAttribute('aria-label','이번 주 연속 학습 보기');w.onclick=wskTog;w.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();wskTog()}}}
@@ -1723,7 +1743,7 @@ function wskShut(){const o=document.getElementById('wskp'),w=document.getElement
 function wskTog(){const o=document.getElementById('wskp');if(o)return wskShut();const w=document.getElementById('wsk');if(w)w.classList.add('on');
  const d=document.createElement('div');d.id='wskp';d.innerHTML='<div class="stkw">'+streakHTML()+'</div>';document.body.appendChild(d);
  setTimeout(()=>{document.addEventListener('pointerdown',function f(e){if(e.target.closest('#wskp,#wsk')){return}document.removeEventListener('pointerdown',f,true);wskShut()},true)},0)}
-function tabBar(){wskSync();let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
+function tabBar(){trBtn();wskSync();let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
  const a=tbKey();
  if(!t){t=document.createElement('div');t.id='tbr';t.setAttribute('role','tablist');document.body.appendChild(t);
   t.innerHTML='<span class="tbp" aria-hidden="true"></span>'+TBK.map(k=>`<button role="tab" data-k="${k}" aria-label="${TBL[k]}" class="${k=='noti'?'mlb':''}">${`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"></svg>`}${k=='noti'?'<span class="mlc" hidden></span>':''}<em>${TBL[k]}</em></button>`).join('');
@@ -1784,7 +1804,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(!r)return null;if(k=='subjects')return null;
  if(k=='tong')return 'prob/영어';if(k=='prob'||k=='notes')return 'subj/'+v;if(k=='note'){const ps=v.split('/');ps.pop();ps.pop();return 'notes/'+ps.join('/')}
  if(k=='sel')return Array.isArray(R._sel)?'subjects':null;
- if(k=='leader'||k=='pdf')return 'subjects';if(k=='inbox')return 'board';if(k=='board')return v?'board':'subjects';if(k=='guide')return 'profile';
+ if(k=='leader'||k=='pdf'||k=='tree')return 'subjects';if(k=='inbox')return 'board';if(k=='board')return v?'board':'subjects';if(k=='guide')return 'profile';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
  if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;
@@ -1844,7 +1864,7 @@ window.addEventListener('popstate',e=>{if(location.hash=='#admin')return;const s
 const H=(f,mk)=>function(...a){setR(mk(...a));return f.apply(this,a)};
 home=H(home,()=>'');subjects=H(subjects,()=>'subjects');
 tongPage=H(tongPage,(k,id)=>'tong/'+k+'/'+id);subj=H(subj,n=>'subj/'+n);socPage=H(socPage,n=>NEWS(n)?'prob/'+n:'subj/'+n);noteList=H(noteList,n=>'notes/'+n);noteView=H(noteView,(n,u,k)=>'note/'+n+'/'+u+'/'+k);board=H(board,()=>'board');leader=H(leader,()=>'leader');postView=H(postView,id=>'board/'+id);postForm=H(postForm,id=>'admin/w'+(id?'/'+id:''));guide=H(guide,()=>'guide');pickSel=H(pickSel,()=>'sel');msgOpen=H(msgOpen,id=>'inbox/'+id);noticeForm=H(noticeForm,()=>'admin/n');delPage=H(delPage,()=>'admin/d');allStats=H(allStats,()=>'stats');fbForm=H(fbForm,f=>'fb/'+(f||0));
-adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');
+adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');treePage=H(treePage,()=>'tree');
 wrongPage=H(wrongPage,n=>'wrong/'+n);starPage=H(starPage,n=>'star/'+n);mockPage=H(mockPage,n=>'mock/'+n);vocabPage=H(vocabPage,(n,i)=>'voc/'+n+(i==null?'':'/'+i));profile=H(profile,()=>'profile');pfShow=H(pfShow,()=>'profile/pw');pfNick=H(pfNick,()=>'profile/nick');pfPin=H(pfPin,()=>'profile/pin');
 quiz=(f=>function(){setR('quiz');const x=f.apply(this,arguments);saveSS();return x})(quiz);
 result=(f=>function(){REPL=true;setR('result');const x=f.apply(this,arguments);saveSS();return x})(result);
