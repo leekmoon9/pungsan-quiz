@@ -26,7 +26,7 @@ function geoMig(d){const G='한국지리|탐구';
  if(d._nd){const add={};Object.keys(d._nd).forEach(k=>{if(k.indexOf(G+'|')==0){const u=+k.slice(G.length+1);if(u>=0){add[G+'|'+(u+1)]=d._nd[k];delete d._nd[k]}}});Object.assign(d._nd,add)}
  d._g2=1}
 const okDV=d=>{if(!(d&&d._dv===DV))return {};if(!d._e2)ethMig(d);if(!d._s2){scopeMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._g2){geoMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._k1){korClr(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}return d};
-function save(){KV++;R._e2=1;R._g2=1;R._s2=1;try{R._lbs=streakN();R._lbsd=dkey()}catch(e){}R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));clearTimeout(tm);tm=setTimeout(sync,700)}
+function save(){try{wskSync()}catch(e){}KV++;R._e2=1;R._g2=1;R._s2=1;try{R._lbs=streakN();R._lbsd=dkey()}catch(e){}R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));clearTimeout(tm);tm=setTimeout(sync,700)}
 async function sync(){if(SUBMODE){if(DB&&NICK)try{await DB.rpc('sub_save',{p_key:SK(),p_data:R})}catch(e){}return}if(ADMINMODE){if(DB)try{await DB.rpc('admin_save',{p_key:AK(),p_data:R})}catch(e){}return}if(!DB||!NICK||!PIN)return;try{const {data,error}=await DB.rpc('player_save',{p_nick:NICK,p_pin:PIN,p_data:R});if(error||data!==true)throw 0}catch(e){}}
 const lastNick=()=>ls('last');
 const ADM_NICK='풍산동신라면',ADM_RV='r1';let ADMINMODE=false,SUBMODE=false,SUBOK=false;const SK=()=>ls('sk');const STAFF=()=>OWNER||SUBMODE;
@@ -1696,7 +1696,11 @@ function tbPill(x,lift){const t=document.getElementById('tbr');if(!t)return;cons
 function tbNear(x){const bs=[...document.querySelectorAll('#tbr button')];let bi=0,bd=1e9;bs.forEach((b,i)=>{const r=b.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-x);if(dd<bd){bd=dd;bi=i}});return TBK[bi]}
 function tbSetIcons(a){const t=document.getElementById('tbr');if(!t)return;t.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=k==a;
   b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const g=b.querySelector(':scope>svg');if(g&&TBI[k])g.innerHTML=TBI[k][on?1:0]})}
-function tabBar(){let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
+let WSK='';
+function wskSync(){if(!NICK){const o=document.getElementById('wsk');if(o)o.remove();WSK='';return}let w=document.getElementById('wsk');if(!w){w=document.createElement('div');w.id='wsk';w.setAttribute('aria-label','연속 학습');document.body.appendChild(w);WSK=''}
+ const n=streakN(),td=dayOK(dkey()),now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let d='';for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);const k=dkey(x);d+=`<i class="${dayOK(k)?'on':''}${k==dkey(now)?' td':''}"></i>`}
+ const h=`<div class="fl${td?' on':''}">${flameSVG(n,td)}</div><b>${td?'연속 학습 중':'오늘 학습 전'}</b><div class="wd">${d}</div>`;if(h!==WSK){WSK=h;w.innerHTML=h}}
+function tabBar(){wskSync();let t=document.getElementById('tbr');const on=!!NICK&&TBR.includes(CURR);document.body.classList.toggle('tbon',on);document.body.classList.toggle('tbuser',!!NICK);if(!on){if(t)t.hidden=true;return}
  const a=tbKey();
  if(!t){t=document.createElement('div');t.id='tbr';t.setAttribute('role','tablist');document.body.appendChild(t);
   t.innerHTML='<span class="tbp" aria-hidden="true"></span>'+TBK.map(k=>`<button role="tab" data-k="${k}" aria-label="${TBL[k]}" class="${k=='noti'?'mlb':''}">${`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"></svg>`}${k=='noti'?'<span class="mlc" hidden></span>':''}<em>${TBL[k]}</em></button>`).join('');

@@ -1,16 +1,25 @@
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
-#tbr em{display:none}
+#tbr em,#wsk{display:none}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
-/* 탭바: 오른쪽 아래 고정, 글자 붙임 */
-body.tbon #tbr{left:auto;right:22px;bottom:22px;width:304px;max-width:none;margin:0}
-body.tbon #tbr button{height:80px!important;grid-template-rows:54px 20px;align-content:start}
-body.tbon #tbr .tbp{height:68px;top:6px;border-radius:24px}
-body.tbon #tbr button{border-radius:24px!important}
+/* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
+body.tbon #tbr{left:auto;right:22px;top:auto;bottom:22px;width:88px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:12px 8px;border-radius:32px}
+body.tbon #tbr .tbp,body.tbon #tbr::before{display:none}
+body.tbon #tbr button,body.tbon #tbr button.on{flex:none;width:100%!important;height:74px!important;padding:0!important;border-radius:22px!important;grid-template-rows:54px 16px;align-content:start;transition:background .2s}
+body.tbon #tbr button.on{background:rgba(255,255,255,.82)!important;box-shadow:0 2px 8px rgba(60,45,20,.12)!important}
+body.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!important}
 body.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;margin-top:-2px;color:#5a4e40;white-space:nowrap}
 body.tbon #tbr button.on em{color:#2a2620}
+body.tbon #wsk{display:flex;position:fixed;right:22px;bottom:444px;width:88px;box-sizing:border-box;z-index:54;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 12px;border-radius:28px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(60,45,20,.14);pointer-events:none}
+body.tbon #wsk .fl{width:56px;height:64px}body.tbon #wsk .fl svg{display:block;width:100%;height:100%}
+body.tbon #wsk b{font-size:11.5px;font-weight:800;color:#6f6656;line-height:1.2;text-align:center;white-space:nowrap}
+body.tbon #wsk .fl.on+b{color:#e8493d}
+body.tbon #wsk .wd{display:flex;gap:3px}
+body.tbon #wsk .wd i{width:8px;height:8px;border-radius:50%;border:1.5px solid #d9cfbd;box-sizing:border-box}
+body.tbon #wsk .wd i.on{background:#e8493d;border-color:#e8493d}
+body.tbon #wsk .wd i.td:not(.on){border-color:#e8493d}
+body.tbon #app .kb>.card.stk{display:none}
 /* 본문: 제목 · 버튼형 칩 · D-day · 피드백을 한 줄로 */
-body.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 44px 140px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
-body.tbon main#app:has(.card.stk) .kb{margin-right:328px}
+body.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 140px 56px 44px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
 body.tbon #app .kh{display:contents}
 body.tbon #app .kh>h2{grid-column:1;grid-row:1}
 body.tbon #app .kh h2.hwt svg{height:40px}
@@ -20,10 +29,7 @@ body.tbon #app .kc button.on{background:#2a2620;color:#fffdf8;border-color:#2a26
 body.tbon #app .kh>.dd{grid-column:3;grid-row:1;margin:0}
 body.tbon #app .kh>.ki{grid-column:4;grid-row:1;justify-self:end}
 body.tbon #app .kb{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start}
-/* 홈: 과목 카드를 넓게, 연속 학습 카드는 탭바 위에 고정 */
-body.tbon #app .kb>.card.stk{position:fixed;right:22px;bottom:124px;width:304px;box-sizing:border-box;margin:0;flex-direction:column;align-items:stretch;gap:12px;padding:20px 18px 18px;z-index:50;box-shadow:0 10px 30px rgba(60,45,20,.16)}
-body.tbon #app .stk .fl{align-self:center;width:76px;height:88px}
-body.tbon #app .stk .stw>b{text-align:center;font-size:15px;margin:0 0 12px}
+/* 홈: 과목 카드를 넓게 */
 body.tbon #app .sg.c2,body.tbon #app .sg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 body.tbon #app .kb>h3.sec{margin-top:6px!important}
 /* 리더보드: 왼쪽 내 순위·시상대 · 오른쪽 순위표 */
