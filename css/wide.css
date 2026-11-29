@@ -37,7 +37,7 @@ body.beta.tbon #app .kt>*{pointer-events:auto}
 body.beta.tbon #app .kc{grid-column:2;grid-row:1;display:flex;gap:8px;height:auto;margin:0;padding:0;border:0;background:none;border-radius:0;overflow:visible}
 body.beta.tbon #app .kc button{height:42px;padding:0 20px;border:1.5px solid #d6cab2;background:var(--card);color:#6f6656;font-size:15px;box-shadow:none;border-radius:999px}
 body.beta.tbon #app .kc button.on{background:#2a2620;color:#fffdf8;border-color:#2a2620;box-shadow:none}
-body.beta.tbon #app .kh>.ki:has(.lbsel){grid-column:1/-1;grid-row:2;justify-self:start;margin:10px 0 0!important}
+body.beta.tbon #app .kh>.ki:has(.lbsel){grid-column:1/-1;grid-row:1;justify-self:start;margin:0 0 0 452px!important}
 body.beta.tbon #app .kh>.dd{grid-column:3;grid-row:1;margin:0}
 body.beta.tbon #app .kh>.ki{grid-column:4;grid-row:1;justify-self:end}
 body.beta.tbon #app .kb{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start}
