@@ -5,7 +5,9 @@ html:has(body.beta)::-webkit-scrollbar,body.beta::-webkit-scrollbar{display:none
 #tbr em,#wsk{display:none}
 .wonly{display:none}
 #wskp{display:none}
-.ar,.adg,.adl,.adr{display:contents}
+.ar,.adg,.adl,.adr,.kt{display:contents}
+#app .kt+.kb{margin-top:0!important}
+.ppl>.pplx{grid-column:1/-1;justify-content:center;font-weight:800;color:var(--mut)}
 #app .kb>.ar:first-child>h3.sec{margin-top:2px!important}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 /* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
@@ -23,7 +25,9 @@ body.beta.tbon #wsk.on{box-shadow:0 0 0 3px rgba(232,73,61,.35),0 8px 24px rgba(
 body.beta.tbon #wsk .fl{width:62px;height:70px;pointer-events:none}body.beta.tbon #wsk .fl svg{display:block;width:100%;height:100%}
 body.beta.tbon #app .kb>.card.stk{display:none}
 /* 본문: 제목 · 버튼형 칩 · D-day · 피드백을 한 줄로 */
-body.beta.tbon main#app{max-width:1320px;margin:0 auto;padding:24px 184px 56px 44px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;row-gap:22px;align-items:center}
+body.beta.tbon main#app{max-width:1320px;margin:0 auto;padding:0 184px 56px 44px;display:block}
+body.beta.tbon #app .kt{position:sticky;top:0;z-index:35;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;align-items:center;margin:0 -184px 8px -44px;padding:24px 184px 14px 44px}
+body.beta.tbon #app .kt::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:rgba(247,240,228,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(120,100,70,.08)}
 body.beta.tbon #app .kh{display:contents}
 body.beta.tbon #app .kh>h2{grid-column:1;grid-row:1}
 body.beta.tbon #app .kh h2.hwt svg{height:40px}
@@ -38,13 +42,13 @@ body.beta.tbon #app .sg.c2,body.beta.tbon #app .sg{grid-template-columns:repeat(
 body.beta.tbon #app .kb>h3.sec{margin-top:6px!important}
 /* 리더보드: 왼쪽 내 순위·시상대 · 오른쪽 순위표 */
 body.beta.tbon #app .kb:has(>.lbl){grid-template-columns:420px minmax(0,1fr)}
-body.beta.tbon #app .kb>.lbl{position:sticky;top:26px}
+body.beta.tbon #app .kb>.lbl{position:sticky;top:96px}
 body.beta.tbon #app .kb>.lbq{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 body.beta.tbon #app .kb>.lbq>*{margin:0!important}
 /* 프로필: 왼쪽 정보 · 오른쪽 설정 */
 body.beta.tbon #app .kb:has(>.pfh2){grid-template-columns:380px minmax(0,1fr)}
 body.beta.tbon #app .kb:has(>.pfh2)>*{grid-column:2}
-body.beta.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:26px;margin:0}
+body.beta.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:96px;margin:0}
 /* 소식 · 전체 통계 */
 body.beta.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)):not(:has(>.ar)):not(:has(>.mgc)):not(:has(>.adg)):not(:has(.wk4)){max-width:900px}
 /* 홈 다른 과목·전체: 영역을 2열로, 영역 안 과목도 2열로 */
@@ -134,7 +138,8 @@ body.beta.tbon #xtb svg{width:34px;height:34px}
 @keyframes trs{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.tro,.trl,.trs{animation:none}}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
-body.beta.tbon #xtb{display:none}
+body.beta.tbon #xtb{right:42px;bottom:calc(50vh - 203px - 72px);width:56px;height:56px}
+body.beta.tbon #app .wx{display:none}
 body.beta main#app:has(.trg){max-width:1040px;padding-right:184px}
 body.beta .trg{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0 36px;align-items:start}
 body.beta .trg .trh{position:sticky;top:26px}
