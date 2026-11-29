@@ -275,10 +275,18 @@ const DD_EX='2026-12-07',DD_END='2026-12-11',DD_NAME='기말고사';
 function ddayHTML(t=dkey()){const u=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
  if(t>DD_END)return '';const n=u(DD_EX)-u(t),day=n<=0;
  return `<div class="dd${day?' dy':''}" role="img" aria-label="${DD_NAME} ${day?'당일':n+'일 남음'}">${GTXT(day?'D-DAY':'D-'+n,1.5)}</div>`}
-function xmCd(){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5,y=n.getFullYear(),xm=Date.UTC(y,11,25)/864e5,ny=Date.UTC(y+1,0,1)/864e5;let big,sm;
- if(xm-t>0){big='D-'+(xm-t);sm='크리스마스까지'}else if(xm==t){big='메리 크리스마스!';sm='오늘은 12월 25일'}else if(ny-t>0&&n.getMonth()==11){big='D-'+(ny-t);sm='새해까지'}else{big='새해 복 많이 받으세요';sm='올해도 같이 힘내요'}
- return `<section><h3 class="sec">크리스마스</h3><div class="card xcn"><i>🎄</i><div><b>${big}</b><small>${sm}</small></div></div></section>`}
-function wxHTML(){let w='';try{w=(window.XMS?xmCd():'')+`<section>${weekHTML()}</section><section>${recHTML()}</section>`}catch(e){}return `<div class="wonly wx">${w}</div>`}
+// ===== 가로 화면 하단 장식 (가로 화면에서만 보여요) =====
+const XM_SLOT=[[50,38],[38,56],[62,54],[28,76],[50,74],[72,76],[20,98],[40,96],[60,98],[80,96],[30,118],[52,116],[74,118],[88,118]],XM_COL=['#e8493d','#f3cf5a','#5b8fcf','#fff','#e98ab0'];
+function xmTree(){const t=R._t||{},now=new Date(),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));let sec=0;for(let i=0;i<7;i++){const x=new Date(mo);x.setDate(mo.getDate()+i);sec+=t[dkey(x)]||0}
+ const n=Math.min(XM_SLOT.length,Math.floor(sec/1800)),td=dayOK(dkey()),y=now.getFullYear(),dd=Math.round((Date.UTC(y,11,25)-Date.UTC(y,now.getMonth(),now.getDate()))/864e5);
+ const orn=XM_SLOT.map(([x,yy],i)=>i<n?`<circle cx="${x}" cy="${yy}" r="6" fill="${XM_COL[i%5]}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="${x-2}" cy="${yy-2}" r="1.6" fill="#fff" fill-opacity=".8"/>`:`<circle cx="${x}" cy="${yy}" r="5.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2.5 3"/>`).join('');
+ const cd=window.XMS?(dd>0?`크리스마스 D-${dd}`:dd==0?'메리 크리스마스!':''):'';
+ return `<div class="wonly wx"><div class="card xtr"><svg viewBox="0 0 100 150" aria-hidden="true"><rect x="43" y="130" width="14" height="14" rx="4" fill="#8a5a3a"/><ellipse cx="50" cy="112" rx="42" ry="26" fill="#2f7a55"/><ellipse cx="50" cy="82" rx="33" ry="24" fill="#3a8a63"/><ellipse cx="50" cy="52" rx="24" ry="21" fill="#2f7a55"/><ellipse cx="50" cy="30" rx="15" ry="16" fill="#3a8a63"/>${orn}<path d="M50 4l3.4 7 7.6 1-5.6 5.2 1.5 7.5L50 21l-6.9 3.7 1.5-7.5L39 12l7.6-1z" fill="${td?'#f6c928':'#e3d9bd'}" stroke="${td?'#d9a912':'#cfc4a4'}" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="xtt"><h3>나의 학습 트리</h3><b>${n}<small> / ${XM_SLOT.length}개</small></b><p>이번 주에 <em>30분</em> 공부할 때마다 장식이 하나씩 달려요.${td?' 오늘 공부해서 별이 켜졌어요!':' 오늘 공부하면 별이 켜져요.'}</p>${cd?`<span class="xcd">${cd}</span>`:''}</div></div></div>`}
+const XM_RACE=n=>n;
+function xmRace(c,L){if(!L||!L.length)return '';const mx=L[0].n||1;return `<div class="wonly wl"><h3 class="sec">산타 썰매 레이스</h3><div class="card slr">${L.slice(0,5).map(x=>`<div class="ln${x.nick==NICK?' me':''}"><b>${esc(x.nick)}</b><s style="--p:${Math.round(x.n/mx*100)}"><u>🛷</u></s><i>🎁</i></div>`).join('')}</div></div>`}
+const XM_SAY=['오늘 한 문제가 내일의 선물이 돼요 🎁','눈이 쌓이듯, 공부도 조금씩 쌓여요 ❄️','따뜻한 차 한 잔 마시고 한 단원만 더!','산타도 하루에 한 집씩 돌았어요','지금 풀고 있는 문제가 시험에서 반가운 얼굴이 될 거예요','쉬는 시간도 공부의 일부예요 ☕','완벽하지 않아도 괜찮아요, 오늘도 한 걸음','반짝이는 전구처럼 꾸준히 켜 두기 ✨','틀린 문제는 가장 좋은 선물 포장지예요','오늘의 나에게 칭찬 한 번 🎄','한 번 더 보면 기억이 훨씬 단단해져요','시험 끝나면 눈사람부터 만들러 가요 ⛄'];
+function xmSay(){const d=new Date(),k=(d.getMonth()*31+d.getDate())%XM_SAY.length;return `<div class="wonly wc"><div class="card chr"><i>🎅</i><p>${XM_SAY[k]}</p></div></div>`}
+function wxHTML(){try{return xmTree()}catch(e){return ''}}
 function homeHTML(){const ALL=SUBJ.flat(),SEL=Array.isArray(R._sel)?R._sel:[],mine=ALL.filter(([n])=>COMMON.includes(n)||SEL.includes(n)),c=KCH.home,grid=L=>`<div class="sg c2">${L.map(x=>sgCard(...x)).join('')}</div>`;
  let b=c==0?streakHTML()+pdfSec():'';
  if(c==0){b+=`<h3 class="sec">공통과목</h3>`+grid(ALL.filter(([n])=>COMMON.includes(n)));b+=`<h3 class="sec">선택과목</h3>`+(SEL.length?grid(ALL.filter(([n])=>SEL.includes(n))):`<div class="card kmt">고른 선택과목이 없어요.</div>`);b+=wxHTML()}
@@ -494,7 +502,7 @@ function boardHTML(){const c=KCH.noti,L=nsList(c),A=nsItems(),nn=[0,1,2,3].map(k
  else if(!L.length)b+=`<div class="card kmt s${c%2}">${['받은 소식이 없어요.','올라온 공지가 없어요.','올라온 업데이트가 없어요.','받은 메시지가 없어요.'][c]}</div>`;
  else b+=L.map(i=>{const sel=MSEL&&i.m;const pn=pinI(i)>=0,bd=i.x&&i.x.bd?' bd'+i.x.bd:'';return `<button class="mgc${i.nw?'':' rd'}${sel?' msk':''}${sel&&MSEL.has(i.m.id)?' sel':''}${pn?' pnd':''}${bd}" ${OWNER&&i.x?`data-pid="${i.x.id}" onpointerdown="lpDown(event,${i.x.id})" onpointerup="lpUp()" onpointerleave="lpUp()" onpointercancel="lpUp()" onpointermove="lpMv(event)" oncontextmenu="return false" `:''}onclick="if(LPF){LPF=0;return}${i.on}">${sel?'<span class="msc"></span>':'<span class="mgd"></span>'}<span class="mgb"><b>${pn?ICN_LP:''}${esc(i.title)}</b><small><i class="tg ${i.x?PKC[i.k]:NTC[i.t]}">${i.x?PKN[i.k]:NTG[i.t]}</i>${fdt(i.at)}${i.x&&+HRT.c[i.x.id]?`<i class="lkn${HRT.m.has(+i.x.id)?' on':''}">${ICN_HEART}${HRT.c[i.x.id]}</i>`:''}</small></span>${sel?'':'<span class="chev">›</span>'}</button>`}).join('');
  const ic=[];if(c==3&&mMsgs().length)ic.push(['trash','메시지 골라서 지우기','msOn()']);if(OWNER&&DB&&c!=3)ic.push(['plus','공지 올리기','postForm()']);
- return kPage('noti',kHead('<h2>소식</h2>',ic,'noti',nn),b)}
+ b+=xmSay();return kPage('noti',kHead('<h2>소식</h2>',ic,'noti',nn),b)}
 
 // ===== 공지 꾹 눌러서 고정 (관리자 본인만 보임) =====
 let LPT=0,LPF=0,LPX=0,LPY=0;const PNMAX=5;
@@ -533,7 +541,7 @@ function leaderHTML(){const c=KCH.lb,L=LBC[lbKey()];let b='';
  if(!DB||!NICK)b+=`<div class="card kmt">서버에 연결되면 순위를 볼 수 있어요.</div>`;
  else if(L===undefined)b+=skMsgs(5);
  else{const my=L.findIndex(x=>x.nick==NICK),mx=(L[0]&&L[0].n)||1,ME=' <em class="lbme">나</em>';
-  b+='<div class="lbl">'+lbMe(c,L,my);  b+=`<div class="lbp">${[1,0,2].map(i=>{const x=L[i];if(!x)return `<div class="p${i+1} emp"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav"></i><b>빈 자리</b></div>`;return `<div class="p${i+1}${x.nick==NICK?' me':''}"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav" style="--avc:${avc(x.nick)};box-shadow:0 0 0 3px ${MEDAL[i]}">${esc([...x.nick][0]||'?')}</i><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><strong>${lbFmt(c,x.n)}</strong></div>`}).join('')}</div><div class="wonly wl">${(()=>{try{return recHTML()}catch(e){return ''}})()}</div></div><div class="lbq">`;
+  b+='<div class="lbl">'+lbMe(c,L,my);  b+=`<div class="lbp">${[1,0,2].map(i=>{const x=L[i];if(!x)return `<div class="p${i+1} emp"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav"></i><b>빈 자리</b></div>`;return `<div class="p${i+1}${x.nick==NICK?' me':''}"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav" style="--avc:${avc(x.nick)};box-shadow:0 0 0 3px ${MEDAL[i]}">${esc([...x.nick][0]||'?')}</i><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><strong>${lbFmt(c,x.n)}</strong></div>`}).join('')}</div>${(()=>{try{return xmRace(c,L)}catch(e){return ''}})()}</div><div class="lbq">`;
   b+=L.slice(3).map((x,i)=>`<div class="lbr${x.nick==NICK?' me':''}"><i>${i+4}</i><i class="lav sm" style="--avc:${avc(x.nick)}">${esc([...x.nick][0]||'?')}</i><div class="lbb"><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><s><u style="width:${Math.max(4,Math.round(x.n/mx*100))}%"></u></s></div>${lbFmt(c,x.n)}</div>`).join('');
   if(L.length&&L.length<4)b+=`<p class="lbfew">아직 ${L.length}명이 참여했어요. 공부할수록 순위가 채워져요.</p>`;b+='</div>'}
  let hd=kHead('<h2>리더보드</h2>',[],'lb');
@@ -1597,7 +1605,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div>${window.XMS?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}${ADMINMODE||SUBMODE?'':`<div class="pr"><span>학번</span><b>${R._sid?esc(R._sid):'아직 안 적었어요'}</b><button class="lk" onclick="sidAsk(true)">${R._sid?'바꾸기':'적기'}</button></div><div class="mut" style="font-size:12px;padding:0 4px 4px">학번은 관리자만 볼 수 있어요.</div>`}</div>
  
  <p class="mut" style="text-align:center;font-size:12px;margin-top:18px">앱 버전 ${APPV}</p>`;
- return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
+ b+=nm=='프로필'||KCH.pf==0?xmSay():'';return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
 function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;show(pfHTML(),kKey('pf'));animBars()}
 const ICN_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>';
 const RSI={chk:'<path d="M5 12.5 10 17l9-10"/>',re:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',msg:'<path d="M4 5.5h16v10.5H9l-5 3.5z"/>',usr:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.4-5.3 6.5-5.3 1.6 0 3 .5 4.1 1.3"/><path d="m16 15 5 5m0-5-5 5"/>'};
