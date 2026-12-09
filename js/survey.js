@@ -309,8 +309,8 @@
   /* ---------- 첫 접속 확인 ---------- */
   async function gate() {
     try {
-      // 2026-12-12 00:00 KST부터 일반 이용자 설문 노출
-      if (Date.now() < Date.parse('2026-12-11T15:00:00Z')) return;
+      // 기존 이용자는 즉시 참여, 신규 가입자는 2026-12-12 00:00 KST부터 참여
+      if (R && R._svNew && Date.now() < Date.parse('2026-12-11T15:00:00Z')) return;
       if (checking || $('svw') || Date.now() < nextTry) return;
       if (typeof NICK === 'undefined' || !NICK || typeof R === 'undefined' || !R || !DB) return;
       if (ADMINMODE || NICK === ADM_NICK) return;      // 관리자 계정은 건너뜀
