@@ -221,6 +221,8 @@
     else if (a === 'gain') { A.gain = v; if (!showGain()) A.subj = {}; }
     else if (a === 'subj') { if (v in A.subj) delete A.subj[v]; else A.subj[v] = ''; }
     else if (a.indexOf('rng:') === 0) A.subj[a.slice(4)] = v;
+    else if (a === 'understand') A.understand = v;
+    else if (a === 'motivation') A.motivation = v;
     else if (a === 'rec') A.rec = v;
     else if (a === 'next') A.next = v;
     saveDraft();
