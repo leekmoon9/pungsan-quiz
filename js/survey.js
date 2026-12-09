@@ -12,6 +12,7 @@
   var GAIN = ['예', '잘 모르겠으나 도움이 되었음', '아니요'];
   var RNG = ['10점 미만', '10~20점', '20~30점', '30~40점', '40~50점', '50점 이상'];
   var YN = ['예', '아니오'];
+  var SCALE = ['매우 그렇다', '그렇다', '보통이다', '그렇지 않다', '전혀 그렇지 않다'];
   var FEAT_MAX = 2;
 
   var A = null;          // 현재 응답
@@ -25,7 +26,7 @@
   var say = function (m) { try { soonMsg(m); } catch (e) {} };
 
   function fresh() {
-    return { school: '', sat: 0, feat: [], etcOn: false, etc: '', gain: '', subj: {}, rec: '', next: '', good: '', bad: '' };
+    return { school: '', sat: 0, feat: [], etcOn: false, etc: '', gain: '', subj: {}, understand: '', motivation: '', rec: '', next: '', good: '', bad: '' };
   }
   function draftKey() { return 'svd:' + (typeof NICK !== 'undefined' ? NICK : ''); }
   function saveDraft() { try { ls(draftKey(), JSON.stringify(A)); } catch (e) {} }
@@ -52,8 +53,10 @@
     if (!(A.feat.length || A.etcOn) || (A.etcOn && !A.etc.trim())) m.push('3');
     if (!A.gain) m.push('4');
     if (showGain() && Object.keys(A.subj).some(function (k) { return !A.subj[k]; })) m.push('4-1');
-    if (!A.rec) m.push('5');
-    if (!A.next) m.push('6');
+    if (!A.understand) m.push('5');
+    if (!A.motivation) m.push('6');
+    if (!A.rec) m.push('7');
+    if (!A.next) m.push('8');
     return m;
   }
   function answered() {
@@ -62,6 +65,8 @@
     if (A.sat) n++;
     if ((A.feat.length || A.etcOn) && !(A.etcOn && !A.etc.trim())) n++;
     if (A.gain) n++;
+    if (A.understand) n++;
+    if (A.motivation) n++;
     if (A.rec) n++;
     if (A.next) n++;
     return n;
@@ -130,7 +135,7 @@
 
   function formHTML() {
     var n = answered(), miss = missing(), ok = !miss.length;
-    var h = '<div class="ysvc"><div class="ysvh"><b>설문조사</b><span>' + n + ' / 6 응답</span><div class="ysvbar"><i style="width:' + Math.round(n / 6 * 100) + '%"></i></div></div>';
+    var h = '<div class="ysvc"><div class="ysvh"><b>설문조사</b><span>' + n + ' / 8 응답</span><div class="ysvbar"><i style="width:' + Math.round(n / 8 * 100) + '%"></i></div></div>';
     if (PREVIEW) h += '<div style="text-align:center"><span class="ysvpv">미리보기 · 저장되지 않아요</span></div>';
     h += '<div class="ysvs">객관식 (필수)</div>';
 
@@ -153,8 +158,10 @@
       '<div class="ysvps">' + GAIN.map(function (g) { return pill('gain', g, g, A.gain === g); }).join('') + '</div>' +
       (showGain() ? gainHTML() : ''));
 
-    h += qbox(5, '이 앱을 다른 친구들에게 추천해 줄 의향이 있나요?', '<div class="ysvps">' + YN.map(function (v) { return pill('rec', v, v, A.rec === v); }).join('') + '</div>');
-    h += qbox(6, '이 앱을 기말고사 이후에도 업데이트하면 이용할 의향이 있나요?', '<div class="ysvps">' + YN.map(function (v) { return pill('next', v, v, A.next === v); }).join('') + '</div>');
+    h += qbox(5, '학습한 내용을 이전보다 쉽게 이해할 수 있었나요?', '<div class="ysvps">' + SCALE.map(function (v) { return pill('understand', v, v, A.understand === v); }).join('') + '</div>');
+    h += qbox(6, '풍산 퀴즈를 사용한 후 스스로 공부하려는 의지가 높아졌나요?', '<div class="ysvps">' + SCALE.map(function (v) { return pill('motivation', v, v, A.motivation === v); }).join('') + '</div>');
+    h += qbox(7, '이 앱을 다른 친구들에게 추천해 줄 의향이 있나요?', '<div class="ysvps">' + YN.map(function (v) { return pill('rec', v, v, A.rec === v); }).join('') + '</div>');
+    h += qbox(8, '이 앱을 기말고사 이후에도 업데이트하면 이용할 의향이 있나요?', '<div class="ysvps">' + YN.map(function (v) { return pill('next', v, v, A.next === v); }).join('') + '</div>');
 
     h += '<div class="ysvs">서술형 (선택)</div>' +
       '<div class="ysvgift">성실히 작성해 주신 분들 중 5명을 선정해 간식 기프티콘을 드려요.<br>기프티콘은 개인 메시지로 보내 드려요.</div>' +
@@ -236,8 +243,8 @@
     if (g) g.disabled = !!miss.length;
     if (m) m.textContent = miss.length ? '아직 답하지 않은 필수 문항: ' + miss.join(', ') + '번' : '';
     var span = document.querySelector('.ysvh span'), bar = document.querySelector('.ysvbar i'), n = answered();
-    if (span) span.textContent = n + ' / 6 응답';
-    if (bar) bar.style.width = Math.round(n / 6 * 100) + '%';
+    if (span) span.textContent = n + ' / 8 응답';
+    if (bar) bar.style.width = Math.round(n / 8 * 100) + '%';
   }
 
   function payload() {
@@ -245,7 +252,7 @@
     if (showGain()) Object.keys(A.subj).forEach(function (k) { if (A.subj[k]) subj[k] = A.subj[k]; });
     return {
       v: 1, school: A.school, sat: A.sat, feat: A.feat.slice(), featEtc: A.etcOn ? A.etc.trim() : '',
-      gain: A.gain, subj: subj, rec: A.rec, next: A.next, good: A.good.trim(), bad: A.bad.trim()
+      gain: A.gain, subj: subj, understand: A.understand, motivation: A.motivation, rec: A.rec, next: A.next, good: A.good.trim(), bad: A.bad.trim()
     };
   }
 
@@ -382,12 +389,12 @@
   }
 
   function buildRows(list) {
-    var head = ['제출 시각', '닉네임', '학번', '1. 학교', '2. 만족도(점)', '3. 마음에 든 기능 1', '3. 마음에 든 기능 2', '3. 기타 기능', '4. 성적 상승', '4-1. 과목별 성적 상승도', '5. 추천 의향', '6. 기말 이후 이용 의향', '서술 1. 좋았던 점', '서술 2. 아쉬운 점·바라는 점'];
+    var head = ['제출 시각', '닉네임', '학번', '1. 학교', '2. 만족도(점)', '3. 마음에 든 기능 1', '3. 마음에 든 기능 2', '3. 기타 기능', '4. 성적 상승', '4-1. 과목별 성적 상승도', '5. 이해도 향상', '6. 자기주도 학습 의지', '7. 추천 의향', '8. 기말 이후 이용 의향', '서술 1. 좋았던 점', '서술 2. 아쉬운 점·바라는 점'];
     var rows = [head];
     list.forEach(function (x) {
       var a = x.answers || {}, f = a.feat || [], sj = a.subj || {};
       rows.push([kst(x.created_at), x.nick || '', x.sid || '', a.school || '', a.sat || '', f[0] || '', f[1] || '', a.featEtc || '', a.gain || '',
-        Object.keys(sj).map(function (k) { return dn(k) + ': ' + sj[k]; }).join(' / '), a.rec || '', a.next || '', a.good || '', a.bad || '']);
+        Object.keys(sj).map(function (k) { return dn(k) + ': ' + sj[k]; }).join(' / '), a.understand || '', a.motivation || '', a.rec || '', a.next || '', a.good || '', a.bad || '']);
     });
     return rows;
   }
@@ -406,8 +413,10 @@
     add('3. 마음에 든 기능', FEAT, function (a, o) { return (a.feat || []).indexOf(o) >= 0; });
     rows.push(['3. 마음에 든 기능', '기타', list.filter(function (x) { return x.answers && x.answers.featEtc; }).length, '']);
     add('4. 성적 상승', GAIN, function (a, o) { return a.gain === o; });
-    add('5. 추천 의향', YN, function (a, o) { return a.rec === o; });
-    add('6. 기말 이후 이용 의향', YN, function (a, o) { return a.next === o; });
+    add('5. 이해도 향상', SCALE, function (a, o) { return a.understand === o; });
+    add('6. 자기주도 학습 의지', SCALE, function (a, o) { return a.motivation === o; });
+    add('7. 추천 의향', YN, function (a, o) { return a.rec === o; });
+    add('8. 기말 이후 이용 의향', YN, function (a, o) { return a.next === o; });
     var avg = list.length ? list.reduce(function (s, x) { return s + ((x.answers || {}).sat || 0); }, 0) / list.length : 0;
     rows.push(['2. 만족도 평균(점)', '', Math.round(avg * 100) / 100, '']);
     // 과목별 성적 상승 구간
@@ -426,7 +435,7 @@
       var list = r.data;
       if (!list.length) { say('아직 제출된 설문이 없어요.'); return; }
       var blob = xlsx([
-        { name: '응답', rows: buildRows(list), widths: [17, 14, 10, 13, 11, 16, 16, 16, 24, 40, 11, 14, 50, 50] },
+        { name: '응답', rows: buildRows(list), widths: [17, 14, 10, 13, 11, 16, 16, 16, 24, 40, 22, 24, 11, 14, 50, 50] },
         { name: '요약', rows: buildSummary(list), widths: [26, 28, 10, 10] }
       ]);
       var d = new Date(Date.now() + 9 * 3600000), p = function (n) { return String(n).padStart(2, '0'); };
