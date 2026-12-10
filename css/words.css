@@ -76,12 +76,18 @@ body.wdses #bk,body.wdses #xmw,body.wdses #wsk{display:none!important}
 #app .kh .ki.wd-ki{gap:6px}
 #app .kh .ki.wd-ki .wd-bell{position:relative;box-sizing:border-box;width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid #e0d8c7;background:#fbf8f1;color:#2a2620}
 #app .kh .ki.wd-ki .wd-bell svg{width:22px;height:22px}
-@media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
- #app .kh .ki.wd-ki .kt.kfb{width:40px;height:40px;flex:none;padding:0;border-radius:50%;justify-content:center}
- #app .kh .ki.wd-ki .kt.kfb svg{display:block;width:20px;height:20px}
- #app .kh .ki.wd-ki .kt.kfb span{display:none}}
+#app .kh .ki.wd-ki .kt.kfb{width:40px;height:40px;flex:none;padding:0;border-radius:50%;justify-content:center}
+#app .kh .ki.wd-ki .kt.kfb svg{display:block;width:20px;height:20px}
+#app .kh .ki.wd-ki .kt.kfb span{display:none}
 @media (max-width:360px){#app .kh:has(.wd-ki) h2.hwt svg{height:32px}#app .kh:has(.wd-ki)>:not(h2):not(.ki){zoom:.8}#app .kh .ki.wd-ki .wd-bell,#app .kh .ki.wd-ki .kt.kfb{width:34px;height:34px}}
 
 @media (prefers-reduced-motion:reduce){.wd-seal.slam{animation:none}.wd-btn:active{transform:none}}
 /* 소식이 탭이 아닐 때는 뒤로 버튼이 생기므로 제목을 옆으로 */
 body.hasbk #app>.kt>.kh>h2{margin-left:50px!important}
+/* 가로 화면: 종과 피드백 아이콘을 D-DAY 바로 옆에 (wide.css의 오른쪽 고정 배치를 되돌린다) */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+ body.beta.tbon #app .kh>.ki.wd-ki{justify-self:start;margin:0}
+ body.beta.tbon #app .kh .ki.wd-ki .wd-bell{margin:0}
+ /* 피드백 버튼은 머리글과 같은 kt 클래스를 써서, 머리글용 여백·배경·클릭 막기를 함께 되돌린다 */
+ body.beta.tbon #app .kh .ki.wd-ki .kt.kfb{position:relative;top:auto;right:auto;width:40px;margin:0;padding:0;z-index:auto;pointer-events:auto}
+ body.beta.tbon #app .kh .ki.wd-ki .kt.kfb::before{content:none}}

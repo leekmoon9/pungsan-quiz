@@ -120,14 +120,20 @@ window.wdDebug={state:()=>S,render:()=>quizQ(),learn:()=>learn(false)};
 
 // ===== 앱에 연결 =====
 KCH.word=0;TBL.word='단어';
+// 눌린 모양은 통계 아이콘처럼: 진한 면 + 흰 선
 TBI.word=['<rect x="3.5" y="7" width="13" height="14" rx="2.5"/><path d="M8 3.5h10A2.5 2.5 0 0 1 20.5 6v11M7 12.5h6M7 16.5h4"/>',
- '<path fill="currentColor" stroke="none" d="M6 6.5h8.5A3 3 0 0 1 17.500 9.500v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM8 2.500h10a3.500 3.500 0 0 1 3.500 3.500v11a1 1 0 0 1-2 0V6A1.500 1.500 0 0 0 18 4.500H8a1 1 0 0 1 0-2z"/>'];
+ '<rect x="2.8" y="6.4" width="14.4" height="15.2" rx="3.6" fill="currentColor" stroke="none"/><path d="M8 3.2h10a2.800 2.800 0 0 1 2.800 2.800v11" stroke-width="2.200"/><path d="M6.8 11.800h6.4M6.8 16.200h4.2" stroke="#fffdf8" stroke-width="2.2"/>'];
 TABF.word=()=>wordsPage();KHTML.word=()=>wordsHTML();
 {const f=kChips;kChips=t=>t=='word'?['단어']:f(t)}
 // 관리자에게만: 소식 탭 자리를 단어 탭으로 바꾼다 (TBK와 TBR은 같은 순서)
 let APPLIED=false;
 function sync_(){const on=WD_ON();if(on===APPLIED)return;APPLIED=on;if(on&&!document.getElementById('wdfont')){const l=document.createElement('link');l.id='wdfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap';document.head.appendChild(l)}TBK[1]=on?'word':'noti';TBR[1]=on?'words':'board';const t=document.getElementById('tbr');if(t)t.remove()}
-{const f=updBk;updBk=function(){sync_();if(CURR!='wds')document.body.classList.remove('wdses');f()}}
+// 가로 화면(태블릿·PC)에서는 소식에서도 옆 메뉴를 그대로 둔다. 메뉴를 그릴 때만 탭으로 쳐서 밀어넘기기에는 영향이 없다
+const WIDE=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1)');
+const onNews=()=>/^(board|inbox)$/.test(CURR||'');
+{const f=updBk;updBk=function(){sync_();if(CURR!='wds')document.body.classList.remove('wdses');
+ const side=WD_ON()&&WIDE.matches&&onNews();if(side)TBR.push(CURR);try{f()}finally{if(side)TBR.pop()}}}
+WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNews())updBk()});
 {const f=tbKey;tbKey=()=>/^(words$|wd)/.test(CURR||'')?'word':f()}
 {const f=parentOf;parentOf=r=>r=='words'?'subjects':r=='wd/zh'?'words':r=='wds'?'wd/zh':f(r)}
 {const f=go2;go2=r=>{if(WD_ON()&&NICK&&selOK()){if(r=='words')return wordsPage();

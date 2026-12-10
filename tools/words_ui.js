@@ -29,7 +29,7 @@ const over=p=>p.evaluate(()=>{if(document.documentElement.scrollWidth>innerWidth
  ok(!errs.length,'일반 계정: 오류 없음 '+errs.join('|'));await c.close()}
 
 // ---- 관리자 ----
-for(const width of [390,320]){const {c,p,errs}=await open(b,'admin',width);await quiet(p);console.log('--- 관리자 '+width+'px');
+for(const width of process.env.ONLY=='wide'?[]:[390,320]){const {c,p,errs}=await open(b,'admin',width);await quiet(p);console.log('--- 관리자 '+width+'px');
  ok(await p.evaluate(()=>[...document.querySelectorAll('#tbr button')].map(x=>x.dataset.k).join()=='home,word,lb,st,pf'),'단어 탭이 소식 자리에');
  ok(!!(await p.$('.wd-bell')),'홈에 소식 종');
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#app .kh *')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)),'홈 머리글이 넘치지 않음');
@@ -94,4 +94,21 @@ for(const width of [390,320]){const {c,p,errs}=await open(b,'admin',width);await
  const miss=await p.evaluate(async()=>{const m=[];for(const w of WDC.list(WDZH.voc)){const f=WDZH.aud[w.hz+'|'+w.py];if(!f||!(await fetch('audio/zh/'+f+'.mp3',{method:'HEAD'})).ok)m.push(w.hz)}return m});
  ok(!miss.length,'음성 137개 모두 있음 '+miss.join());
  ok(!errs.length,'오류 없음 '+errs.slice(0,5).join('|'));await c.close()}
+// ---- 관리자 가로 화면(태블릿·PC): 옆 메뉴 ----
+{const {c,p,errs}=await open(b,'admin',1180);await p.setViewportSize({width:1180,height:820});await p.waitForTimeout(400);await quiet(p);console.log('--- 관리자 가로 1180x820');
+ const side=()=>p.evaluate(()=>{const t=document.getElementById('tbr');return !!t&&!t.hidden&&t.getBoundingClientRect().height>300});
+ // D-DAY 옆에 동그란 아이콘 두 개가 같은 높이로
+ const head=()=>p.evaluate(()=>{const g=s=>{const r=document.querySelector(s).getBoundingClientRect();return {y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,r:r.right}};return {d:g('#app .kt .dd'),bell:g('.wd-bell'),fb:g('#app .kt.kfb'),label:getComputedStyle(document.querySelector('#app .kt.kfb span')).display}});
+ for(const [w,h] of [[1920,1080],[1000,650],[1180,820]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(400);const {d,bell,fb,label}=await head();
+  ok(label=='none'&&bell.w==40&&bell.h==40&&fb.w==40&&fb.h==40,`${w}x${h}: 둘 다 40px 아이콘 (${bell.w}x${bell.h}, ${fb.w}x${fb.h})`);
+  ok(Math.abs(bell.y-fb.y)<=1&&Math.abs(bell.y-d.y)<=3,`${w}x${h}: D-DAY와 같은 높이 (${d.y}/${bell.y}/${fb.y})`);
+  ok(bell.l-d.r>=6&&bell.l-d.r<=28&&fb.l-bell.r>=4&&fb.l-bell.r<=16,`${w}x${h}: D-DAY 옆에 나란히 (간격 ${bell.l-d.r}, ${fb.l-bell.r})`)}
+ ok(await p.evaluate(()=>['.wd-bell','#app .kt.kfb'].every(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})),'두 아이콘 모두 눌림');
+ await shot(p,'wide-home');
+ await p.click('.wd-bell');await p.waitForTimeout(700);ok(await route(p)=='board'&&await side(),'가로 소식: 옆 메뉴 유지');ok(await p.evaluate(()=>document.getElementById('bk')?.hidden!==false),'가로 소식: 뒤로 버튼 대신 옆 메뉴');await shot(p,'wide-news');
+ await p.setViewportSize({width:820,height:1180});await p.waitForTimeout(500);ok(!(await side())&&await p.evaluate(()=>!document.getElementById('bk').hidden),'세로로 돌리면 뒤로 버튼');
+ await p.setViewportSize({width:1180,height:820});await p.waitForTimeout(500);ok(await side(),'다시 가로: 옆 메뉴');
+ await p.click('#tbr button[data-k="home"]');await p.waitForTimeout(700);ok(await route(p)=='subjects','옆 메뉴 학습 → 홈');
+ await p.click('.wd-bell');await p.waitForTimeout(500);await p.click('#tbr button[data-k="word"]');await p.waitForTimeout(700);ok(await route(p)=='words'&&await side(),'소식에서 단어 탭으로');
+ await p.goBack();await p.waitForTimeout(700);ok(!errs.length,'가로: 오류 없음 '+errs.join('|'));await c.close()}
 await b.close();console.log(fails?`실패 ${fails}`:'모두 통과');process.exit(fails?1:0)})();
