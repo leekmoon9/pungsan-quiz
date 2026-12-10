@@ -30,7 +30,20 @@ function save(){try{wskSync()}catch(e){}KV++;R._e2=1;R._g2=1;R._s2=1;try{R._lbs=
 // 서버가 저장을 거절하면(false) 접속당 한 번 알린다. 오프라인·통신 오류는 알리지 않는다.
 let SAVEWARN=false;
 function saveWarn(r){if(SAVEWARN||!r||r.error||r.data!==false)return;SAVEWARN=true;soonMsg('서버에 저장하지 못했어요.\n기록은 이 기기에 남아 있어요.',4500)}
-async function sync(){try{if(SUBMODE){if(DB&&NICK)saveWarn(await DB.rpc('sub_save',{p_key:SK(),p_data:R}))}else if(ADMINMODE){if(DB)saveWarn(await DB.rpc('admin_save',{p_key:AK(),p_data:R}))}else if(DB&&NICK&&PIN)saveWarn(await DB.rpc('player_save',{p_nick:NICK,p_pin:PIN,p_data:R}))}catch(e){}}
+// 오래 열어 둔 화면이 다른 기기의 새 기록을 덮지 않도록, 서버를 한동안 못 읽었으면 먼저 받아 합친 뒤 저장한다.
+let PULLAT=0,PULLWHO='',PULLING=null,HIDAT=0;const PULLTTL=300000;
+const pulled=()=>{PULLAT=Date.now();PULLWHO=NICK};
+function pull(){if(!DB||!NICK)return Promise.resolve(false);
+ if(!PULLING)PULLING=(async()=>{const who=NICK;let d;
+  if(SUBMODE){const r=await DB.rpc('sub_me',{p_key:SK()});if(r.error||!r.data||r.data.need_nick)return false;d=r.data.data}
+  else if(ADMINMODE){const r=await DB.rpc('admin_me',{p_key:AK()});if(r.error||!r.data)return false;d=r.data.data}
+  else{if(!PIN)return false;const r=await DB.rpc('player_login',{p_nick:who,p_pin:PIN});if(r.error||!r.data||NICK!==who)return false;
+   if(r.data.status=='wrong'){pinOut();return false}if(r.data.status!='ok'&&r.data.status!='new')return false;d=r.data.data}
+  if(NICK!==who)return false;R=mrg(okDV(d||{}),R);R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();return true})().catch(()=>false).finally(()=>{PULLING=null});
+ return PULLING}
+function pinOut(){ls('last',null);ls('pin',null);NICK='';PIN='';REPL=true;home();soonMsg('비밀번호가 바뀌어 다시 입력해야 해요.')}
+async function sync(){if(!NICK)return;if((PULLWHO!==NICK||Date.now()-PULLAT>PULLTTL)&&!(await pull()))return;return push()}
+async function push(){try{if(SUBMODE){if(DB&&NICK)saveWarn(await DB.rpc('sub_save',{p_key:SK(),p_data:R}))}else if(ADMINMODE){if(DB)saveWarn(await DB.rpc('admin_save',{p_key:AK(),p_data:R}))}else if(DB&&NICK&&PIN)saveWarn(await DB.rpc('player_save',{p_nick:NICK,p_pin:PIN,p_data:R}))}catch(e){}}
 const lastNick=()=>ls('last');
 const ADM_NICK='풍산동신라면',ADM_RV='r1';let ADMINMODE=false,SUBMODE=false,SUBOK=false;const SK=()=>ls('sk');const STAFF=()=>OWNER||SUBMODE;
 
@@ -38,7 +51,7 @@ const ADM_NICK='풍산동신라면',ADM_RV='r1';let ADMINMODE=false,SUBMODE=fals
 async function subLoad(){if(!DB)return 'off';try{const {data,error}=await DB.rpc('sub_me',{p_key:SK()});if(error)return 'off';
   if(!data){ls('sk',null);ls('subnick',null);ls('last',null);SUBMODE=false;NICK='';home();soonMsg('보조 관리자 링크가 맞지 않아요.');return 'bad'}
   if(data.need_nick)return 'nick';
-  SUBOK=true;NICK=data.nick;ls('subnick',NICK);ls('last',NICK);const srv=okDV(data.data||{});R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));sync();return 'ok'}catch(e){return 'off'}}
+  SUBOK=true;NICK=data.nick;ls('subnick',NICK);ls('last',NICK);const srv=okDV(data.data||{});R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();return 'ok'}catch(e){return 'off'}}
 const subNickChk=()=>{const g=document.getElementById('sgo'),a=document.getElementById('snk'),b=document.getElementById('srn');if(g&&a&&b)g.disabled=!(a.value.trim()&&b.value.trim())};
 function subNickPage(){show(`<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">처음 한 번만 닉네임을 정하면<br>다음부터는 바로 들어와요.</p><div class="card" style="max-width:340px;margin:10px auto"><input type="text" id="snk" maxlength="12" placeholder="닉네임 (최대 12자)" style="text-align:center" oninput="subNickChk()"><input type="text" id="srn" maxlength="10" placeholder="실명" style="text-align:center;margin-top:8px" oninput="subNickChk()"><p class="mut" style="margin:8px 0 0;font-size:12.5px">실명은 관리자 화면에서만 보여요.</p></div><div class="row" style="max-width:340px;margin:0 auto"><button class="b" id="sgo" disabled onclick="subSetNick()">시작하기</button></div><p class="mut" id="sst" style="text-align:center;min-height:20px"></p></div>`)}
 async function subSetNick(){const v=document.getElementById('snk').value.trim(),rn=document.getElementById('srn').value.trim(),b=document.getElementById('sgo'),st=document.getElementById('sst');if(!v||!rn)return;b.disabled=true;b.textContent='확인 중…';
@@ -68,7 +81,7 @@ setInterval(sidGate,2500);
 async function subBoot(FRESH){SUBMODE=true;PIN='';NICK=ls('subnick')||'';
  if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(selRe);return}
  const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show('<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p></div>')}}
-async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));sync();selRe()}catch(e){};sendReplies()}
+async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();selRe()}catch(e){};sendReplies()}
 function adminOn(){ADMINMODE=true;NICK=ADM_NICK;PIN='';ls('last',ADM_NICK);ls('pin',null);try{R=JSON.parse(ls('rec:'+NICK))||{}}catch(e){R={}}if(R._dv!==DV)R={}}
 async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await subLoad();REPL=true;return subjects()}if(ADMINMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await adminLoad();REPL=true;return subjects()}const lk=lastNick(),el=document.getElementById('nk'),pe=document.getElementById('pn');
  const v=(lk||(el?el.value:'')).trim(),p=lk?ls('pin'):(pe?pe.value.trim():'');if(!v)return;
@@ -82,7 +95,7 @@ async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go)
   if(lk&&st=='wrong'){ls('last',null);ls('pin',null);home()}
   soonMsg(st=='locked'?'비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.':st=='wrong'?'비밀번호가 틀렸어요. 처음이면 다른 닉네임을 써 주세요.':'닉네임이나 비밀번호를 확인해 주세요.');return}
  NICK=v;PIN=p;ls('last',v);ls('pin',p);
- R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=1;R._svNew=1;}let sidNew=false;if(sdv&&!R._sid){R._sid=sdv;delete R._sidx;sidNew=true}ls('rec:'+NICK,JSON.stringify(R));if(sidNew)save();
+ R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=1;R._svNew=1;}let sidNew=false;if(st!='offline')pulled();if(sdv&&!R._sid){R._sid=sdv;delete R._sidx;sidNew=true}ls('rec:'+NICK,JSON.stringify(R));if(sidNew)save();
  if(st=='offline')soonMsg('서버에 연결되지 않아 이 기기에만 저장돼요.');else if(st=='new'||Object.keys(loc).length)sync();
  if(st=='new')soonMsg('새 닉네임으로 시작해요!');
  await chkAdmin();REPL=true;subjects()}
@@ -1198,9 +1211,9 @@ const wkBadge=g=>(g.weak?'<span class="wkb">취약</span>':'')+(g.weak&&g.fixed?
 function allSegs(n,u,k){const segs=[];CUR[n].forEach((U,ui)=>{if(u!==undefined&&ui!==u)return;U.m.forEach((M,ki)=>{if(k!==undefined&&ki<k)return;if(M.q.length)segs.push({label:(u===undefined||CUR[n].length>1&&KIND[n]?U.n+' · ':'')+M.n,qs:M.q})})});return segs}
 // ===== 별표 문제: 헷갈리는 문제를 모아 두고 다시 풀기 =====
 const ICN_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.600l2.500 5.300 5.700.7-4.200 4 1.100 5.700L12 16.500l-5.100 2.800 1.100-5.700-4.200-4 5.700-.7z" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg>';
-const isStar=id=>!!(R._star&&R._star[id]);
+const isStar=id=>!!(R._star&&R._star[id]>0);
 const starBtn=id=>`<button class="stb${isStar(id)?' on':''}" aria-label="별표" aria-pressed="${isStar(id)}" onclick="starTog('${id}',this)">${ICN_STAR}</button>`;
-function starTog(id,el){R._star=R._star||{};const on=!R._star[id];if(on)R._star[id]=1;else delete R._star[id];save();if(el){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}soonMsg(on?'별표 문제에 담았어요.':'별표를 뺐어요.')}
+function starTog(id,el){R._star=R._star||{};const on=!isStar(id),t=Math.floor(Date.now()/1000);R._star[id]=on?t:-t;save();if(el){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}soonMsg(on?'별표 문제에 담았어요.':'별표를 뺐어요.')}
 function starSegs(n,u,k){const segs=[];CUR[n].forEach((U,ui)=>U.m.forEach((M,ki)=>{if(u!==undefined&&(ui!==u||ki!==k))return;const qs=M.q.filter(q=>isStar(q.id));if(qs.length)segs.push({label:(KIND[n]?U.n+' · ':'')+M.n,qs})}));
  if(u===undefined&&MOCK[n]){const qs=mkAll(n).filter(q=>isStar(q.id));if(qs.length)segs.push({label:'모의고사',qs})}return segs}
 function starGo(n,u,k){const segs=starSegs(n,u,k);if(!segs.length){soonMsg('별표한 문제가 없어요.');return}startRun(n,segs,{title:n.split('|').join(' ')+' 별표 문제',practice:true,star:1})}
@@ -1246,7 +1259,7 @@ async function myFill(){if(!OWNER)return;if(!(await askBox('내 진행도를 모
  let c=0;R._nv=R._nv||{};R._nd=R._nd||{};SUBJ.flat().forEach(([n])=>{if(!CUR[n])return;socQ(n).concat(mkAll(n)).forEach(q=>{R[q.id]={ok:1};c++});R._nv[n]=R._nv[n]||{};CUR[n].forEach((U,u)=>{R._nd[n+'|'+u]=1;U.m.forEach((_,k)=>{R._nv[n][u+'-'+k]=1})})});
  R._fx={};try{sessionStorage.removeItem(KEY+'ss')}catch(e){}save();await sync();soonMsg(`${c}문제를 완료 처리했어요.`);profile()}
 async function myReset(){if(!OWNER)return;if(!(await askBox('내 기록을 초기화할까요?','풀이 기록, 오답노트, 공부 시간이 모두 지워집니다.','초기화')))return;
- R={_dv:DV,_t:{},_fx:{}};ls('rec:'+NICK,JSON.stringify(R));try{sessionStorage.removeItem(KEY+'ss')}catch(e){}await sync();SELT=null;soonMsg('초기화했어요. 선택과목을 다시 골라 주세요.');pickSel()}
+ R={_dv:DV,_t:{},_fx:{}};ls('rec:'+NICK,JSON.stringify(R));try{sessionStorage.removeItem(KEY+'ss')}catch(e){}await push();SELT=null;soonMsg('초기화했어요. 선택과목을 다시 골라 주세요.');pickSel()}
 
 // ---- 앱 설치 유도 ----
 let DP=null;
@@ -1623,7 +1636,7 @@ const fd=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',ho
 // ---------- 공부 시간 ----------
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function mrg(srv,loc){if(srv&&srv._force){const o=Object.assign({},srv);delete o._force;setTimeout(()=>{try{sync()}catch(e){}},800);return o}return mergeR(srv,loc)}
-function mergeR(a,b){const o=Object.assign({},a,b);o._fx=Object.assign({},a._fx||{},b._fx||{});const t={},A=a._t||{},B=b._t||{};for(const k in A)t[k]=A[k];for(const k in B)t[k]=Math.max(t[k]||0,B[k]);o._t=t;{const q={},QA=a._lbq||{},QB=b._lbq||{};for(const k in QA)q[k]=QA[k];for(const k in QB)q[k]=Math.max(q[k]||0,QB[k]);o._lbq=q}o._goals=Object.assign({},b._goals||{},a._goals||{});{const g={},GA=a._tg||{},GB=b._tg||{};for(const k in GA)g[k]=GA[k];for(const k in GB)g[k]=GB[k];if(Object.keys(g).length)o._tg=g}return o}
+function mergeR(a,b){const o=Object.assign({},a,b);o._fx=Object.assign({},a._fx||{},b._fx||{});const t={},A=a._t||{},B=b._t||{};for(const k in A)t[k]=A[k];for(const k in B)t[k]=Math.max(t[k]||0,B[k]);o._t=t;{const q={},QA=a._lbq||{},QB=b._lbq||{};for(const k in QA)q[k]=QA[k];for(const k in QB)q[k]=Math.max(q[k]||0,QB[k]);o._lbq=q}o._goals=Object.assign({},b._goals||{},a._goals||{});{const v={};for(const x of[a._nv,b._nv])for(const n in x||{})v[n]=Object.assign({},v[n],x[n]);o._nv=v}o._nd=Object.assign({},a._nd,b._nd);o._ln=Object.assign({},a._ln,b._ln);o._star=Object.assign({},a._star);for(const k in b._star||{})if(!o._star[k]||Math.abs(b._star[k])>=Math.abs(o._star[k]))o._star[k]=b._star[k];{const g={},GA=a._tg||{},GB=b._tg||{};for(const k in GA)g[k]=GA[k];for(const k in GB)g[k]=GB[k];if(Object.keys(g).length)o._tg=g}return o}
 function fmtT(sec,short){sec=Math.round(sec||0);if(sec<60)return sec>0?'1분 미만':'0분';const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?(short?h+'시간'+(m?'<br>'+m+'분':''):h+'시간'+(m?' '+m+'분':'')):m+'분'}
 let QID=null,QS0=0;
 // 필기를 보는 시간도 공부 시간에 반영: 필기 화면이 열려 있고 최근 90초 안에 만지거나 스크롤했을 때만 5초씩 더함
@@ -1633,6 +1646,9 @@ setInterval(()=>{try{if(typeof R==='undefined'||!R||!NICK)return;const on=typeof
  if(on){R._t=R._t||{};const k=dkey();R._t[k]=(R._t[k]||0)+5;NDIRTY++;if(NDIRTY>=6){NDIRTY=0;save()}}
  else if(NDIRTY){NDIRTY=0;save()}}catch(e){}},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SS&&document.getElementById('in')!==undefined&&QID)tick();QS0=0}else if(QID&&SS){const r=SS.resp[QID];if(!(r&&(r.done||r.rev)))QS0=Date.now()}});
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HIDAT=Date.now();PULLAT=0;return}if(!NICK||!HIDAT||Date.now()-HIDAT<10000)return;HIDAT=0;PULLAT=0;
+ pull().then(ok=>{if(ok&&!document.querySelector('.mdw,.bsw,.tbv,#tour,#svw')&&(TBR.includes(CURR)||/^(subj|notes|prob|star|wrong)\//.test(CURR)))goR(CURR)})});
 
 // ---------- 프로필 ----------
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
@@ -1647,7 +1663,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v264';
+const APPV='v265';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
 function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
@@ -1919,8 +1935,8 @@ async function boot(){{const m=location.hash.match(/^#s=([A-Za-z0-9]{16,64})$/);
  NICK=lk;PIN=pn;try{R=okDV(JSON.parse(ls('rec:'+lk)))}catch(e){R={}}
  if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());
  if(DB){try{const {data,error}=await DB.rpc('player_login',{p_nick:lk,p_pin:pn});if(!error&&data){
-  if(data.status=='ok'||data.status=='new'){const loc=R;R=mrg(okDV(data.data),loc);R._dv=DV;if(data.status=='new')R._svNew=1;ls('rec:'+NICK,JSON.stringify(R));if(data.status=='new'||Object.keys(loc).length)sync();selRe()}
-  else if(data.status=='wrong'){ls('last',null);ls('pin',null);NICK='';PIN='';REPL=true;home();soonMsg('비밀번호가 바뀌어 다시 입력해야 해요.')}}}catch(e){}}}
+  if(data.status=='ok'||data.status=='new'){const loc=R;R=mrg(okDV(data.data),loc);R._dv=DV;if(data.status=='new')R._svNew=1;ls('rec:'+NICK,JSON.stringify(R));pulled();if(data.status=='new'||Object.keys(loc).length)sync();selRe()}
+  else if(data.status=='wrong')pinOut()}}catch(e){}}}
 
 // ===== 계정 전환 (관리자 본인 전용): 프로필 탭을 길게 누르면 아래에서 올라오는 창 =====
 const ACC=()=>{try{return JSON.parse(ls('acl'))||[]}catch(e){return []}};
