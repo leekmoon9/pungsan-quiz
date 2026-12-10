@@ -6,7 +6,7 @@ if(OUT)fs.mkdirSync(OUT,{recursive:true});
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('✖',m)}else console.log('✔',m)};
 const SEL='{_dv:"v3",_e2:1,_s2:1,_g2:1,_sel:["중국어|회화"],_tour:2,_sidx:1}';
 const MOCK=`window.supabase={createClient:()=>({rpc:async f=>{if(f=='admin_me')return {data:{data:${SEL}}};if(f=='player_login')return {data:{status:'ok',data:${SEL}}};if(/_save$/.test(f))return {data:true};return {data:[]}}})}`;
-async function open(b,who,width=390){const c=await b.newContext({viewport:{width,height:844},deviceScaleFactor:2,serviceWorkers:'block'});const p=await c.newPage(),errs=[];
+async function open(b,who,width=390){const c=await b.newContext({viewport:{width,height:844},deviceScaleFactor:2,serviceWorkers:'block',hasTouch:true});const p=await c.newPage(),errs=[];
  p.on('pageerror',e=>{errs.push(e.message);console.log('ERR',e.message)});p.on('requestfailed',r=>console.log('FAIL',r.url().slice(0,90)));
  await p.route('**/supabase-js**',r=>r.fulfill({contentType:'text/javascript',body:MOCK}));
  await p.addInitScript(who=>{const K='pungsan-web2:';sessionStorage.setItem(K+'webok','1');
@@ -20,12 +20,31 @@ const covered=p=>p.evaluate(()=>{const b=document.getElementById('bk'),h=documen
 const over=p=>p.evaluate(()=>{if(document.documentElement.scrollWidth>innerWidth+1)return 'page';for(const e of document.querySelectorAll('#app .wd *')){const r=e.getBoundingClientRect();if(r.width&&(r.right>innerWidth+1||r.left<-1))return e.className||e.tagName}return ''});
 
 (async()=>{const b=await chromium.launch();
-// ---- 일반 계정: 지금과 똑같아야 한다 ----
+// ---- 일반 계정: 전체 공개 ----
 {const {c,p,errs}=await open(b,'user');await quiet(p);
- ok(await p.evaluate(()=>[...document.querySelectorAll('#tbr button')].map(x=>x.dataset.k).join()=='home,noti,lb,st,pf'),'일반 계정: 탭바 그대로');
- ok(!(await p.$('.wd-bell')),'일반 계정: 홈에 종 없음');await shot(p,'before-home');
- await p.evaluate(()=>goR('words'));ok(await route(p)=='subjects','일반 계정: 단어 주소로 가도 홈');
- await p.click('#tbr button[data-k="noti"]');await p.waitForTimeout(700);ok(await route(p)=='board','일반 계정: 소식 탭 동작');await shot(p,'before-news');
+ ok(await p.evaluate(()=>[...document.querySelectorAll('#tbr button')].map(x=>x.dataset.k).join()=='home,word,lb,st,pf'),'일반 계정: 단어 탭');
+ ok(!!(await p.$('.wd-bell')),'일반 계정: 홈에 소식 종');
+ // 읽지 않은 메시지 숫자가 종에 뜨고, 칩을 바꿔도 남는다
+ await p.evaluate(()=>{msgLoad=async()=>{};postLoad=async()=>{}; // 가짜 서버가 빈 목록으로 덮지 않게
+  MSGS=[{id:1,read:false,created_at:new Date().toISOString(),title:'새 알림',body:'x'}];POSTS=[];mailBadge()});
+ const badge=()=>p.evaluate(()=>{const e=document.querySelector('.wd-bell .mlc');const r=e.getBoundingClientRect();return !e.hidden&&r.width>8?e.textContent:''});
+ ok(await badge()=='1','일반 계정: 종에 알림 숫자');await shot(p,'user-home');
+ await p.click('#app .kc button:nth-child(2)');await p.waitForTimeout(900);await p.click('#app .kc button:nth-child(1)');await p.waitForTimeout(900);ok(await badge()=='1','일반 계정: 칩을 바꿔도 알림 숫자 유지');
+ await p.click('.wd-bell');await p.waitForTimeout(700);ok(await route(p)=='board','일반 계정: 종 → 소식');
+ // 옆으로 밀면 다음 칩, 아래로 당기면 새로고침
+ const swipe=(x0,y0,x1,y1)=>p.evaluate(([x0,y0,x1,y1])=>{const el=document.getElementById('app'),T=(type,x,y)=>{const t=new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type=='touchend'?[]:[t],changedTouches:[t]}))};
+  T('touchstart',x0,y0);for(let i=1;i<=8;i++)T('touchmove',x0+(x1-x0)*i/8,y0+(y1-y0)*i/8);T('touchend',x1,y1)},[x0,y0,x1,y1]);
+ await swipe(300,400,80,405);await p.waitForTimeout(600);ok(await p.evaluate(()=>KCH.noti)==1,'소식: 왼쪽으로 밀면 다음 칩');
+ await swipe(80,400,300,405);await p.waitForTimeout(600);ok(await p.evaluate(()=>KCH.noti)==0,'소식: 오른쪽으로 밀면 이전 칩');
+ await p.evaluate(()=>{window._ref=0;const f=board;board=(...a)=>{window._ref++;return f(...a)};scrollTo(0,0)});
+ await swipe(200,160,202,520);await p.waitForTimeout(2000);ok(await p.evaluate(()=>window._ref)>0,'소식: 당겨서 새로고침');
+ // 둘러보기와 사용법 안내
+ await p.evaluate(()=>{subjects();tourOpen()});await p.addStyleTag({content:'#tour{display:flex!important}'});
+ const slide=async t=>{for(let i=0;i<14;i++){const h=await p.textContent('#tour');if(h.includes(t))return h;await p.evaluate(()=>tourGo(1));await p.waitForTimeout(350)}return ''};
+ const tab=await slide('아래 탭으로 이동해요');ok(tab.includes('단어를 외우고')&&tab.includes('종'),'둘러보기: 단어 탭과 소식 종 안내');await shot(p,'tour-tab');
+ await slide('불편하면 피드백으로');ok(await p.evaluate(()=>{const e=document.querySelector('#tour .tfb .kt.kfb');const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<=1}),'둘러보기: 피드백도 아이콘 모양');await shot(p,'tour-fb');
+ await p.evaluate(()=>{document.getElementById('tour').remove();go2('guide')});await p.waitForTimeout(900);
+ const g=await p.textContent('#app');ok(g.includes('단어')&&!/아래 탭바의\s*종/.test(g)&&!g.includes('피드백 글자'),'사용법 안내 문구 갱신');
  ok(!errs.length,'일반 계정: 오류 없음 '+errs.join('|'));await c.close()}
 
 // ---- 관리자 ----

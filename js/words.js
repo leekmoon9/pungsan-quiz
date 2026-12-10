@@ -1,7 +1,7 @@
 // ===== 단어 탭: 외우기 → 시험 → 틀린 것 다시 (지금은 중국어) =====
 // app.js 뒤, boot() 앞에서 불러온다. 앱의 전역 함수를 감싸서 연결한다.
 // 처음에는 관리자에게만 보인다. 전체 공개할 때는 WD_ON을 ()=>true 로.
-const WD_ON=()=>!!OWNER;
+const WD_ON=()=>true;
 (()=>{
 // 로직 파일을 못 받았으면 아무것도 연결하지 않는다 (기록 합치기가 깨지지 않게)
 if(!window.WDC)return;
@@ -143,7 +143,14 @@ WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNews())updBk()});
 // 휴대폰 뒤로 가기로 시험을 벗어나려 해도 먼저 묻는다
 {const f=goR;goR=r=>{if(CURR=='wds'&&r!='wds'&&busy()){if(!CWM){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward()}confirmQuit().then(y=>{if(y)goUp()});return}f(r)}}
 // 소식은 홈 위쪽 종 아이콘으로
-{const f=homeHTML;homeHTML=()=>{const h=f();return WD_ON()?h.replace('<div class="ki">',`<div class="ki wd-ki"><button class="mlb wd-bell" aria-label="소식" onclick="board()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${TBI.noti[0]}</svg><span class="mlc" hidden></span></button>`):h}}
+// 홈을 다시 그려도 안 읽은 숫자가 사라지지 않게 처음부터 넣는다
+function bellCount(){let n=0;try{n=unread()+(POSTS||[]).filter(pNew).length}catch(e){}return `<span class="mlc"${n?'':' hidden'}>${n>9?'9+':n}</span>`}
+{const f=homeHTML;homeHTML=()=>{const h=f();return WD_ON()?h.replace('<div class="ki">',`<div class="ki wd-ki"><button class="mlb wd-bell" aria-label="소식" onclick="board()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${TBI.noti[0]}</svg>${bellCount()}</button>`):h}}
+// 소식이 탭에서 빠졌어도 옆으로 밀면 다음 칩으로 넘어간다 (당겨서 새로고침은 app.js)
+let SW=null;
+document.addEventListener('touchstart',e=>{SW=null;if(!WD_ON()||!NICK||!onNews()||e.touches.length!==1||document.querySelector('.mdw,.bsw,.msx'))return;const t=e.touches[0];SW={x:t.clientX,y:t.clientY}},{passive:true});
+document.addEventListener('touchend',e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2)return;
+ const c=KCH.noti+(dx<0?1:-1);if(c<0||c>=kChips('noti').length)return;KCH.noti=c;TABF.noti()},{passive:true});
 // 두 기기 기록 합치기
 {const f=mergeR;mergeR=(a,b)=>{const o=f(a,b),w=C.merge(a&&a._wd,b&&b._wd);if(w)o._wd=w;return o}}
 })();

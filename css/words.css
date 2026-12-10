@@ -91,3 +91,7 @@ body.hasbk #app>.kt>.kh>h2{margin-left:50px!important}
  /* 피드백 버튼은 머리글과 같은 kt 클래스를 써서, 머리글용 여백·배경·클릭 막기를 함께 되돌린다 */
  body.beta.tbon #app .kh .ki.wd-ki .kt.kfb{position:relative;top:auto;right:auto;width:40px;margin:0;padding:0;z-index:auto;pointer-events:auto}
  body.beta.tbon #app .kh .ki.wd-ki .kt.kfb::before{content:none}}
+/* 둘러보기의 피드백 예시도 지금 버튼처럼 아이콘으로 */
+.tour .tfb .kt.kfb{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}
+.tour .tfb .kt.kfb svg{display:block;width:20px;height:20px}
+.tour .tfb .kt.kfb span{display:none}
