@@ -300,7 +300,7 @@ const TR_SLOTS=(()=>{const o=[];TR_TI.forEach(([ay,by,hw],t)=>{[by-15,by-42,by-6
 const TR_ORD=TR_SLOTS.map((_,i)=>i).sort((a,b)=>Math.sin(a*12.9898+4.1)*43758.5453%1-Math.sin(b*12.9898+4.1)*43758.5453%1);
 let TREE=null;
 async function treeLoad(force){if(!DB||!NICK)return;if(TREE&&!TREE.err&&!force&&Date.now()-TREE.at<45000)return;try{const {data,error}=await DB.rpc('tree_rank',Object.assign(whoP(),{p_w0:TR_FROM,p_w1:TR_TO}));if(error)throw 0;TREE={L:Array.isArray(data)?data:[],at:Date.now()}}catch(e){if(!TREE)TREE={L:[],at:0,err:1}}}
-function trCalc(){const L=(TREE&&TREE.L)||[],per=L.map(x=>({nick:x.nick,n:x.n,k:Math.floor(x.n/TR_UNIT)})),T=per.reduce((a,x)=>a+x.k,0),sec=L.reduce((a,x)=>a+x.n,0);let lv=0;TR_LV.forEach((v,i)=>{if(T>=v)lv=i});
+function trCalc(){const L=(TREE&&TREE.L)||[],per=L.map(x=>({nick:x.nick,n:x.n,k:x.n/TR_UNIT})),sec=L.reduce((a,x)=>a+x.n,0),T=Math.floor(sec/TR_UNIT);let lv=0;TR_LV.forEach((v,i)=>{if(T>=v)lv=i});
  const vis=Math.min(TR_SLOTS.length,Math.ceil(TR_SLOTS.length*T/TR_LV[7])),q=per.filter(x=>x.k>0),orn=[];let r=0,more=true;while(orn.length<vis&&more){more=false;for(const x of q){if(x.k>r){orn.push(x.nick);more=true;if(orn.length>=vis)break}}r++}
  return {per,T,sec,lv,orn,nx:TR_LV[lv+1]}}
 // 트리 그림: 나무 · 별 · 장식 · 전구 줄 · 레벨마다 늘어나는 주변 풍경
@@ -337,11 +337,11 @@ function trSvg(c,mini){const lv=c.lv,m=mini?'m':'f',F=n=>(+n).toFixed(1);
 addEventListener('scroll',()=>{const k=document.querySelector('#app .kt');if(k)k.classList.toggle('sc',scrollY>6)},{passive:true});
 function trDd(){const n=new Date(),y=n.getFullYear();return Math.round((Date.UTC(y,11,25)-Date.UTC(y,n.getMonth(),n.getDate()))/864e5)}
 function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),loading=!TREE,ld=c.nx?Math.min(100,Math.round((c.T-TR_LV[c.lv])/(c.nx-TR_LV[c.lv])*100)):100;
- const top=c.per.filter(x=>x.k>0).slice(0,10),mx=(top[0]&&top[0].k)||1;
+ const top=c.per.filter(x=>x.n>0).slice(0,10),mx=(top[0]&&top[0].n)||1;
  return `<h2>풍산 트리</h2><p class="tag">모두가 공부한 시간이 장식이 돼요. 3시간마다 장식이 하나씩 달려요.</p><div class="trg"><div class="trh"><div class="trv">${trSvg(c)}</div><div class="trn"><b>${TR_NM[c.lv]}</b><small>Lv.${c.lv+1}${dd>0?` · 크리스마스 D-${dd}`:dd==0?' · 메리 크리스마스!':''}</small></div></div>
- <div class="trr"><div class="card trs2"><div><span>모두의 공부</span><b>${loading?'…':fmtT(c.sec)}</b></div><div><span>단 장식</span><b>${loading?'…':c.T+'개'}</b></div><div><span>내 장식</span><b style="color:${avc(NICK)}">${me?me.k:0}개</b></div></div>
+ <div class="trr"><div class="card trs2"><div><span>모두의 공부</span><b>${loading?'…':fmtT(c.sec)}</b></div><div><span>단 장식</span><b>${loading?'…':c.T+'개'}</b></div><div><span>내 공부</span><b style="color:${avc(NICK)}">${me?fmtT(me.n):0}</b></div></div>
  <div class="card trp"><div class="trpl"><span>${c.nx?`다음 단계까지 장식 <b>${c.nx-c.T}개</b>`:'가장 큰 트리가 됐어요!'}</span><span>${c.T}${c.nx?` / ${c.nx}`:''}</span></div><div class="trb"><i style="width:${ld}%"></i></div></div>
- <h3 class="sec">장식을 단 사람</h3><div class="card trl2">${top.length?top.map((x,i)=>`<div class="${x.nick==NICK?'me':''}"><em>${i+1}</em><i style="background:${avc(x.nick)}"></i><b>${esc(x.nick)}${x.nick==NICK?' <u>나</u>':''}</b><s><u style="width:${Math.max(6,Math.round(x.k/mx*100))}%;background:${avc(x.nick)}"></u></s><span>${x.k}개</span></div>`).join(''):`<div class="kmt">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 장식이 없어요. 3시간 공부하면 첫 장식이 달려요!'}</div>`}</div></div></div>`}
+ <h3 class="sec">함께 키운 사람</h3><div class="card trl2">${top.length?top.map((x,i)=>`<div class="${x.nick==NICK?'me':''}"><em>${i+1}</em><i style="background:${avc(x.nick)}"></i><b>${esc(x.nick)}${x.nick==NICK?' <u>나</u>':''}</b><s><u style="width:${Math.max(6,Math.round(x.n/mx*100))}%;background:${avc(x.nick)}"></u></s><span style="white-space:nowrap">${fmtT(x.n)}</span></div>`).join(''):`<div class="kmt">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 공부 기록이 없어요. 모두의 공부가 3시간 쌓일 때마다 장식이 하나씩 달려요!'}</div>`}</div></div></div>`}
 async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')show(treeHTML())}
 function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 3시간마다 장식이 하나씩 달려요.</p><span class="xtcd">트리 보러 가기</span></div>`}
 function trTree(){return `<div class="wonly wx"><button class="card xtr" onclick="treePage()">${trMini()}</button></div>`}
@@ -1663,7 +1663,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v268';
+const APPV='v269';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
 function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
