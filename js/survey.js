@@ -1,8 +1,7 @@
-/* 설문조사 (v262)
- * - 업데이트 후 처음 접속할 때 한 번만, 건너뛸 수 없게 나와요. 제출하면 다시 안 나와요.
+/* 설문조사 (v262, v270부터 선택 참여)
+ * - 프로필의 「설문조사」 버튼을 누른 사람만 참여해요. 언제든 닫을 수 있고, 제출은 한 번만 돼요.
  * - 응답은 Supabase(survey 테이블)에 저장하고, 관리자는 엑셀(.xlsx)로 내려받아요.
  * - app.js의 전역(NICK, R, DB, whoP, save, ls, COMMON, SUBJ, selOK, ADMINMODE, AK, esc)을 그대로 써요.
- * - 서버(SQL)가 아직 준비되지 않았으면 설문을 띄우지 않아요(앱이 막히지 않게).
  */
 (function () {
   'use strict';
@@ -18,7 +17,7 @@
   var A = null;          // 현재 응답
   var SCREEN = 'intro';  // intro | form | done
   var PREVIEW = false;   // 관리자 미리보기 (저장 안 함)
-  var busy = false, checking = false, nextTry = 0;
+  var busy = false, checking = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -112,6 +111,8 @@
       'background:color-mix(in srgb,#8fb8ec 85%,transparent);color:#1d2b3a;box-shadow:0 4px 12px rgba(91,127,168,.28)}',
       '.ysvb:disabled{opacity:.4;box-shadow:none;cursor:default}',
       '.ysvmiss{text-align:center;font-size:13px;color:var(--mut);margin:0 0 8px}',
+      '.ysvx{display:block;margin:6px auto 0;border:0;background:none;padding:10px 16px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}',
+      '.ysvh .ysvx{float:right;margin:-8px -10px -8px 4px;padding:8px 10px}',
       '.ysvpv{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:#e3b55a;color:#2a2620;font-size:12px;font-weight:700}'
     ].join('');
     document.head.appendChild(s);
@@ -129,13 +130,13 @@
       (PREVIEW ? '<div><span class="ysvpv">미리보기 · 저장되지 않아요</span></div>' : '') +
       '<h1>풍산학습 만족도 설문조사</h1>' +
       '<p>1분만 투자해 주세요.</p>' +
-      '<p class="ysvok">설문을 마치면 바로 앱을 이용할 수 있어요.</p>' +
-      '<button type="button" class="ysvb" data-a="start">설문 시작하기</button></div></div>';
+      '<button type="button" class="ysvb" data-a="start">설문 시작하기</button>' +
+      '<button type="button" class="ysvx" data-a="close">나중에 할게요</button></div></div>';
   }
 
   function formHTML() {
     var n = answered(), miss = missing(), ok = !miss.length;
-    var h = '<div class="ysvc"><div class="ysvh"><b>설문조사</b><span>' + n + ' / 8 응답</span><div class="ysvbar"><i style="width:' + Math.round(n / 8 * 100) + '%"></i></div></div>';
+    var h = '<div class="ysvc"><div class="ysvh"><button type="button" class="ysvx" data-a="close">닫기</button><b>설문조사</b><span>' + n + ' / 8 응답</span><div class="ysvbar"><i style="width:' + Math.round(n / 8 * 100) + '%"></i></div></div>';
     if (PREVIEW) h += '<div style="text-align:center"><span class="ysvpv">미리보기 · 저장되지 않아요</span></div>';
     h += '<div class="ysvs">객관식 (필수)</div>';
 
@@ -190,7 +191,7 @@
     return '<div class="ysvc"><div class="ysvi">' +
       '<h1>감사합니다.</h1>' +
       '<p class="ysvok" style="font-weight:500;line-height:1.7">풍산학습은 기말 이후에도 3학년 내신과<br>정시 대비 과목 업데이트가 있을 예정이니<br>함께 해주세요.</p>' +
-      '<button type="button" class="ysvb" data-a="close">앱 시작하기</button></div></div>';
+      '<button type="button" class="ysvb" data-a="close">닫기</button></div></div>';
   }
 
   function paint(keepScroll) {
@@ -300,33 +301,31 @@
   }
 
   function close() {
+    var redraw = !PREVIEW;
     var w = $('svw');
     if (w) w.remove();
     document.body.style.overflow = '';
     PREVIEW = false;
+    if (redraw && typeof CURR !== 'undefined' && CURR === 'profile') profile();
   }
 
-  /* ---------- 첫 접속 확인 ---------- */
-  async function gate() {
+  /* ---------- 프로필 「설문조사」 버튼 ---------- */
+  function done() { return !!(R && R._sv) || !!ls('sv:' + NICK); }
+  window.svDone = done;
+  window.svClose = close;
+  window.svOpen = async function () {
+    if (checking || $('svw')) return;
+    if (done()) { say('이미 참여했어요. 감사합니다.'); return; }
+    if (!DB) { say('서버에 연결되지 않았어요.'); return; }
+    checking = true;
     try {
-      // 기존 이용자는 즉시 참여, 신규 가입자는 2026-12-12 00:00 KST부터 참여
-      if (R && R._svNew && Date.now() < Date.parse('2026-12-11T15:00:00Z')) return;
-      if (checking || $('svw') || Date.now() < nextTry) return;
-      if (typeof NICK === 'undefined' || !NICK || typeof R === 'undefined' || !R || !DB) return;
-      if (ADMINMODE || NICK === ADM_NICK) return;      // 관리자 계정은 건너뜀
-      if (!selOK()) return;                            // 선택과목을 먼저 고른 뒤에
-      if (R._sv || ls('sv:' + NICK)) return;
-      if (document.hidden) return;
-      checking = true;
       var r = await DB.rpc('survey_done', whoP());
-      checking = false;
-      if (r.error || typeof r.data !== 'boolean') { nextTry = Date.now() + 60000; return; } // 서버 준비 전이면 건너뜀
-      if (r.data) { markDone(); return; }              // 다른 기기에서 이미 제출함
-      open(false);
-    } catch (e) { checking = false; nextTry = Date.now() + 60000; }
-  }
-  setInterval(gate, 2000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(gate, 600); });
+      if (r.error || typeof r.data !== 'boolean') throw 0;
+      if (r.data) { markDone(); say('이미 참여했어요. 감사합니다.'); if (CURR === 'profile') profile(); }  // 다른 기기에서 제출함
+      else if (CURR === 'profile') open(false);
+    } catch (e) { say('설문을 열지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+    checking = false;
+  };
 
   /* ---------- 관리자: 엑셀(.xlsx) 내려받기 ---------- */
   var CRC = (function () {
