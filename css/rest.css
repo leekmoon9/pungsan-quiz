@@ -346,5 +346,5 @@ html body #app .spl .hc{padding:36px 24px 28px!important;box-sizing:border-box}
 html body #app .spl .hlogo{margin:0 0 20px!important}
 body.xm .spl .hlogo{margin-top:0!important}
 /* 책장 모드(폰): 책끼리·제목과 책 사이를 조금 띄움 */
-@media (max-width:599px){html body #app .hzbk{gap:20px 14px}html body #app .hzh{margin-bottom:16px}html body #app .hzs+.hzs{margin-top:40px}}
+@media (max-width:599px){html body #app .hzbk{gap:20px 14px}html body #app .hzh{margin-bottom:16px}html body #app .hzs+.hzs{margin-top:40px}html body #app .hzw{padding-top:14px}}
 
