@@ -332,5 +332,7 @@ html body.beta #app .fbk button>i{flex:none!important;display:grid!important;pla
 html body.hasbk #app .fbw>h2:first-child+.rb{margin-top:16px}
 /* 관리자 표식: 프로필 글자 위가 아니라 아이콘 오른쪽 위에 */
 #tbr .tbad,body.beta.tbon #tbr .tbad{top:4px;bottom:auto;left:calc(50% + 5px)}
-/* 소식(넓은 화면에서 옆 메뉴 대신 뒤로 버튼): 버튼과 제목 줄 맞추기 */
-@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.hasbk:has(#app>.kt>.kh) .qback{top:42px!important}html body.beta.hasbk #app>.kt>.kh>h2{margin-left:60px!important}}
+/* 소식: 뒤로 버튼을 머리글 안에 넣어 제목 바로 옆에 둔다 (떠 있는 버튼은 숨김) */
+body:has(#app .kh>.kbk) #bk{display:none!important}
+html body #app>.kt>.kh>.kbk{flex:none;margin:0 2px 0 0!important;align-self:center}html body.beta.hasbk #app>.kt>.kh>.kbk+h2,html body #app>.kt>.kh>.kbk+h2{margin-left:0!important}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body #app>.kt>.kh>.kbk{margin-right:-10px!important}}
