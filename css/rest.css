@@ -327,3 +327,10 @@ html body.beta #app .fbk button>i{flex:none!important;display:grid!important;pla
 
 /* 가로 흰 종이: 뒤로가기 화면도 아래에 모눈이 보이게 */
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.hasbk main#app{padding-bottom:28px!important}html body.beta.beta #app .rb{min-height:calc(100vh - 140px)}html body.beta.beta #app .rgrid>.rb{min-height:0}}
+/* 피드백: 뒤로 버튼이 흰 판에 겹치지 않게 */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.hasbk #app .fbw>h2:first-child{margin:0 0 20px 60px!important}}
+html body.hasbk #app .fbw>h2:first-child+.rb{margin-top:16px}
+/* 관리자 표식: 프로필 글자 위가 아니라 아이콘 오른쪽 위에 */
+#tbr .tbad,body.beta.tbon #tbr .tbad{top:4px;bottom:auto;left:calc(50% + 5px)}
+/* 소식(넓은 화면에서 옆 메뉴 대신 뒤로 버튼): 버튼과 제목 줄 맞추기 */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.hasbk:has(#app>.kt>.kh) .qback{top:42px!important}html body.beta.hasbk #app>.kt>.kh>h2{margin-left:60px!important}}

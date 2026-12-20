@@ -132,7 +132,7 @@ function sync_(){const on=WD_ON();if(on===APPLIED)return;APPLIED=on;if(on&&!docu
 const WIDE=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1)');
 const onNews=()=>/^(board|inbox)$/.test(CURR||'');
 {const f=updBk;updBk=function(){sync_();if(CURR!='wds')document.body.classList.remove('wdses');
- const side=WD_ON()&&WIDE.matches&&onNews();if(side)TBR.push(CURR);try{f()}finally{if(side)TBR.pop()}}}
+ f()}}
 WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNews())updBk()});
 {const f=tbKey;tbKey=()=>/^(words$|wd)/.test(CURR||'')?'word':f()}
 {const f=parentOf;parentOf=r=>r=='words'?'subjects':r=='wd/zh'?'words':r=='wds'?'wd/zh':f(r)}
