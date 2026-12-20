@@ -279,8 +279,18 @@ body.hasbk .fbw h2:first-child{padding-left:0}
 .tbs{flex:1;overflow:auto;padding:2px 14px calc(20px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}.tbs figure{margin:0 auto 12px;max-width:820px}
 .tbs img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (min-width:900px){.tbv.zm .tbs figure{max-width:1400px}.tbv.zm .tbs img{width:100%!important}}
-@media (orientation:landscape) and (max-height:520px){.tbh{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}.tbw{margin-bottom:6px;padding:7px 12px}.tbw p{font-size:12.5px;line-height:1.5}.tbs figure{max-width:640px}}.tbs img{display:block;width:100%;margin:0 auto;border-radius:4px;background:#fff}
+@media (orientation:landscape) and (max-height:520px){.tbh{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}.tbw{margin-bottom:6px;padding:7px 12px}.tbw p{font-size:12.5px;line-height:1.5}.tbs figure{max-width:640px}}.tbs img{display:block;width:100%;margin:0 auto;border-radius:4px;background:#fff;aspect-ratio:auto 4/5}
 .tbv.zm .tbs img{width:190%;max-width:none}
+/* 교과서 원문 가로: 펼친 두 장. 태블릿·PC는 한 화면에 두 장이 다 들어오게, 폰은 화면 폭에 맞춰 */
+@media (orientation:landscape) and (min-width:740px){
+ .tbh,.tbw{max-width:none}.tbw{width:calc(100% - 28px);padding:7px 13px}.tbw p{font-size:13px}
+ .tbs{scroll-snap-type:y proximity}.tbr{display:flex;justify-content:center;gap:2px;margin:0 auto 14px;scroll-snap-align:start}
+ .tbs .tbr figure,.tbv.zm .tbs .tbr figure{flex:0 1 auto;width:calc(50% - 1px);max-width:none;margin:0}.tbs .tbr img,.tbv.zm .tbs .tbr img{width:100%!important}
+ .olv .olx{max-width:1200px;columns:2;column-gap:48px;column-rule:1px solid #e0d6c2;padding:20px 28px}
+}
+@media (orientation:landscape) and (min-width:740px) and (min-height:521px){
+ .tbv:not(.zm) .tbr figure{width:auto}.tbv:not(.zm) .tbs .tbr img{width:auto!important;max-width:100%;height:calc(100vh - 128px);height:calc(100dvh - 128px);object-fit:contain}
+}
 /* 넓은 화면: 뒤로·프로필 버튼을 화면 끝이 아니라 본문 바로 옆에 */
 @media (min-width:760px){.qback{left:max(14px,calc(50% - 320px - 54px))}#rf{right:max(14px,calc(50% - 320px - 54px))}}
 @media (min-width:760px) and (pointer:coarse){.qback{left:max(14px,calc(50% - 260px - 54px))}#rf{right:max(14px,calc(50% - 260px - 54px))}}
@@ -810,20 +820,38 @@ body.tbon #app{padding-bottom:104px}
 .pth{margin-top:10px;display:flex;flex-direction:column;gap:5px}
 .pth small{font-weight:700;color:var(--mut)}
 .pth img{width:100%;border-radius:10px;border:1.5px solid var(--ln);background:var(--pbg)}
-@media (min-width:900px) and (orientation:landscape){
- body.pdw main{max-width:min(1500px,100%)}
- .qz.pz{display:grid;grid-template-columns:minmax(320px,clamp(320px,34vw,460px)) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start}
- .qz.pz>*{grid-column:1;min-width:0}
- .qz.pz>#pad{grid-column:2;grid-row:1/4;margin-top:0;position:sticky;top:12px}
- .qz.pz.plh>*{grid-column:2}.qz.pz.plh>#pad{grid-column:1}
- .qz.pz:has(.pad.pcl){display:block}.qz.pz:has(.pad.pcl) #pad{margin-top:12px;position:static}
+/* 문제 풀이 가로 화면: 풀이판을 접으면 [문제 | 보기], 펴면 [문제+보기 | 풀이판] */
+@media (min-width:740px) and (orientation:landscape){
+ body.pdw main{max-width:min(1500px,100%);padding-left:calc(66px + env(safe-area-inset-left,0px));padding-right:calc(20px + env(safe-area-inset-right,0px))}
+ body.pdw .qback{left:calc(14px + env(safe-area-inset-left,0px))}body.pdw #sides{display:none}
+ .qz.pz{display:grid;align-items:start;column-gap:18px;grid-template-columns:minmax(0,42fr) minmax(0,58fr);grid-template-rows:auto auto 1fr;grid-template-areas:"t p" "b p" "c p"}
+ .qz.pz.plh{grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-areas:"p t" "p b" "p c"}
+ .qz.pz>*{min-width:0}.qz.pz>.tag{grid-area:t}.qz.pz>.qpr{grid-area:b}.qz.pz>.qcd{grid-area:c}
+ .qz.pz>#pad{grid-area:p;margin-top:0;position:sticky;top:12px}
  .pswp{display:grid}
  .qz.pz #pad .psw2{max-height:calc(100vh - 190px);overflow-y:auto}
+ .qz.pz .qcd .row{position:sticky;bottom:0;z-index:2;margin-bottom:-10px;padding:8px 0 10px;background:var(--card)}
+ .qz.pz:has(.pad:not(.pcl)) .qR{display:contents}
+ /* 접었을 때 */
+ .qz.pz:has(.pad.pcl){grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"t b p" "c c c";align-items:center;row-gap:10px}
+ .qz.pz:has(.pad.pcl)>.qpr{margin:0}.qz.pz:has(.pad.pcl)>.tag{top:0!important}
+ .qz.pz:has(.pad.pcl)>#pad{position:relative;top:0;border-radius:12px}
+ .pad.pcl .padh{padding:0 2px 0 14px;gap:0;min-height:44px}.pad.pcl .padh :is(.seg,.pswp){display:none}.pad.pcl .pfo::after{content:'';position:absolute;inset:0}
+ .qz.pz:has(.pad.pcl)>.qcd{display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);column-gap:26px;align-items:start;margin:0}
+ .qz.pz:has(.pad.pcl) .qL{position:relative}.qz.pz:has(.pad.pcl) .qL .stb{top:-8px;right:-6px}
+ .qz.pz:has(.pad.pcl) .qR{position:sticky;top:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:0 2px}.qz.pz:has(.pad.pcl) .qR .row{margin-bottom:0;padding-bottom:4px}
+ .qz.pz:has(.pad.pcl) .opt.ox{padding:34px 0}
+}
+/* 폰을 눕혔을 때처럼 높이가 낮은 화면 */
+@media (min-width:740px) and (orientation:landscape) and (max-height:600px){
+ html body.pdw main#app{padding-top:8px!important;padding-bottom:12px}body.pdw #xmg{display:none}body.pdw .qback{top:8px}
+ .padnote{display:none}.ptb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ptb>*{flex:none}.qz.pz #pad .psw2{max-height:calc(100vh - 124px)}.pgrow{display:none}
+ .qz.pz:has(.pad.pcl) .qR{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}.qz.pz .qR .row{padding-bottom:8px}
+ #app .qz .opt{min-height:44px;padding-top:8px;padding-bottom:8px;margin:5px 0}.qz.pz .b{min-height:44px;padding-top:8px;padding-bottom:8px}
 }
 #pad button{box-shadow:none;font-size:13px;line-height:1.2}
 .padh .seg button{padding:6px 12px!important;height:auto;min-height:0;white-space:nowrap}
 .pgrow{border-radius:0!important}
-@media (min-width:900px) and (orientation:landscape){body.pdw main{padding-left:66px;padding-right:20px}body.pdw .qback{left:14px}body.pdw #sides{display:none}}
 .mth{font-family:'Times New Roman','STIX Two Text',Cambria,serif;font-size:1.08em;white-space:nowrap;letter-spacing:0}
 .mth i{font-style:italic;padding-right:.04em}
 .mth sup,.mth sub{font-size:.68em;line-height:0}
