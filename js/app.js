@@ -105,7 +105,9 @@ const norm=s=>s.replace(/[\s.,·]/g,'').toLowerCase();
 const grade=(q,v)=>{const n=norm(v);return n&&q.a.some(k=>q.ex?n===norm(k):k.split('&').every(p=>n.includes(norm(p))))};
 function st(qs,X){X=X||R;const d=qs.filter(q=>X[q.id]),c=d.filter(q=>X[q.id].ok).length;return{n:d.length,c,t:qs.length,r:d.length?Math.round(c/d.length*100):null}}
 const stTxt=s=>s.n?`${s.n}/${s.t}문제 풀이 · 정답률 ${s.r}%`:`${s.t}문제 · 아직 풀지 않음`;
-let LK=null,TBSW=0;const show=(h,k)=>{if(typeof h=='string'&&h.startsWith(ADMX))h=h.slice(ADMX.length)+ADMX;try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');const nw=k===undefined||k!==LK;LK=k===undefined?null:k;{const sd=document.getElementById('sides');if(sd)sd.remove();const so=document.getElementById('sporb');if(so)so.remove()}document.querySelectorAll('.tbv,#czi,body>.ctab').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
+// 필기 화면에서만 두 손가락 확대를 허용하고, 다른 화면에서는 다시 막음
+function vpZoom(on){document.body.classList.toggle('ntz',on);const m=document.querySelector('meta[name=viewport]');if(!m)return;const v=on?'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover':'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';if(m.getAttribute('content')!==v)m.setAttribute('content',v)}
+let LK=null,TBSW=0;const show=(h,k)=>{if(typeof h=='string'&&h.startsWith(ADMX))h=h.slice(ADMX.length)+ADMX;try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;{const sd=document.getElementById('sides');if(sd)sd.remove();const so=document.getElementById('sporb');if(so)so.remove()}document.querySelectorAll('.tbv,#czi,body>.ctab').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
 let SS=null,draft=null;
 const WIDE=()=>{try{return matchMedia('(min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1)').matches}catch(e){return false}};
 function stk(side){const col={};SUBJ.flat().forEach(([n,c])=>col[n]=c);
@@ -439,13 +441,22 @@ async function sendReplies(){if(!ADMINMODE||!DB||!AK())return;let L=[];try{const
  ls('rps',JSON.stringify(done));if(n){admLoad.ok=false;soonMsg(`피드백 답장 ${n}개를 보냈어요.`)}}
 
 // ================= 풀이판 (수리 과목) =================
-const PADS=new Set(SUBJ[1].map(x=>x[0]));const isPad=n=>PADS.has(n);
-const PS=4000;let PD=null,PST={mode:'sheet',tool:'p',col:1,wid:1.1,ew:+(localStorage.getItem('pungsan-padew')||1.6)||1.6,bg:0,pen:localStorage.getItem('pungsan-padpen')==='1',full:false},PACT=null,PTM=0;const PCACHE={};
-const pKey=id=>'pad:'+NICK+':'+id;
-function pGet(id){if(PCACHE[id])return PCACHE[id];let d=null;try{d=JSON.parse(ls(pKey(id))||'null')}catch(e){}return PCACHE[id]=d&&d.s?d:{s:[],o:[],h:420,t:0}}
-function pPut(id){const d=PCACHE[id];if(!d)return;d.t=Date.now();const j=JSON.stringify({s:d.s,o:d.o,h:d.h,t:d.t});try{ls(pKey(id),j)}catch(e){}
- clearTimeout(PTM);PTM=setTimeout(()=>{if(DB&&NICK)DB.rpc('pad_save',Object.assign(whoP(),{p_qid:id,p_data:(d.s.length||d.o.length)?JSON.parse(j):null})).then(()=>{},()=>{})},1500)}
-async function pPull(id){if(!DB||!NICK)return;try{const {data,error}=await DB.rpc('pad_get',Object.assign(whoP(),{p_qid:id}));if(error||!data||!data.s)return;const l=pGet(id);if((data.t||0)>(l.t||0)){PCACHE[id]={s:data.s,o:data.o||[],h:data.h||420,t:data.t};try{ls(pKey(id),JSON.stringify(PCACHE[id]))}catch(e){}if(PD&&PD.id==id){PD.d=PCACHE[id];padSize();padDraw('s');padDraw('o')}}}catch(e){}}
+const PADS=new Set(SUBJ[1].map(x=>x[0]));const isPad=n=>PADS.has(n),canPad=n=>!!n;
+const PS=4000;let PD=null,PST={mode:'sheet',tool:'p',col:1,wid:1.1,ew:+(localStorage.getItem('pungsan-padew')||1.6)||1.6,bg:0,pen:localStorage.getItem('pungsan-padpen')==='1',full:false},PACT=null;const PCACHE={};
+const pKey=id=>KEY+'pad:'+id;let PWARN=0;
+// 풀이 필기는 지금 푸는 세트 안에서만 이 기기(탭)에 임시로 보관하고, 세트를 끝내거나 나가면 지움 (서버에는 올리지 않음)
+try{Object.keys(localStorage).filter(k=>k.startsWith(KEY+'pad:')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+function pGet(id){if(PCACHE[id])return PCACHE[id];let d=null;try{d=JSON.parse(sessionStorage.getItem(pKey(id))||'null')}catch(e){}return PCACHE[id]=d&&d.s?d:{s:[],o:[],h:420,t:0}}
+function pPut(id){const d=PCACHE[id];if(!d)return;d.t=Date.now();try{if(d.s.length||d.o.length)sessionStorage.setItem(pKey(id),JSON.stringify({s:d.s,o:d.o,h:d.h,t:d.t}));else sessionStorage.removeItem(pKey(id))}catch(e){if(!PWARN){PWARN=1;soonMsg('기기 저장 공간이 부족해서, 새로고침하면 풀이가 사라질 수 있어요.')}}}
+function padWipe(){Object.keys(PCACHE).forEach(k=>delete PCACHE[k]);PD=null;try{Object.keys(sessionStorage).filter(k=>k.startsWith(KEY+'pad:')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}padReset()}
+// 되돌리기 기록: 획 하나, 지우개 한 번, 모두 지우기가 각각 한 단계
+function hSnap(L){return {a:PD.d[L].slice(),h:PD.d.h}}
+function hPush(L,sn){const u=PD.u[L];u.push(sn);if(u.length>80)u.shift();PD.r[L]=[]}
+function hRestore(L,sn){PD.d[L]=sn.a;if(L=='s')PD.d.h=sn.h}
+// 입력 상태 초기화: 문제를 옮기거나 앱이 가려질 때 눌려 있던 펜·손가락 기록을 남기지 않음
+function padReset(){PACT=null;PTS.clear();PAN=null;FP=null;PENT=0;if(PRAF){cancelAnimationFrame(PRAF);PRAF=0}}
+function padAbort(){if(PACT){const a=PACT;padUp({pointerId:a.id,pointerType:a.pen?'pen':'touch'})}padReset()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)padAbort()});addEventListener('blur',padAbort);addEventListener('pagehide',padAbort);
 const PIC={p:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',h:'<path d="M9 15l-3 3H3v-3l9-9 4 4z"/><path d="M14 4l6 6"/><path d="M13 20h8" stroke-width="3.5" opacity=".55"/>',e:'<path d="M8 20h12"/><path d="M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8z"/><path d="M10 11l5 5"/>',
  un:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',re:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',cl:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
  bg:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16" opacity=".6"/>',pen:'<path d="M12 19l7-7-4-4-7 7-1 5z"/><path d="M3 21l3-1"/>',fu:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',sw:'<path d="M7 7h13l-4-4M17 17H4l4 4"/>',fo:'<path d="M6 9l6 6 6-6"/>'};
@@ -454,14 +465,14 @@ function padHTML(){const op=ls('padopen')!=='0';return `<section class="card pad
 <p class="padnote">애플펜슬·S펜이 한 번 닿으면 펜 모드로 바뀌어요. 펜으로 쓰고, 손가락으로는 화면을 밀어요.</p>
 <div class="pmini" id="pmini"></div><div class="ptb${PST.tool=='e'?' ter':''}" id="ptb"><span class="pg">${['p','h','e'].map(k=>`<button class="pib${PST.tool==k?' on':''}" data-t="${k}" onclick="padTool('${k}')" aria-label="${{p:'펜',h:'형광펜',e:'지우개'}[k]}">${pI(k)}</button>`).join('')}</span><span class="psep"></span><span class="pg">${[1,2,3].map(c=>`<button class="pib${PST.col==c?' on':''}" data-c="${c}" onclick="padCol(${c})" aria-label="색 ${c}"><i class="psw" style="background:var(--pk${c})"></i></button>`).join('')}</span><span class="psep"></span><span class="pg">${[[0.7,3],[1.1,4],[1.6,5],[2.8,8],[4.6,12]].map(([w,z])=>`<button class="pib${(PST.tool=='e'?PST.ew:PST.wid)==w?' on':''}" data-w="${w}" onclick="padWid(${w})" aria-label="${PST.tool=='e'?'지우개 크기':'굵기'}"><i class="pdt" style="width:${z}px;height:${z}px"></i></button>`).join('')}</span><span class="psep"></span><span class="pg"><button class="pib" id="pUn" onclick="padUndo()" aria-label="되돌리기">${pI('un')}</button><button class="pib" id="pRe" onclick="padRedo()" aria-label="다시 하기">${pI('re')}</button><button class="pib" id="pCl" onclick="padClear()" aria-label="모두 지우기">${pI('cl')}</button></span><span class="pg ppush"><button class="pib" onclick="padBg()" aria-label="배경 바꾸기">${pI('bg')}</button><button class="pib${PST.pen?' on':''}" id="pPen" onclick="padPen()" aria-label="펜으로만 쓰기">${pI('pen')}</button><button class="pib" onclick="padFull()" aria-label="크게 보기">${pI('fu')}</button></span></div>
 <div class="psw2${PST.pen?' pen':''}" id="psw"><canvas id="pcS"></canvas><div class="phint" id="phint">여기에 풀이를 써 보세요</div></div><button class="pgrow" onclick="padGrow()">↓ 연습장 아래로 늘리기</button></section>`}
-function padMount(q){if(!ls('padhint')){ls('padhint','1');setTimeout(()=>soonMsg('두 손가락으로 밀면 풀이판을 위아래로 움직일 수 있어요.'),600)}const qz=document.querySelector('#app .qz');if(!qz)return;PD={id:q.id,d:pGet(q.id),redo:{s:[],o:[]}};
+function padMount(q){if(!ls('padhint')){ls('padhint','1');setTimeout(()=>soonMsg('두 손가락으로 밀면 풀이판을 위아래로 움직일 수 있어요.'),600)}const qz=document.querySelector('#app .qz');if(!qz)return;padReset();PD={id:q.id,d:pGet(q.id),u:{s:[],o:[]},r:{s:[],o:[]}};
  const card=qz.querySelector(':scope>.card');card.classList.add('pqc');const ov=document.createElement('canvas');ov.id='pcO';card.appendChild(ov);
  qz.classList.add('pz');if(ls('padlh')==='1')qz.classList.add('plh');document.body.classList.add('pdw');
  const m=document.getElementById('pmini');if(m)m.innerHTML=qtx(q.q,q);
  ['s','o'].forEach(L=>{const c=document.getElementById(L=='s'?'pcS':'pcO');c.addEventListener('pointerdown',e=>padDown(e,L));c.addEventListener('pointermove',padMove);c.addEventListener('pointerup',padUp);c.addEventListener('pointercancel',padUp);c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('selectstart',e=>e.preventDefault());c.addEventListener('lostpointercapture',e=>{if(PACT&&e.pointerId===PACT.id)padUp(e)});
   c.addEventListener('touchstart',e=>{if(L=='o'&&PST.mode!='over')return;if([...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});c.addEventListener('touchmove',e=>{if(L=='o'&&PST.mode!='over')return;e.preventDefault()},{passive:false})});
  card.classList.toggle('pwr',PST.mode=='over');card.classList.toggle('pen',PST.pen);
- requestAnimationFrame(()=>{padSize();padDraw('s');padDraw('o')});pPull(q.id)}
+ requestAnimationFrame(()=>{padSize();padDraw('s');padDraw('o')})}
 const pC=L=>document.getElementById(L=='s'?'pcS':'pcO');
 function padSize(){if(!PD)return;let dpr=Math.min(devicePixelRatio||1,3);const s=pC('s'),o=pC('o');if(!s||!o)return;const w=document.getElementById('psw').clientWidth;
  const ph=matchMedia('(min-width:900px) and (orientation:landscape)').matches?Math.max(PD.d.h,innerHeight-200):PD.d.h;PD.ph=ph;s.style.height=ph+'px';if(w*ph*dpr*dpr>8e6)dpr=Math.max(1,Math.sqrt(8e6/(w*ph)));s.width=w*dpr;s.height=ph*dpr;const c=o.parentNode;o.width=c.clientWidth*dpr;o.height=c.clientHeight*dpr}
@@ -472,7 +483,7 @@ function pStroke(x,st,W){const p=st.p,n=p.length/2;if(!n)return;x.save();if(st.k
  if(n<3)x.lineTo(X(n-1)+.01,Y(n-1));else{for(let i=1;i<n-1;i++)x.quadraticCurveTo(X(i),Y(i),(X(i)+X(i+1))/2,(Y(i)+Y(i+1))/2);x.lineTo(X(n-1),Y(n-1))}x.stroke();x.restore()}
 function padDraw(L){const c=pC(L);if(!c||!PD)return;const x=c.getContext('2d'),W=c.clientWidth||1,dpr=c.width/W;x.setTransform(dpr,0,0,dpr,0,0);const H=c.height/dpr;x.clearRect(0,0,W,H);if(L=='s')pBg(x,W,H);
  PD.d[L].forEach(st=>pStroke(x,st,W));if(PACT&&PACT.er&&PACT.L==L&&PACT.cur){const k=W/PS;x.save();x.beginPath();x.arc(PACT.cur[0]*k,PACT.cur[1]*k,pER()*W/((PACT.rc&&PACT.rc.width)||W),0,Math.PI*2);x.fillStyle='rgba(120,110,95,.12)';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(90,80,65,.55)';x.stroke();x.restore()}if(L=='s'){const h=document.getElementById('phint');if(h)h.style.opacity=PD.d.s.length?0:1}padBtns()}
-function padBtns(){if(!PD)return;const L=PST.mode=='over'?'o':'s',u=document.getElementById('pUn'),r=document.getElementById('pRe'),c=document.getElementById('pCl');if(u)u.disabled=!PD.d[L].length;if(r)r.disabled=!PD.redo[L].length;if(c)c.disabled=!PD.d[L].length}
+function padBtns(){if(!PD)return;const L=PST.mode=='over'?'o':'s',u=document.getElementById('pUn'),r=document.getElementById('pRe'),c=document.getElementById('pCl');if(u)u.disabled=!PD.u[L].length;if(r)r.disabled=!PD.r[L].length;if(c)c.disabled=!PD.d[L].length}
 function pPos(e,L){const r=(PACT&&PACT.L==L&&PACT.rc)||pC(L).getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*PS),Math.round((e.clientY-r.top)/r.width*PS)]}
 // 두 손가락: 그리지 않고 화면(풀이판)을 위아래·좌우로 움직이기
 const PTS=new Map();let PAN=null,FP=null,PENT=0;const pPalm=()=>PACT&&PACT.pen||Date.now()-PENT<700;
@@ -481,18 +492,19 @@ function pPanBy(el,dx,dy){el.scrollBy(-dx,-dy);if(el!==document.scrollingElement
 function pFling(el,vx,vy){let a=vx*16,b=vy*16,n=0;const f=()=>{if(FP||Math.abs(a)+Math.abs(b)<.5||++n>90)return;pPanBy(el,a,b);a*=.94;b*=.94;requestAnimationFrame(f)};requestAnimationFrame(f)}
 function pScr(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1))return e}return document.scrollingElement||document.documentElement}
 function pMid(){let x=0,y=0;PTS.forEach(v=>{x+=v.x;y+=v.y});return {x:x/PTS.size,y:y/PTS.size}}
-function padDown(e,L){if(PACT&&PACT.id!=null&&e.pointerId!==PACT.id&&(PACT.pen||e.pointerType=='pen')){if(PACT.pen){try{e.preventDefault()}catch(_){}return}const a=PACT;PACT=null;if(!a.er&&a.st){const z=PD.d[a.L],i=z.lastIndexOf(a.st);if(i>=0)z.splice(i,1)}padDraw(a.L)}
+function padDown(e,L){const now0=Date.now();if(PACT&&now0-(PACT.lt||0)>2500){const a=PACT;padUp({pointerId:a.id,pointerType:a.pen?'pen':'touch'})}PTS.forEach((v,k)=>{if(now0-v.t>5000)PTS.delete(k)});if(PTS.size<2)PAN=null;
+ if(PACT&&PACT.id!=null&&e.pointerId!==PACT.id&&(PACT.pen||e.pointerType=='pen')){if(PACT.pen){try{e.preventDefault()}catch(_){}return}const a=PACT;PACT=null;if(!a.er&&a.st){const z=PD.d[a.L],i=z.lastIndexOf(a.st);if(i>=0)z.splice(i,1)}padDraw(a.L)}
  if(e.pointerType=='touch'&&!PST.pen&&Date.now()-PENT<700){try{e.preventDefault()}catch(_){}return}
- if(e.pointerType=='touch'&&!PST.pen){PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PTS.size>=2){e.preventDefault();if(PACT&&!PACT.er&&PACT.st){const a=PD.d[PACT.L],i=a.lastIndexOf(PACT.st);if(i>=0)a.splice(i,1);padDraw(PACT.L)}PACT=null;try{pC(L).setPointerCapture(e.pointerId)}catch(_){}PAN={m:pMid(),el:pScr(pC(L))};return}}
+ if(e.pointerType=='touch'&&!PST.pen){PTS.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});if(PTS.size>=2){e.preventDefault();if(PACT&&!PACT.er&&PACT.st){const a=PD.d[PACT.L],i=a.lastIndexOf(PACT.st);if(i>=0)a.splice(i,1);padDraw(PACT.L)}PACT=null;try{pC(L).setPointerCapture(e.pointerId)}catch(_){}PAN={m:pMid(),el:pScr(pC(L))};return}}
  if(!PD||(L=='o'&&PST.mode!='over'))return;if(e.pointerType=='touch'&&PST.pen){if(pPalm()){try{e.preventDefault()}catch(_){}return}if(!FP){FP={id:e.pointerId,L,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:Date.now(),lt:Date.now(),vx:0,vy:0,el:pScr(pC(L))};try{pC(L).setPointerCapture(e.pointerId)}catch(_){}}return}
  if(e.pointerType=='pen'){PENT=Date.now();FP=null}
  if(e.pointerType=='pen'&&!PST.pen){PST.pen=true;try{localStorage.setItem('pungsan-padpen','1')}catch(_){}padPenApply();soonMsg('펜이 감지됐어요. 손가락으로는 화면을 넘길 수 있어요.')}
  e.preventDefault();try{pC(L).setPointerCapture(e.pointerId)}catch(_){}const p=pPos(e,L);
- if(PST.tool=='e'){PACT={id:e.pointerId,L,er:1,pen:e.pointerType=='pen',rc:pC(L).getBoundingClientRect()};padErase(L,p);return}
- PACT={id:e.pointerId,L,pen:e.pointerType=='pen',rc:pC(L).getBoundingClientRect(),st:{k:PST.tool,c:PST.col,w:PST.wid,p:p.slice()},t:Date.now(),x:e.clientX,y:e.clientY,mv:0};PACT.thr=Math.max(3,Math.round(.6*PS/(PACT.rc.width||360)));padDraw(L);PACT.bm=pSnap(L);PD.d[L].push(PACT.st);PD.redo[L]=[];pLive(L)}
+ if(PST.tool=='e'){PACT={id:e.pointerId,L,er:1,pen:e.pointerType=='pen',rc:pC(L).getBoundingClientRect(),lt:Date.now(),sn:hSnap(L)};padErase(L,p);return}
+ PACT={id:e.pointerId,L,pen:e.pointerType=='pen',rc:pC(L).getBoundingClientRect(),st:{k:PST.tool,c:PST.col,w:PST.wid,p:p.slice()},t:Date.now(),lt:Date.now(),x:e.clientX,y:e.clientY,mv:0};PACT.thr=Math.max(3,Math.round(.6*PS/(PACT.rc.width||360)));padDraw(L);PACT.bm=pSnap(L);PACT.sn=hSnap(L);PD.d[L].push(PACT.st);pLive(L)}
 function padMove(e){if(e.pointerType=='pen'&&PACT)PENT=Date.now();if(FP&&e.pointerId==FP.id){const now=Date.now(),dx=e.clientX-FP.x,dy=e.clientY-FP.y,dt=Math.max(1,now-FP.lt);FP.vx=dx/dt;FP.vy=dy/dt;FP.x=e.clientX;FP.y=e.clientY;FP.lt=now;pPanBy(FP.el,dx,dy);return}
- if(e.pointerType=='touch'&&!PST.pen&&PTS.has(e.pointerId)){PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PAN&&PTS.size>=2){e.preventDefault();const m=pMid(),dx=m.x-PAN.m.x,dy=m.y-PAN.m.y;PAN.m=m;PAN.el.scrollBy(-dx,-dy);if(PAN.el!==document.scrollingElement&&PAN.el!==document.documentElement&&((dy>0&&PAN.el.scrollTop<=0)||(dy<0&&PAN.el.scrollTop+PAN.el.clientHeight>=PAN.el.scrollHeight-1)))scrollBy(0,-dy);return}}
- if(!PACT||e.pointerId!==PACT.id)return;e.preventDefault();const L=PACT.L,p=pPos(e,L);if(PACT.er)return padErase(L,p);PACT.mv=Math.max(PACT.mv,Math.hypot(e.clientX-PACT.x,e.clientY-PACT.y));
+ if(e.pointerType=='touch'&&!PST.pen&&PTS.has(e.pointerId)){PTS.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});if(PAN&&PTS.size>=2){e.preventDefault();const m=pMid(),dx=m.x-PAN.m.x,dy=m.y-PAN.m.y;PAN.m=m;PAN.el.scrollBy(-dx,-dy);if(PAN.el!==document.scrollingElement&&PAN.el!==document.documentElement&&((dy>0&&PAN.el.scrollTop<=0)||(dy<0&&PAN.el.scrollTop+PAN.el.clientHeight>=PAN.el.scrollHeight-1)))scrollBy(0,-dy);return}}
+ if(!PACT||e.pointerId!==PACT.id)return;PACT.lt=Date.now();e.preventDefault();const L=PACT.L,p=pPos(e,L);if(PACT.er)return padErase(L,p);PACT.mv=Math.max(PACT.mv,Math.hypot(e.clientX-PACT.x,e.clientY-PACT.y));
  (()=>{const l=e.getCoalescedEvents?e.getCoalescedEvents():[];return l&&l.length?l:[e]})().forEach(v=>{const q=pPos(v,L),a=PACT.st.p,n=a.length;if(Math.abs(a[n-2]-q[0])+Math.abs(a[n-1]-q[1])>=PACT.thr)a.push(q[0],q[1])});
  if(L=='s'){const y=p[1]/PS*PACT.rc.width;if(y>(PD.ph||PD.d.h)-60&&(PD.ph||PD.d.h)<10000){PD.d.h=(PD.ph||PD.d.h)+240;padSize();PACT.rc=pC('s').getBoundingClientRect();PACT.bm=null;return pLive(L)}}pSched(L)}
 let PRAF=0;function pSched(L){if(PRAF)return;PRAF=requestAnimationFrame(()=>{PRAF=0;pLive(L)})}
@@ -503,9 +515,11 @@ function pLive(L){if(!PACT||PACT.er||!PACT.st||PACT.L!==L)return padDraw(L);cons
 function padUp(e){if(FP&&e&&e.pointerId==FP.id){const f=FP;FP=null;if(Math.hypot(f.x-f.sx,f.y-f.sy)<6&&Date.now()-f.t<300){if(f.L=='o'){const o=pC('o');o.style.pointerEvents='none';const el=document.elementFromPoint(e.clientX,e.clientY);o.style.pointerEvents='';const t=el&&el.closest('button,input,textarea,a,label');if(t){if(/INPUT|TEXTAREA/.test(t.tagName))t.focus();else t.click()}}}else if(Math.abs(f.vy)>.3||Math.abs(f.vx)>.3)pFling(f.el,f.vx,f.vy);return}
  if(e&&e.pointerType=='touch'){PTS.delete(e.pointerId);if(PAN){if(PTS.size<2)PAN=null;return}}
  if(e&&e.pointerType=='pen')PENT=Date.now();
- if(!PACT||(e&&e.pointerId!==PACT.id))return;const a=PACT;PACT=null;if(PRAF){cancelAnimationFrame(PRAF);PRAF=0}padDraw(a.L);if(a.er&&!a.chg){padBtns();return}
+ if(!PACT||(e&&e.pointerId!==PACT.id))return;const a=PACT;PACT=null;if(PRAF){cancelAnimationFrame(PRAF);PRAF=0}
+ if(a.st&&e&&e.type=='pointerup'&&e.clientX!=null&&a.rc){const r=a.rc,q=[Math.round((e.clientX-r.left)/r.width*PS),Math.round((e.clientY-r.top)/r.width*PS)],pp=a.st.p,n=pp.length;if(n>=2&&Math.abs(pp[n-2]-q[0])+Math.abs(pp[n-1]-q[1])>=1)pp.push(q[0],q[1])}
+ padDraw(a.L);if(a.er&&!a.chg){padBtns();return}
  if(a.L=='o'&&!a.er&&a.mv<6&&Date.now()-a.t<300&&e&&e.clientX!=null){const o=pC('o');o.style.pointerEvents='none';const el=document.elementFromPoint(e.clientX,e.clientY);o.style.pointerEvents='';const t=el&&el.closest('button,input,textarea,a,label');if(t){PD.d.o.pop();padDraw('o');if(/INPUT|TEXTAREA/.test(t.tagName))t.focus();else t.click();return}}
- pPut(PD.id);padBtns()}
+ if(a.sn)hPush(a.L,a.sn);pPut(PD.id);padBtns()}
 // 범위형 지우개: 지우개 원 안에 들어온 부분만 잘라 내고, 획의 나머지는 남김
 const ERM={0.7:6,1.1:9,1.6:13,2.8:20,4.6:30},pER=()=>ERM[PST.ew]||13;
 function padErase(L,p){const rc=(PACT&&PACT.L==L&&PACT.rc)||pC(L).getBoundingClientRect(),r=pER()/rc.width*PS,r2=r*r,lp=(PACT&&PACT.lp)||p;if(PACT){PACT.lp=p;PACT.cur=p}
@@ -517,14 +531,14 @@ function padErase(L,p){const rc=(PACT&&PACT.L==L&&PACT.rc)||pC(L).getBoundingCli
   const d=[];for(let i=0;i<a.length;i+=2){if(i){const px=a[i-2],py=a[i-1],l=Math.hypot(a[i]-px,a[i+1]-py),m=Math.ceil(l/(r/3));for(let k=1;k<m;k++)d.push(px+(a[i]-px)*k/m,py+(a[i+1]-py)*k/m)}d.push(a[i],a[i+1])}
   const segs=[];let cur=[],hit=false;for(let i=0;i<d.length;i+=2){if(inE(d[i],d[i+1])){hit=true;if(cur.length)segs.push(cur);cur=[]}else cur.push(Math.round(d[i]),Math.round(d[i+1]))}if(cur.length)segs.push(cur);
   if(!hit){out.push(st);return}ch=true;segs.forEach(g=>{if(g.length>=4||(a.length==2&&g.length==2))out.push(Object.assign({},st,{p:g}))})});
- if(ch){PD.d[L]=out;PD.redo[L]=[];PACT&&(PACT.chg=1)}padDraw(L)}
+ if(ch){PD.d[L]=out;if(PACT)PACT.chg=1}padDraw(L)}
 function pWidSync(){const e=PST.tool=='e',v=e?PST.ew:PST.wid,t=document.getElementById('ptb');if(t)t.classList.toggle('ter',e);document.querySelectorAll('#pad [data-w]').forEach(b=>{b.classList.toggle('on',+b.dataset.w==v);b.setAttribute('aria-label',e?'지우개 크기':'굵기')})}
 function padTool(k){PST.tool=k;document.querySelectorAll('#pad [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==k));pWidSync()}
 function padCol(c){PST.col=c;if(PST.tool!='p')padTool('p');document.querySelectorAll('#pad [data-c]').forEach(b=>b.classList.toggle('on',+b.dataset.c==c))}
 function padWid(w){if(PST.tool=='e'){PST.ew=w;try{localStorage.setItem('pungsan-padew',w)}catch(e){}}else PST.wid=w;pWidSync()}
-function padUndo(){const L=PST.mode=='over'?'o':'s';if(PD.d[L].length){PD.redo[L].push(PD.d[L].pop());padDraw(L);pPut(PD.id)}}
-function padRedo(){const L=PST.mode=='over'?'o':'s';if(PD.redo[L].length){PD.d[L].push(PD.redo[L].pop());padDraw(L);pPut(PD.id)}}
-let PCLR=0;function padClear(){const L=PST.mode=='over'?'o':'s';if(Date.now()-PCLR>2500){PCLR=Date.now();return soonMsg(`한 번 더 누르면 ${L=='s'?'연습장':'문제 위 필기'}를 모두 지워요.`)}PCLR=0;PD.redo[L]=[];PD.d[L]=[];if(L=='s')PD.d.h=420;padSize();padDraw('s');padDraw('o');pPut(PD.id)}
+function padUndo(){if(PACT||!PD)return;const L=PST.mode=='over'?'o':'s',u=PD.u[L];if(!u.length)return;PD.r[L].push(hSnap(L));hRestore(L,u.pop());padSize();padDraw('s');padDraw('o');pPut(PD.id)}
+function padRedo(){if(PACT||!PD)return;const L=PST.mode=='over'?'o':'s',r=PD.r[L];if(!r.length)return;PD.u[L].push(hSnap(L));hRestore(L,r.pop());padSize();padDraw('s');padDraw('o');pPut(PD.id)}
+let PCLR=0;function padClear(){const L=PST.mode=='over'?'o':'s';if(Date.now()-PCLR>2500){PCLR=Date.now();return soonMsg(`한 번 더 누르면 ${L=='s'?'연습장':'문제 위 필기'}를 모두 지워요.`)}PCLR=0;hPush(L,hSnap(L));PD.d[L]=[];if(L=='s')PD.d.h=420;padSize();padDraw('s');padDraw('o');pPut(PD.id)}
 function padBg(){PST.bg=(PST.bg+1)%3;padDraw('s');soonMsg('배경: '+['모눈','줄 노트','무지'][PST.bg])}
 function padPenApply(){const b=document.getElementById('pPen');if(b)b.classList.toggle('on',PST.pen);const w=document.getElementById('psw');if(w)w.classList.toggle('pen',PST.pen);const c=document.querySelector('.pqc');if(c)c.classList.toggle('pen',PST.pen)}
 function padPen(){PST.pen=!PST.pen;try{localStorage.setItem('pungsan-padpen',PST.pen?'1':'0')}catch(e){}padPenApply();soonMsg(PST.pen?'펜으로만 써요. 손가락은 화면 넘기기예요.':'손가락으로도 쓸 수 있어요.')}
@@ -1476,7 +1490,7 @@ const pmOf=q=>(SS&&SS.perm&&SS.perm[q.id])||q.o.map((_,i)=>i);
 const posOf=(q,idx)=>pmOf(q).indexOf(idx);
 const exT=q=>MX(esc(q.e||'')).replace(/⟦(\d)⟧/g,(_,d)=>CIRC[q.t=='mc'?posOf(q,+d-1):+d-1]||d);
 
-function startRun(n,segs,meta){OPEN=-1;SS={pid:'run',cat:'all',meta:Object.assign({subj:n,back:"socPage('"+n+"')",backLabel:kd(n)[1]+' 선택으로',kind:kd(n)[1]},meta||{}),segs,si:0,qs:segs[0].qs,i:0,resp:{},graded:[]};SS.base={};Object.keys(R).forEach(k=>{if(k[0]!='_')SS.base[k]=1});SS.perm={};segs.forEach(x=>Object.assign(SS.perm,mkPerm(x.qs)));draft=null;QS0=Date.now();SS.sg0=Date.now();quiz()}
+function startRun(n,segs,meta){padWipe();OPEN=-1;SS={pid:'run',cat:'all',meta:Object.assign({subj:n,back:"socPage('"+n+"')",backLabel:kd(n)[1]+' 선택으로',kind:kd(n)[1]},meta||{}),segs,si:0,qs:segs[0].qs,i:0,resp:{},graded:[]};SS.base={};Object.keys(R).forEach(k=>{if(k[0]!='_')SS.base[k]=1});SS.perm={};segs.forEach(x=>Object.assign(SS.perm,mkPerm(x.qs)));draft=null;QS0=Date.now();SS.sg0=Date.now();quiz()}
 const ttl=()=>SS.meta?SS.meta.title:P(SS.pid).name;
 function goBack(){if(HI>1){LEAVE=1;history.back();return}if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.mp)return mockPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.note)return noteView(...SS.meta.note);if(SS&&SS.meta&&SS.meta.nl)return noteList(SS.meta.subj);if(SS&&SS.meta&&SS.meta.star)return starPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.wp)return wrongPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.subj)return NEWS(SS.meta.subj)?socPage(SS.meta.subj):subj(SS.meta.subj);subjects()}
 const qbl=t=>esc(t).replace(/__(.+?)__/g,'<u>$1</u>').replace(/\[빈칸\]/g,'<span class="blk"></span>').replace(/&lt;(보기|자료|표|그림)&gt;/g,'<span style="white-space:nowrap">&lt;$1&gt;</span>');
@@ -1572,7 +1586,7 @@ function quiz(){const q=SS.qs[SS.i],N=SS.qs.length,seg=SS.segs[SS.si],r=SS.resp[
  h+=`<div class="ckn">정답 확인은 참고용이에요. 끝까지 풀고 <b>제출</b>해야 진행 상황과 오답노트에 반영돼요.</div>`}
  h+=`<div class="row"><button class="b g" ${SS.i?'':'disabled'} onclick="nav(-1)">이전</button>${SS.i<N-1?'<button class="b" onclick="nav(1)">다음</button>':'<button class="b sbm" onclick="submitSeg()">제출</button>'}</div></div>`;
  
- const pd=SS.meta&&isPad(SS.meta.subj);show(h+(pd?padHTML():'')+'</div>','q'+q.id);if(pd)padMount(q);const e=document.getElementById('in');if(e&&q.t=='sh'&&!('ontouchstart' in window))e.focus()}
+ const pd=SS.meta&&canPad(SS.meta.subj);show(h+(pd?padHTML():'')+'</div>','q'+q.id);if(pd)padMount(q);const e=document.getElementById('in');if(e&&q.t=='sh'&&!('ontouchstart' in window))e.focus()}
 const hasAns=q=>{const r=SS.resp[q.id];return r&&r.v!==undefined&&r.v!==null&&String(r.v).trim()!==''};
 function shIn(e){const q=SS.qs[SS.i];if(!q||q.t!='sh')return;SS.resp[q.id]={v:e.value};const b=document.querySelector('#app .ckb');if(b)b.disabled=!e.value.trim();if(SS.ck&&SS.ck[q.id]=='x'){delete SS.ck[q.id];const v=e.value;quiz();const n=document.getElementById('in');if(n){n.focus();try{n.setSelectionRange(v.length,v.length)}catch(x){}}}}
 function keep(){const q=SS.qs[SS.i],e=document.getElementById('in');if(e&&(q.t=='sh'||q.t=='es'))SS.resp[q.id]={v:e.value}}
@@ -1608,13 +1622,13 @@ let EXITING=false;
 async function exitQuiz(){if(EXITING)return;EXITING=true;keep();tick();
  const fresh=!(SS.meta&&(SS.meta.practice||SS.meta.mode=='wrong'))&&SS.qs.some(q=>!(SS.base&&SS.base[q.id]));
  const ok=fresh?await askBox('나가시겠습니까?','진행 상황이 저장되지 않습니다.','다음'):await askBox('나가시겠습니까?','','다음');
- EXITING=false;if(!ok){QS0=Date.now();return}QS0=0;try{sessionStorage.removeItem(KEY+'ss')}catch(e){}goBack()}
+ EXITING=false;if(!ok){QS0=Date.now();return}QS0=0;try{sessionStorage.removeItem(KEY+'ss')}catch(e){}padWipe();goBack()}
 
 function go(d){if(SS.i+d>=SS.qs.length)return result();SS.i=Math.max(0,SS.i+d);draft=null;quiz()}
 function ans(q,r,k){if(q.t=='mc'){const i=k?q.a:r.v;return CIRC[posOf(q,i)]+' '+q.o[i]}if(q.t=='ox')return (k?q.a:r.v)?'O':'X';if(q.t=='sh')return k?q.m:r.v;return k?q.m:r.v}
 function mkTime(){const m=SS&&SS.meta;if(!m||!m.t0)return '';const left=Math.round(m.min*60-(Date.now()-m.t0)/1000),a=Math.abs(left),t=Math.floor(a/60)+':'+String(a%60).padStart(2,'0');return left>=0?`남은 시간 ${t} / ${m.min}분`:`<span class="no-t">시간 초과 +${t}</span>`}
 setInterval(()=>{const e=document.getElementById('mkt');if(e&&CURR=='quiz')e.innerHTML=mkTime()},1000);
-function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.resp[q.id].done);if(!rs.length)return goBack();
+function result(){QS0=0;padWipe();const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.resp[q.id].done);if(!rs.length)return goBack();
  const c=rs.filter(q=>SS.resp[q.id].ok).length,wr=rs.filter(q=>!SS.resp[q.id].ok),labs=SS.segs.slice(0,SS.si+1).map(x=>x.label);
  const tg={};rs.forEach(q=>{const t=tg[q.g]=tg[q.g]||{n:0,c:0};t.n++;if(SS.resp[q.id].ok)t.c++});
  const weak=Object.keys(tg).filter(k=>tg[k].c<tg[k].n).sort((a,b)=>tg[a].c/tg[a].n-tg[b].c/tg[b].n),pc=Math.round(c/rs.length*100);
@@ -1623,7 +1637,7 @@ function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.res
  h+=`<h3 class="sec">보완해야 할 약점</h3>`+(weak.length?weak.map(k=>`<div class="card"><b class="no-t">${esc(k)}</b> <span class="mut">(${tg[k].n-tg[k].c}문제 틀림)</span>${TIPS[k]?`<div class="mut" style="margin-top:6px;font-size:14px">${MX(esc(TIPS[k]))}</div>`:''}</div>`).join(''):'<div class="card">약점이 없어요. 이 범위는 완벽해요! 🎉</div>');
  if(wr.length){h+=`<h3 class="sec">틀린 문제 해설</h3>`;wr.forEach(q=>{const r=SS.resp[q.id];
   h+=`<div class="card qcd">${starBtn(q.id)}<div class="tag">${esc(q.g||'')}</div><div class="q" style="font-weight:500;margin:4px 0 10px">${qtx(q.q,q)}</div><div class="ansr"><div class="ansc">내 답: <span class="no-t">${r.blank?'(안 풂)':MX(esc(ans(q,r,0)))}</span></div><div class="ansc">정답: <span class="ok-t">${MX(esc(ans(q,r,1)))}</span></div></div>`;
-  if(q.t=='es'){const miss=q.pts.filter((p,k)=>!(r.chk||[])[k]);h+=`<div class="fb no">빠진 요소:\n${miss.map(x=>'· '+esc(x)).join('\n')}</div>`}else h+=`<div class="fb ok">${exT(q)}</div>`;if(isPad(SS.meta.subj))h+=padThumb(q.id);
+  if(q.t=='es'){const miss=q.pts.filter((p,k)=>!(r.chk||[])[k]);h+=`<div class="fb no">빠진 요소:\n${miss.map(x=>'· '+esc(x)).join('\n')}</div>`}else h+=`<div class="fb ok">${exT(q)}</div>`;if(canPad(SS.meta.subj))h+=padThumb(q.id);
   if(q.t=='sh'&&!r.blank)h+=`<button class="lk" style="margin-top:6px" onclick="ovr2('${q.id}')">내 답도 맞는 표현이에요 (정답 처리)</button>`;h+=`</div>`})}
  h+=wr.length?`<div class="row"><button class="b" onclick="retryWrong()">틀린 문제만 다시</button></div>`:'';
  if(SS.meta.mp)h+=`<div class="row"><button class="b${wr.length?' g':''}" onclick="mockPage('${SS.meta.subj}')">모의고사 통계로</button></div>`;else if(SS.meta.note)h+=`<div class="row"><button class="b${wr.length?' g':''}" onclick="noteView(...SS.meta.note)">필기로 돌아가기</button></div>`;else if(SS.meta.nl)h+=`<div class="row"><button class="b${wr.length?' g':''}" onclick="noteList('${SS.meta.subj}')">공부하기로 돌아가기</button></div>`;else if(SS.meta.star)h+=`<div class="row"><button class="b g" onclick="starPage('${SS.meta.subj}')">별표 문제로</button></div>`;else if(NEWS(SS.meta.subj)&&!SS.meta.wp)h+=`<div class="row"><button class="b g" onclick="socPage('${SS.meta.subj}')">단원 선택으로</button></div>`;
@@ -1651,7 +1665,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){HIDAT=Date
  pull().then(ok=>{if(ok&&!document.querySelector('.mdw,.bsw,.tbv,#tour,#svw')&&(TBR.includes(CURR)||/^(subj|notes|prob|star|wrong)\//.test(CURR)))goR(CURR)})});
 
 // ---------- 프로필 ----------
-document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>{if(!document.body.classList.contains('ntz'))e.preventDefault()});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 
 const PSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.9 3.9-6 7.4-6s6.5 2.1 7.4 6"/></svg>';
 (function(){const b=document.createElement('button');b.id='rf';b.setAttribute('aria-label','내 프로필');
@@ -1663,7 +1677,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v271';
+const APPV='v272';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const svSec=()=>ADMINMODE||!window.svOpen?'':`<div class="hub hub1">${hbBtn('#7fbf9a',ICN_CLIP,'설문조사',svDone()?'참여 완료 · 감사합니다':'1분이면 끝나요','svOpen()')}</div>`;
