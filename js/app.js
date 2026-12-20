@@ -671,7 +671,15 @@ function lbMenu(b){const w=b.parentElement,o=w.querySelector('.lbdd');if(o){o.re
  setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.lbdd,.lbsel')){const d=document.querySelector('.lbdd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
 function lbPer(i){if(i==LBP)return;LBP=i;KV++;leader()}
 async function lbLoad(){const k=lbKey(),c=KCH.lb,[a,b]=lbRange(c==1?2:LBP);if(!DB||!NICK)return;try{const {data,error}=await DB.rpc('lb_rank',Object.assign(whoP(),{p_w0:a,p_w1:b,p_kind:LBK[c]}));if(error)throw 0;LBC[k]=Array.isArray(data)?data:[]}catch(e){if(LBC[k]===undefined)LBC[k]=[]}KV++}
-async function leader(){show(leaderHTML(),kKey('lb'));const k=lbKey();await lbLoad();if(CURR!='leader'||KNV||lbKey()!=k)return;show(leaderHTML(),kKey('lb'))}
+// 가로 화면: 왼쪽(내 순위·시상대) 아래 빈 곳을 다음 순위로 채우고, 나머지는 오른쪽에서 스크롤
+function lbFit(){const l=document.querySelector('.kb>.lbl'),q=document.querySelector('.kb>.lbq');if(!l||!q)return;
+ [...l.querySelectorAll(':scope>.lbr.lbf')].reverse().forEach(r=>{r.classList.remove('lbf');q.prepend(r)});
+ if(!matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1)').matches)return;
+ l.style.paddingBottom='0';let n=0;
+ while(q.firstElementChild&&q.firstElementChild.classList.contains('lbr')){const r=q.firstElementChild;r.classList.add('lbf');l.appendChild(r);if(l.scrollHeight>l.clientHeight+1){r.classList.remove('lbf');q.prepend(r);break}n++}
+ l.style.paddingBottom=''}
+addEventListener('resize',()=>{if(CURR=='leader')lbFit()});
+async function leader(){show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit);const k=lbKey();await lbLoad();if(CURR!='leader'||KNV||lbKey()!=k)return;show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit)}
 const ICN_MORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
 function pvMenu(b,id){const w=b.parentElement,o=w.querySelector('.pvdd');if(o){o.remove();return}
  w.insertAdjacentHTML('beforeend',`<div class="pvdd" role="menu"><button role="menuitem" onclick="this.parentElement.remove();rdWho(${id})">읽은 사람</button><button role="menuitem" onclick="postForm(${id})">고치기</button><button role="menuitem" class="dng" onclick="this.parentElement.remove();postDel(${id})">지우기</button></div>`);

@@ -347,4 +347,12 @@ html body #app .spl .hlogo{margin:0 0 20px!important}
 body.xm .spl .hlogo{margin-top:0!important}
 /* 책장 모드(폰): 책끼리·제목과 책 사이를 조금 띄움 */
 @media (max-width:599px){html body #app .hzbk{gap:20px 14px}html body #app .hzh{margin-bottom:16px}html body #app .hzs+.hzs{margin-top:40px}html body #app .hzw{padding-top:14px}}
+/* 리더보드(가로 화면): 흰 박스를 화면에 고정, 안에서만 스크롤. 왼쪽은 고정, 오른쪽 순위표만 스크롤 */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+html body.beta.tbon main#app:has(>.kb>.lbl){height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden;display:flex!important;flex-direction:column;padding-bottom:24px!important}
+html body.beta.tbon main#app:has(>.kb>.lbl)>.kt{flex:none}
+html body.beta.tbon #app>.kb:has(>.lbl){flex:1 1 0;min-height:0;height:auto;overflow:hidden;margin-bottom:0!important;padding-bottom:0!important;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+html body.beta.tbon #app .kb>.lbl{position:static!important;align-self:stretch!important;height:auto!important;min-height:0;overflow:hidden;padding-bottom:24px}
+html body.beta.tbon #app .kb>.lbq{align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:32px;scrollbar-width:thin;scrollbar-color:#d9d0bd transparent}
+}
 
