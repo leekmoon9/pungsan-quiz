@@ -341,4 +341,8 @@ html body #app>.kt>.kh>.kbk{flex:none;margin:0 2px 0 0!important;align-self:cent
 body.beta.tbon #tbr button.on svg [stroke="#fffdf8"]{stroke:var(--ni,#1f2320)}
 /* 폰 알약: 눌린 프로필 탭은 라벨이 오른쪽에 붙으니 관리자 표식을 아이콘 오른쪽 위에 */
 @media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.tbon #tbr button.on .tbad{left:calc(50% - 25px);top:4px;bottom:auto}}
+/* 시작 화면: 흰 카드 안에 로고·제목이 들어가게 정렬 */
+html body #app .spl .hc{padding:36px 24px 28px!important;box-sizing:border-box}
+html body #app .spl .hlogo{margin:0 0 20px!important}
+body.xm .spl .hlogo{margin-top:0!important}
 
