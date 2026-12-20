@@ -336,3 +336,9 @@ html body.hasbk #app .fbw>h2:first-child+.rb{margin-top:16px}
 body:has(#app .kh>.kbk) #bk{display:none!important}
 html body #app>.kt>.kh>.kbk{flex:none;margin:0 2px 0 0!important;align-self:center}html body.beta.hasbk #app>.kt>.kh>.kbk+h2,html body #app>.kt>.kh>.kbk+h2{margin-left:0!important}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body #app>.kt>.kh>.kbk{margin-right:-10px!important}}
+/* 탭바: 눌린 탭의 채운 아이콘 속 줄은 알약 색으로 (크림색이면 흰 면 위에서 사라짐) */
+#tbr button.on svg [stroke="#fffdf8"]{stroke:var(--ni,#1f2320)}
+body.beta.tbon #tbr button.on svg [stroke="#fffdf8"]{stroke:var(--ni,#1f2320)}
+/* 폰 알약: 눌린 프로필 탭은 라벨이 오른쪽에 붙으니 관리자 표식을 아이콘 오른쪽 위에 */
+@media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.tbon #tbr button.on .tbad{left:calc(50% - 25px);top:4px;bottom:auto}}
+
