@@ -141,7 +141,7 @@ async function finish(){
  J.busy=true;draw();
  const r=await joinAuth(v.nick.trim(),v.pin,J.mode);
  J.busy=false;
- if(!r||!r.ok){J.err=(r&&r.msg)||'잠시 후 다시 시도해 주세요.';J.v.pin='';draw();return}
+ if(!r||!r.ok){J.err=(r&&r.msg)||'잠시 후 다시 시도해 주세요.';J.v.pin='';if(r&&r.step){const i=steps().indexOf(r.step);if(i>=0)J.at=i}draw();return}
  if(J.mode==='login'){
   if(typeof R!=='undefined'&&R._grade){joinClose();if(J&&J.onDone)J.onDone();else if(typeof subjects==='function')subjects();return}
   J.mode='grade';J.at=0;J.fresh=1;if(R._school)J.v.school=R._school;draw();J.fresh=0;return}
