@@ -374,4 +374,10 @@ html body.beta.tbon #app .kb>.lbq::-webkit-scrollbar{display:none;width:0;height
 html body.hasbk #bk{transition:opacity .2s ease-out,transform .2s ease-out}
 @media (min-width:1300px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.hasbk #bk.qback{left:calc(max(44px,50% - 576px) - 62px)!important}}
 @media not all and (min-width:1300px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.hasbk.bkh:not(:has(.qz)):not(:has(.nbar)) #bk{opacity:0;transform:translateY(-10px);pointer-events:none}}
+/* 단어 외우기·시험 화면: 가로로 넓어도 2칸으로 쪼개지 않고 가운데 한 줄로 */
+html body.beta #app .wd.wd-run{display:block;max-width:640px;margin:0 auto;padding-top:clamp(0px,3vh,28px)}
+/* 태블릿 세로 등 앱 폭이 화면보다 좁을 때: 흰 시트가 옆으로 새지 않고 가운데 한 장(위 모서리 둥글게, 아래로만 이어짐; 기존 그림자 번짐을 모서리 반경으로 잘라냄) */
+@media (min-width:600px){@media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+ html body.beta #app :is(.hzw,.szb,.kb:not(:has(>.hz)),.rb,.qz>.card.qcd){clip-path:inset(0 0 -200vh round 26px 26px 0 0)!important}
+}}
 
