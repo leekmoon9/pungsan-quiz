@@ -355,4 +355,10 @@ html body.beta.tbon #app>.kb:has(>.lbl){flex:1 1 0;min-height:0;height:auto;over
 html body.beta.tbon #app .kb>.lbl{position:static!important;align-self:stretch!important;height:auto!important;min-height:0;overflow:hidden;padding-bottom:24px}
 html body.beta.tbon #app .kb>.lbq{align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:32px;scrollbar-width:thin;scrollbar-color:#d9d0bd transparent}
 }
+/* 모든 탭 화면(가로): 제목 줄은 위에 고정, 흰 박스는 화면에 고정하고 안에서 스크롤 */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl)){height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden;display:flex!important;flex-direction:column;padding-bottom:24px!important}
+html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt{flex:none}
+html body.beta.tbon #app>.kb:not(:has(>.lbl)){flex:1 1 0;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;margin-bottom:0!important;padding-bottom:40px!important;scrollbar-width:thin;scrollbar-color:#d9d0bd transparent}
+}
 
