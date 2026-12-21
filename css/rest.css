@@ -366,4 +366,8 @@ html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt::before{content:
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 html body.beta.tbon #app .hz>.hzg{box-sizing:border-box;margin-top:-6px;padding:20px 20px 22px;border-radius:24px;background:#f6f1e6;box-shadow:none}
 }
+/* 리더보드: 두 자리 이상 순위 숫자가 줄바꿈되지 않게, 스크롤바는 숨김 */
+html body.beta #app .lbr>i:first-child{flex:none;width:32px;min-width:32px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+html body.beta.tbon #app .kb>.lbq{scrollbar-width:none;-ms-overflow-style:none}
+html body.beta.tbon #app .kb>.lbq::-webkit-scrollbar{display:none;width:0;height:0}
 
