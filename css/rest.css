@@ -380,4 +380,6 @@ html body.beta #app .wd.wd-run{display:block;max-width:640px;margin:0 auto;paddi
 @media (min-width:600px){@media not all and (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
  html body.beta #app :is(.hzw,.szb,.kb:not(:has(>.hz)),.rb,.qz>.card.qcd){clip-path:inset(0 0 -200vh round 26px 26px 0 0)!important}
 }}
+/* 가로 문제 풀이: 카드 배경이 없는데 이전/다음 줄만 카드색 상자로 남던 것을 책상색으로 */
+@media (min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta #app .qz.pz .qcd .row{background:var(--bg)}}
 
