@@ -388,6 +388,8 @@ html body.beta #app .wd.wd-run{display:block;max-width:640px;margin:0 auto;paddi
  html body.beta #app .qz.pz .qcd>.qR{display:block}
  html body.beta #app .qz.pz .qcd>:is(.qL,.qR){box-sizing:border-box;min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:22px;background:#fff}
  html body.beta #app .qz.pz:not(:has(.pad.pcl)) .qcd>.qL{margin-bottom:14px}
+ html body.beta #app .qz.pz .qcd>.qL{position:relative}
+ html body.beta #app .qz.pz .qcd>.qL .stb{top:12px;right:12px}
  html body.beta #app .qz.pz .qcd>.qR .opt:not(.sel):not(.right):not(.wrong){background:var(--flat)!important;box-shadow:none!important}
  html body.beta #app .qz.pz .qcd>.qR .row{background:#fff;margin-bottom:-12px}
 }
