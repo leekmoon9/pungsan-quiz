@@ -370,8 +370,8 @@ html body.beta.tbon #app .hz>.hzg{box-sizing:border-box;margin-top:-6px;padding:
 html body.beta #app .lbr>i:first-child{flex:none;width:32px;min-width:32px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
 html body.beta.tbon #app .kb>.lbq{scrollbar-width:none;-ms-overflow-style:none}
 html body.beta.tbon #app .kb>.lbq::-webkit-scrollbar{display:none;width:0;height:0}
-/* 뒤로가기 버튼이 있는 화면: 버튼 뒤에 책상(격자) 색 층을 깔아, 스크롤한 내용이 버튼과 겹치지 않고 그 층 아래로 가려지게 */
-html body.hasbk:not(:has(.qz)):not(:has(.nbar)){background-attachment:fixed}
-html body.hasbk:not(:has(.qz)):not(:has(.nbar))::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(64px + env(safe-area-inset-top,0px));z-index:39;pointer-events:none;background-color:var(--bg);background-image:linear-gradient(rgba(122,106,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,106,80,.07) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;background-attachment:fixed}
-@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.hasbk:not(:has(.qz)):not(:has(.nbar))::before{height:72px}}
+/* 뒤로가기: 가로로 넓은 화면(1300px~)은 본문 왼쪽 여백으로 빼고, 여백이 모자란 화면은 아래로 스크롤하면 사라졌다가 위로 스크롤하면 다시 나온다 */
+html body.hasbk #bk{transition:opacity .2s ease-out,transform .2s ease-out}
+@media (min-width:1300px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.hasbk #bk.qback{left:calc(max(44px,50% - 576px) - 62px)!important}}
+@media not all and (min-width:1300px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.hasbk.bkh:not(:has(.qz)):not(:has(.nbar)) #bk{opacity:0;transform:translateY(-10px);pointer-events:none}}
 

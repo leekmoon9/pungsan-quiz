@@ -1847,7 +1847,8 @@ function tabBar(){trBtn();let t=document.getElementById('tbr');const on=!!NICK&&
   else tbPill()}
  {const f=t.querySelector('button[data-k="pf"]');let sd=f.querySelector('.tbad');if(STAFF()&&!sd){f.insertAdjacentHTML('beforeend','<span class="tbad" aria-hidden="true">'+ICN_SH+'</span>')}else if(!STAFF()&&sd)sd.remove()}
  try{postBadge()}catch(e){}try{mailBadge()}catch(e){}}
-function updBk(){let b=document.getElementById('bk');if(!b){b=document.createElement('button');b.id='bk';b.className='qback';b.setAttribute('aria-label','뒤로');
+let _bky=0;addEventListener('scroll',()=>{const y=scrollY,d=y-_bky;if(Math.abs(d)<8)return;document.body.classList.toggle('bkh',y>48&&d>0);_bky=y},{passive:true});
+function updBk(){document.body.classList.remove('bkh');let b=document.getElementById('bk');if(!b){b=document.createElement('button');b.id='bk';b.className='qback';b.setAttribute('aria-label','뒤로');
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=goUp;document.body.appendChild(b)}
  const show=CURR=='quiz'||(CURR!==''&&!TBR.includes(CURR)&&parentOf(CURR)!==null);b.hidden=!show;tabBar();document.body.classList.toggle('hasbk',show);document.body.classList.toggle('onpf',/^profile/.test(CURR))}
 // ---- 뒤로가기: 실제 브라우저 기록을 경로 스택으로 사용 (사용자 동작 없이 pushState 하지 않음) ----
