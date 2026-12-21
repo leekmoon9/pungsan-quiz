@@ -361,4 +361,8 @@ html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl)){height:100vh;height:
 html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt{flex:none}
 html body.beta.tbon #app>.kb:not(:has(>.lbl)){flex:1 1 0;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;margin-bottom:0!important;padding-bottom:40px!important;scrollbar-width:thin;scrollbar-color:#d9d0bd transparent}
 }
+/* 홈(가로): 최근 학습은 옅은 판에 담아 과목 목록과 구분하고, 표지 윗선을 '공통과목' 제목 글자 윗선에 맞춤 */
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
+html body.beta.tbon #app .hz>.hzg{box-sizing:border-box;margin-top:-6px;padding:20px 20px 22px;border-radius:24px;background:#f6f1e6;box-shadow:none}
+}
 
