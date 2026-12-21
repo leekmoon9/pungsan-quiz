@@ -382,4 +382,13 @@ html body.beta #app .wd.wd-run{display:block;max-width:640px;margin:0 auto;paddi
 }}
 /* 가로 문제 풀이: 카드 배경이 없는데 이전/다음 줄만 카드색 상자로 남던 것을 책상색으로 */
 @media (min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta #app .qz.pz .qcd .row{background:var(--bg)}}
+/* 가로 문제 풀이: 문제와 선지를 각각 흰 박스로 묶는다(박스 안의 선지는 옅은 바탕, 선택·정오 표시는 그대로) */
+@media (min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1){
+ html body.beta #app .qz.pz>.card.qcd{padding:0!important;column-gap:16px!important;align-items:stretch!important}
+ html body.beta #app .qz.pz .qcd>.qR{display:block}
+ html body.beta #app .qz.pz .qcd>:is(.qL,.qR){box-sizing:border-box;min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:22px;background:#fff}
+ html body.beta #app .qz.pz:not(:has(.pad.pcl)) .qcd>.qL{margin-bottom:14px}
+ html body.beta #app .qz.pz .qcd>.qR .opt:not(.sel):not(.right):not(.wrong){background:var(--flat)!important;box-shadow:none!important}
+ html body.beta #app .qz.pz .qcd>.qR .row{background:#fff;margin-bottom:-12px}
+}
 
