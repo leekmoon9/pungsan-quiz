@@ -68,25 +68,9 @@ function rnAsk(){if(!SUBMODE||!NICK||R._rn||document.querySelector('.mdw'))retur
  document.body.appendChild(w)}
 function rnGate(){if(!SUBMODE||!SUBOK||!NICK||R._rn||document.hidden)return;if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;rnAsk()}
 setInterval(rnGate,2000);
-// 학번: 로그인 때 안 적은 계정은 한 번만 물어봄(나중에 가능). 학번은 관리자(나)만 볼 수 있고 보조 관리자·다른 친구에게는 서버가 주지 않음
-function sidAsk(force){if(!NICK||SUBMODE||ADMINMODE||document.getElementById('sidm'))return;
- const w=document.createElement('div');w.id='sidm';w.className='mdw';
- w.innerHTML=`<div class="mdc"><h3>학번을 알려 주세요</h3><p>다른 사람에게는 공개되지 않아요.<br>관리자만 볼 수 있어요.</p><input type="text" id="sidv" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="학번 숫자" value="${esc(R._sid||'')}" style="text-align:center"><div class="row" style="margin:12px 0 0;gap:8px">${force?'':'<button class="b g" data-a="later">나중에</button>'}<button class="b" data-a="ok" disabled>저장하기</button></div></div>`;
- const i=w.querySelector('#sidv'),b=w.querySelector('[data-a=ok]'),ok=()=>/^\d{4,6}$/.test(i.value);b.disabled=!ok();
- i.oninput=()=>{i.value=i.value.replace(/\D/g,'');b.disabled=!ok()};
- w.onclick=e=>{const a=e.target.dataset.a;if(a==='later'){R._sidx=1;save();w.remove();return}if(a!=='ok'||!ok())return;R._sid=i.value;delete R._sidx;save();w.remove();soonMsg('학번을 저장했어요.');if(CURR=='profile')profile()};
- document.body.appendChild(w)}
-function sidGate(){if(!NICK||SUBMODE||ADMINMODE||R._sid||R._sidx||R._tour===1||!Array.isArray(R._sel)||document.hidden)return;if(document.querySelector('.mdw,.spl,#sporb,.bsw,#tour')||!TBR.includes(CURR))return;sidAsk()}
-setInterval(sidGate,2500);
-async function subBoot(FRESH){SUBMODE=true;PIN='';NICK=ls('subnick')||'';
- if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(selRe);return}
- const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show('<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p></div>')}}
-async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();selRe()}catch(e){};sendReplies()}
-function adminOn(){ADMINMODE=true;NICK=ADM_NICK;PIN='';ls('last',ADM_NICK);ls('pin',null);try{R=JSON.parse(ls('rec:'+NICK))||{}}catch(e){R={}}if(R._dv!==DV)R={}}
 async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await subLoad();REPL=true;return subjects()}if(ADMINMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await adminLoad();REPL=true;return subjects()}const lk=lastNick(),el=document.getElementById('nk'),pe=document.getElementById('pn');
  const v=(lk||(el?el.value:'')).trim(),p=lk?ls('pin'):(pe?pe.value.trim():'');if(!v)return;
  if(!/^\d{4}$/.test(p)){soonMsg('비밀번호는 숫자 4자리예요.');return}
- const sdv=lk?'':((document.getElementById('sn')||{}).value||'').trim();if(sdv&&!/^\d{4,6}$/.test(sdv)){soonMsg('학번은 숫자 4~6자리로 써 주세요.');return}
  const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}
  let loc={};try{loc=okDV(JSON.parse(ls('rec:'+v)))}catch(e){}
  let srv=null,st='offline';
@@ -95,7 +79,7 @@ async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go)
   if(lk&&st=='wrong'){ls('last',null);ls('pin',null);home()}
   soonMsg(st=='locked'?'비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요.':st=='wrong'?'비밀번호가 틀렸어요. 처음이면 다른 닉네임을 써 주세요.':'닉네임이나 비밀번호를 확인해 주세요.');return}
  NICK=v;PIN=p;ls('last',v);ls('pin',p);
- R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=1;R._svNew=1;}let sidNew=false;if(st!='offline')pulled();if(sdv&&!R._sid){R._sid=sdv;delete R._sidx;sidNew=true}ls('rec:'+NICK,JSON.stringify(R));if(sidNew)save();
+ R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=1;R._svNew=1;}if(st!='offline')pulled();ls('rec:'+NICK,JSON.stringify(R));
  if(st=='offline')soonMsg('서버에 연결되지 않아 이 기기에만 저장돼요.');else if(st=='new'||Object.keys(loc).length)sync();
  if(st=='new')soonMsg('새 닉네임으로 시작해요!');
  await chkAdmin();REPL=true;subjects()}
@@ -162,7 +146,7 @@ function stkSide(){const col={};SUBJ.flat().forEach(([n,c])=>col[n]=c);
  const mk=(A,seed)=>A.map(([t,n],i)=>{const x=(i+seed)%2?54:16,top=9+i*22,rot=((i*37+seed*13)%17)-8,d=`left:${x}%;top:${top}%;--r:${rot}deg;animation-delay:${(i+4)*45}ms`;
   return t=='c'?`<img class="st" src="${COVER[n]}" alt="" style="${d};width:66px">`:`<span class="st pl" style="${d};--pc:${SC[col[n]]};font-size:15px">${n.split('|').join(' ')}</span>`}).join('');
  return `<div class="sd sdl">${mk(L,0)}</div><div class="sd sdr">${mk(R,1)}</div>`}
-function home(){const lk=lastNick(),cu=document.getElementById('nk'),nv=cu?cu.value:'',su=document.getElementById('sn'),sv=su?su.value:'';show(`<div class="hero">${AKB()?`<button class="akb" onclick="keyLink()" aria-label="관리자 링크로 로그인">${ICN_KEY}<span>관리자</span></button>`:''}<div class="sa">${stk(0)}</div><div class="hc"><img class="hlogo" src="logo-192.png" alt=""><h1 class="htit" aria-label="풍산 학습">${HW_TITLE}</h1><p class="hsub">풍산고 기말 시험 대비</p>${lk?`<p style="font-size:17px;margin:10px 0 0;color:#2a2620"><b>${esc(lk)}</b>님 환영합니다.</p>`:''}<div class="row" style="justify-content:center;margin-top:20px;flex-direction:column;align-items:center;gap:10px">${lk?'':`<input type="text" id="nk" maxlength="12" placeholder="닉네임 (최대 12자)" value="${esc(nv)}" style="max-width:260px;text-align:center" oninput="ckGo()"><input type="text" class="pw" autocomplete="off" id="pn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호 숫자 4자리" style="max-width:260px;text-align:center" oninput="this.value=this.value.replace(/\D/g,'');ckGo()" onkeydown="if(event.key=='Enter'&&!document.getElementById('go').disabled)enter()"><input type="text" autocomplete="off" id="sn" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="학번 숫자 (선택)" value="${esc(sv)}" style="max-width:260px;text-align:center" oninput="this.value=this.value.replace(/\D/g,'')"><div class="mut" style="font-size:12px;margin-top:-6px;max-width:260px;line-height:1.5">학번은 다른 사람에게 공개되지 않아요.<br>관리자만 볼 수 있어요.<br>처음 쓰는 닉네임이면 새로 만들어져요.<br>다른 기기에서도 같은 닉네임·비밀번호로<br>이어서 풀 수 있어요.</div>`}<button class="b" id="go" style="max-width:260px" ${lk?'':'disabled'} onclick="enter()">시작하기</button></div></div><div class="sa">${stk(1)}</div></div>`);setTimeout(()=>{if(document.querySelector('.hero'))instPrompt()},450);const sd=document.createElement('div');sd.id='sides';sd.innerHTML=stkSide();document.body.appendChild(sd);requestAnimationFrame(fitSt)}
+function home(){const lk=lastNick(),cu=document.getElementById('nk'),nv=cu?cu.value:'';show(`<div class="hero">${AKB()?`<button class="akb" onclick="keyLink()" aria-label="관리자 링크로 로그인">${ICN_KEY}<span>관리자</span></button>`:''}<div class="sa">${stk(0)}</div><div class="hc"><img class="hlogo" src="logo-192.png" alt=""><h1 class="htit" aria-label="풍산 학습">${HW_TITLE}</h1><p class="hsub">풍산고 기말 시험 대비</p>${lk?`<p style="font-size:17px;margin:10px 0 0;color:#2a2620"><b>${esc(lk)}</b>님 환영합니다.</p>`:''}<div class="row" style="justify-content:center;margin-top:20px;flex-direction:column;align-items:center;gap:10px">${lk?'':`<input type="text" id="nk" maxlength="12" placeholder="닉네임 (최대 12자)" value="${esc(nv)}" style="max-width:260px;text-align:center" oninput="ckGo()"><input type="text" class="pw" autocomplete="off" id="pn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호 숫자 4자리" style="max-width:260px;text-align:center" oninput="this.value=this.value.replace(/\D/g,'');ckGo()" onkeydown="if(event.key=='Enter'&&!document.getElementById('go').disabled)enter()"><div class="mut" style="font-size:12px;margin-top:-6px;max-width:260px;line-height:1.5">처음 쓰는 닉네임이면 새로 만들어져요.<br>다른 기기에서도 같은 닉네임·비밀번호로<br>이어서 풀 수 있어요.</div>`}<button class="b" id="go" style="max-width:260px" ${lk?'':'disabled'} onclick="enter()">시작하기</button></div></div><div class="sa">${stk(1)}</div></div>`);setTimeout(()=>{if(document.querySelector('.hero'))instPrompt()},450);const sd=document.createElement('div');sd.id='sides';sd.innerHTML=stkSide();document.body.appendChild(sd);requestAnimationFrame(fitSt)}
 // 앱 열 때 잠깐: 로고와 손글씨 제목 → 홈 (로그인한 사람만). 스티커는 로고·제목 둘레에 같은 간격으로
 // 탭 첫 화면 머리: 제목 줄(오른쪽 아이콘) + 칩 줄. 모든 탭에서 같은 높이
 const KI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -1419,7 +1403,7 @@ function tourDraw(dir){const w=document.getElementById('tour');if(!w)return;cons
  w.innerHTML=`<div class="tdots">${TOUR.map((_,i)=>`<i class="${i==TIX?'on':''}"></i>`).join('')}</div><div class="tbd${dir>0?' r':dir<0?' l':''}"><h2>${T.t}</h2>${T.v()}${T.p?`<p class="tp">${T.p}</p>`:''}</div><div class="trow"><button class="b g" data-a="p" data-v="0"${TIX?'':' style="visibility:hidden"'}>이전</button><button class="b" data-a="n">${last?'시작하기':'다음'}</button></div>`}
 function tourGo(d){if(!document.getElementById('tour'))return;const n=TIX+d;if(n<0)return;if(n>=TOUR.length)return tourDone();TIX=n;tourDraw(d)}
 function tourDone(){const w=document.getElementById('tour');if(w)w.remove();R._tour=2;save();if(CURR=='sel'||!Array.isArray(R._sel))pickSel();else subjects()}
-// 하루 목표: 날짜마다 따로 저장(R._goals). 그날 정하면 잠겨서 바꿀 수 없고, 안 정했으면 접속할 때마다 물어봄
+// 하루 목표: 날짜마다 따로 저장(R._goals). 그날 정하면 잠겨서 바꿀 수 없음. 안 정했어도 팝업은 하루에 한 번만 뜸(R._gask)
 const GQ=[10,20,30,50],GM=[30,60,90,120];let GTMP=null;
 const goalToday=()=>{const g=(R._goals||{})[dkey()];return g&&(g.q||g.m)?g:null};
 function ringSVG(p){const r=26,c=2*Math.PI*r,v=Math.min(1,p);return `<svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="${r}" fill="none" stroke="var(--bd)" stroke-width="7"/><circle cx="31" cy="31" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--ink)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 31 31)"/><text x="31" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="var(--tx)">${p>=1?'✓':Math.round(v*100)+'%'}</text></svg>`}
@@ -1436,12 +1420,12 @@ function goalAsk(){if(!NICK||goalToday()||document.querySelector('.mdw'))return;
   if(t.dataset.a==='ok'){if(!(GTMP.q||GTMP.m)||goalToday())return;const td=dkey(),G=Object.assign({},R._goals||{}),old=dAdd(td,-90);for(const k in G)if(k<old)delete G[k];G[td]={q:GTMP.q,m:GTMP.m};R._goals=G;delete R._goal;save();w.remove();soonMsg('오늘 목표를 정했어요. 힘내요!');if(CURR=='stats')allStats();return}
   const bt=t.closest&&t.closest('.gch button');if(bt){const k=bt.parentNode.dataset.t;GTMP[k]=+bt.dataset.g;bt.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));w.querySelector('[data-a=ok]').disabled=!(GTMP.q||GTMP.m)}};
  document.body.appendChild(w)}
-// 앱에 들어올 때(처음 켤 때·다시 돌아올 때) 오늘 목표가 없으면 한 번 물어봄. 문제 푸는 중에는 안 물어봄
+// 오늘 목표가 없으면 하루에 딱 한 번만 팝업으로 물어봄(뜬 날짜를 R._gask에 저장 → '나중에'·앱 종료해도 그날은 다시 안 뜸). 문제 푸는 중에는 안 물어봄. 홈의 '오늘의 목표' 카드로는 언제든 정할 수 있음
 let GASK=false;
-function goalGate(){if(GASK||document.hidden||!NICK||!isApp()||goalToday())return;
- if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;goalAsk()}
+function goalGate(){if(GASK||document.hidden||!NICK||!isApp()||goalToday()||R._gask===dkey())return;
+ if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;R._gask=dkey();save();goalAsk()}
 setInterval(goalGate,2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){GASK=false;setTimeout(goalGate,700)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(goalGate,700)});
 // 친구 평균과 비교 (서버: lb_avg)
 let AVGC=null,AVGT=0;
 function avgHTML(){const t=R._t||{},q=R._lbq||{},td=dkey(),wd=(new Date().getDay()+6)%7,mon=dAdd(td,-wd);let mt=0,mq=0;for(let i=0;i<=wd;i++){const a=dAdd(mon,i);mt+=t[a]||0;mq+=q[a]||0}
@@ -1716,7 +1700,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  else if(nm=='초기화')b=rsList();
  else b=pfTop()+`<div class="card pf"><div class="pr"><span>닉네임</span><b>${esc(NICK)}</b>${ADMINMODE||SUBMODE?`<span class="mut" style="font-size:13px;white-space:nowrap">${SUBMODE?'':'관리자 '}고정</span>`:'<button class="lk" onclick="pfNick()">변경하기</button>'}</div>
  ${ADMINMODE||SUBMODE?'':`<div class="pr"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="lk" onclick="if(!PFOK)return pfShow();const e=document.getElementById('pv');e.textContent=e.textContent=='••••'?PIN:'••••'">보기</button><button class="lk" onclick="pfPin()">변경하기</button></div>`}<div class="pr"><span>폰 알림</span><b class="swt">${notiState()}</b>${notiState()=='켜짐'?'<button class="sw2 on" disabled aria-label="폰 알림 켜짐"></button>':'<button class="sw2" onclick="notiFromProfile()" aria-label="폰 알림 켜기"></button>'}</div>${ADMINMODE?'':`<div class="pr"><span>공부 알림</span><b class="swt">${R._nagoff?'꺼짐':'켜짐'}</b><button class="sw2${R._nagoff?'':' on'}" onclick="nagTog()" aria-label="공부 알림 ${R._nagoff?'켜기':'끄기'}"></button></div>`}</div>
- <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div><div class="pr"><span>홈 화면 모양</span><b class="hmsg">${['책장','목록'].map((t,i)=>`<button class="${(R._hm===1?1:0)==i?'on':''}" aria-pressed="${(R._hm===1?1:0)==i}" onclick="hmSet(${i})">${t}</button>`).join('')}</b></div><div class="pr"><span>크리스마스 테마</span><b class="swt">${xtOn()?'켜짐':'꺼짐'}</b><button class="sw2${xtOn()?' on':''}" onclick="xtToggle()" aria-label="크리스마스 테마"></button></div>${xtOn()?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}${ADMINMODE||SUBMODE?'':`<div class="pr"><span>학번</span><b>${R._sid?esc(R._sid):'아직 안 적었어요'}</b><button class="lk" onclick="sidAsk(true)">${R._sid?'바꾸기':'적기'}</button></div><div class="mut" style="font-size:12px;padding:0 4px 4px">학번은 관리자만 볼 수 있어요.</div>`}</div>
+ <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div><div class="pr"><span>홈 화면 모양</span><b class="hmsg">${['책장','목록'].map((t,i)=>`<button class="${(R._hm===1?1:0)==i?'on':''}" aria-pressed="${(R._hm===1?1:0)==i}" onclick="hmSet(${i})">${t}</button>`).join('')}</b></div><div class="pr"><span>크리스마스 테마</span><b class="swt">${xtOn()?'켜짐':'꺼짐'}</b><button class="sw2${xtOn()?' on':''}" onclick="xtToggle()" aria-label="크리스마스 테마"></button></div>${xtOn()?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}</div>
  ${svSec()}
  <p class="mut" style="text-align:center;font-size:12px;margin-top:18px">앱 버전 ${APPV}</p>`;
  return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}

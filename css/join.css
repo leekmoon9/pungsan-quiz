@@ -1,0 +1,123 @@
+/* 새 가입 절차(js/join.js). 책상(베이지 격자) 위에 흰 종이 한 장, 질문은 위로 하나씩 쌓인다 */
+body.jnon{overflow:hidden}
+body.jnon>#tbr,body.jnon>#bk{visibility:hidden}
+#join{--ink:#1f2320;--sub:#6f685b;--mute:#9a9282;--line:#e7e0d1;--flat:#f5f1e8;--e:cubic-bezier(.23,1,.32,1);
+ position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:var(--ink);
+ font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;letter-spacing:-.01em;
+ background-color:#f3ede1;background-image:linear-gradient(rgba(122,106,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,106,80,.07) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);-webkit-tap-highlight-color:transparent}
+#join *{box-sizing:border-box}
+#join :is(h1,h2,p,button,span){word-break:keep-all;overflow-wrap:anywhere}
+#join button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#join ::selection{background:#f0dca6}
+
+/* 하단 버튼 */
+#join .jn-cta{flex:none;width:100%;max-width:520px;margin:0 auto;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
+#join .jn-btn{width:100%;height:56px;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;transition:transform .14s var(--e),opacity .2s}
+#join .jn-btn:active{transform:scale(.98)}
+#join .jn-btn:disabled{background:#d9d1c0;color:#fff;cursor:default}
+#join .jn-btn:disabled:active{transform:none}
+#join .jn-link{height:44px;padding:0 12px;font-size:15px;color:var(--sub);font-weight:600}
+#join :focus-visible{outline:2px solid #2f5f93;outline-offset:2px}
+
+/* 환영 */
+#join.jn-hi{justify-content:space-between}
+#join .jn-hi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 28px 0;animation:jnUp .6s var(--e) both}
+#join .jn-logo{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(80,62,30,.12),0 1px 3px rgba(80,62,30,.08);margin-bottom:28px}
+#join .jn-hi h1{margin:0;font-size:28px;line-height:1.35;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+#join .jn-hi p{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--sub)}
+
+/* 상단 줄 */
+#join .jn-top{flex:none;display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:0 auto;height:56px;padding:0 12px}
+#join .jn-bk{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink)}
+#join .jn-bk svg{width:24px;height:24px}
+#join .jn-bk[hidden]{visibility:hidden;display:grid}
+#join .jn-prog{flex:1;height:6px;margin-right:12px;border-radius:3px;background:rgba(122,106,80,.14);overflow:hidden}
+#join .jn-prog i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .5s var(--e)}
+#join .jn-dots{flex:1;display:flex;justify-content:center;gap:6px}
+#join .jn-dots i{width:6px;height:6px;border-radius:3px;background:rgba(122,106,80,.25);transition:width .3s var(--e),background .3s}
+#join .jn-dots i.on{width:18px;background:var(--ink)}
+#join .jn-skip{height:44px;padding:0 10px;font-size:15px;color:var(--sub);font-weight:600}
+
+/* 짧은 설명 */
+#join.jn-intro{justify-content:space-between}
+#join .jn-intro{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:520px;margin:0 auto;padding:0 28px;animation:jnUp .45s var(--e) both}
+#join .jn-ic{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(80,62,30,.1);margin-bottom:24px}
+#join .jn-ic svg{width:30px;height:30px}
+#join .jn-intro h2{margin:0;font-size:26px;line-height:1.38;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+#join .jn-intro p{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--sub)}
+
+/* 질문 화면: 흰 종이 */
+#join.jn-ask{}
+#join .jn-sheet{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:520px;margin:0 auto;padding:28px 24px 24px;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -1px 0 rgba(122,106,80,.06)}
+#join .jn-q{margin:0;font-size:25px;line-height:1.4;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+#join .jn-h{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--sub)}
+#join .jn-stack{display:flex;flex-direction:column;gap:26px;margin-top:32px}
+#join .jn-cta-ask{background:#fff;max-width:520px;box-shadow:0 -12px 16px -12px rgba(255,255,255,1)}
+#join.jn-ask .jn-cta{position:relative}
+
+/* 입력 칸 */
+#join .jn-f{display:flex;flex-direction:column;gap:8px}
+#join .jn-l{font-size:14px;font-weight:600;color:var(--mute);transition:color .2s}
+#join .jn-f.cur .jn-l{color:#2f5f93}
+#join .jn-f:not(.cur){opacity:.92}
+#join .jn-pick,#join .jn-in{width:100%;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;font:inherit;font-size:21px;font-weight:700;color:var(--ink);text-align:left;outline:none;transition:border-color .2s}
+#join .jn-pick svg{width:22px;height:22px;color:var(--mute);flex:none}
+#join .jn-f.cur .jn-pick,#join .jn-f.cur .jn-in{border-bottom-color:var(--ink)}
+#join .jn-in::placeholder{color:#c9c1b0;font-weight:600}
+#join .jn-in:focus,#join .jn-pin input:focus{outline:none;box-shadow:none}
+#join .jn-f.cur .jn-in:focus{border-color:var(--ink)}
+#join button:disabled{opacity:1}
+#join .jn-sum{width:100%;text-align:left;padding:0;gap:6px}
+#join .jn-sv{display:block;width:100%;padding:0 2px 12px;border-bottom:2px solid var(--line);font-size:19px;font-weight:600;line-height:1.4;color:#3c3a33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#join .jn-sum:active .jn-sv{color:var(--ink);border-bottom-color:#cfc6b4}
+#join .jn-err{margin:2px 0 0;font-size:14px;line-height:1.45;color:#b3392f;font-weight:600}
+
+#join .jn-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#join .jn-seg button{height:56px;border-radius:14px;background:var(--flat);font-size:17px;font-weight:700;color:var(--sub);transition:background .18s,color .18s,transform .14s var(--e)}
+#join .jn-seg button:active{transform:scale(.97)}
+#join .jn-seg button.on{background:var(--ink);color:#fff}
+
+#join .jn-sel{display:flex;flex-direction:column;gap:18px}
+#join .jn-sg b{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--mute)}
+#join .jn-sg>div{display:flex;flex-wrap:wrap;gap:8px}
+#join .jn-sg button{height:42px;padding:0 15px;border-radius:21px;background:var(--flat);font-size:15px;font-weight:600;color:var(--ink);transition:background .18s,color .18s,transform .14s var(--e)}
+#join .jn-sg button:active{transform:scale(.96)}
+#join .jn-sg button.on{background:var(--ink);color:#fff}
+
+#join .jn-pin{position:relative;display:grid;grid-template-columns:repeat(4,56px);gap:12px;padding:4px 0}
+#join .jn-pin input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent}
+#join .jn-pin i{height:60px;border-radius:14px;background:var(--flat);position:relative;transition:background .18s}
+#join .jn-pin i.c{box-shadow:inset 0 0 0 2px var(--ink)}
+#join .jn-pin i.f::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);animation:jnDot .22s var(--e) both}
+
+/* 새 질문 등장 */
+#join .jn-q.in{animation:jnFade .4s var(--e) both}
+#join .jn-f.in{animation:jnDrop .46s var(--e) both}
+@keyframes jnUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes jnFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes jnDrop{from{opacity:0;transform:translateY(-14px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes jnDot{from{transform:scale(.3)}to{transform:none}}
+
+/* 학교 고르기 시트 */
+#join .jn-dim{position:fixed;inset:0;z-index:2;background:rgba(31,35,32,.38);animation:jnFade .25s ease-out both}
+#join .jn-bs{position:fixed;left:0;right:0;bottom:0;z-index:3;max-width:520px;margin:0 auto;max-height:78vh;overflow-y:auto;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(31,35,32,.16);animation:jnSheet .38s var(--e) both}
+#join .jn-bsh{display:block;padding:12px 14px 10px;font-size:18px;font-weight:800}
+#join .jn-bs button{width:100%;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:14px;font-size:17px;font-weight:600;text-align:left}
+#join .jn-bs button:active{background:var(--flat)}
+#join .jn-bs button.on{font-weight:800}
+#join .jn-bs button svg{width:22px;height:22px;color:#2f5f93}
+@keyframes jnSheet{from{transform:translateY(100%)}to{transform:none}}
+
+/* 완료 */
+#join.jn-done{justify-content:center}
+#join .jn-done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px;animation:jnUp .5s var(--e) both}
+#join .jn-ok{width:76px;height:76px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;margin-bottom:22px;animation:jnPop .5s var(--e) both}
+#join .jn-ok svg{width:38px;height:38px;stroke-dasharray:30;stroke-dashoffset:30;animation:jnDraw .45s .18s var(--e) forwards}
+#join .jn-done h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+#join .jn-done p{margin:8px 0 0;font-size:16px;color:var(--sub)}
+@keyframes jnPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes jnDraw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){#join *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (min-width:600px){#join .jn-sheet{margin-top:8px}}
