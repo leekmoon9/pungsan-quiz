@@ -360,7 +360,7 @@ html body.beta.tbon #app .kb>.lbq{align-self:stretch;min-height:0;overflow-y:aut
 html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt{position:sticky;top:0;z-index:6}
 html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kb{position:relative;z-index:1}
 html body.beta.tbon:has(main#app>.kb):not(:has(main#app>.kb>.lbl)){background-attachment:fixed}
-html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt::before{content:"";display:block!important;position:absolute;z-index:-1;inset:0 -28px -10px;left:-28px;width:auto;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;background-color:var(--bg);background-image:linear-gradient(rgba(122,106,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,106,80,.07) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;background-attachment:fixed}
+html body.beta.tbon main#app:has(>.kb):not(:has(>.kb>.lbl))>.kt::before{content:"";display:block!important;position:absolute;z-index:-1;inset:0 -28px -2px;left:-28px;width:auto;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;background-color:var(--bg);background-image:linear-gradient(rgba(122,106,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,106,80,.07) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;background-attachment:fixed}
 }
 /* 홈(가로): 최근 학습은 옅은 판에 담아 과목 목록과 구분하고, 표지 윗선을 '공통과목' 제목 글자 윗선에 맞춤 */
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
