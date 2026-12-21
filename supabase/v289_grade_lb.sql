@@ -49,5 +49,6 @@ begin
   ) t;
   return res;
 end $function$;
+revoke all on function public.lb_rank(text, text, text, text, text, text, int) from public;
 grant execute on function public.lb_rank(text, text, text, text, text, text, int) to anon, authenticated;
 commit;

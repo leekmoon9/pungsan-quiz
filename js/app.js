@@ -68,6 +68,11 @@ function rnAsk(){if(!SUBMODE||!NICK||R._rn||document.querySelector('.mdw'))retur
  document.body.appendChild(w)}
 function rnGate(){if(!SUBMODE||!SUBOK||!NICK||R._rn||document.hidden)return;if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;rnAsk()}
 setInterval(rnGate,2000);
+async function subBoot(FRESH){SUBMODE=true;PIN='';NICK=ls('subnick')||'';
+ if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(selRe);return}
+ const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show('<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p></div>')}}
+async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();selRe()}catch(e){};sendReplies()}
+function adminOn(){ADMINMODE=true;NICK=ADM_NICK;PIN='';ls('last',ADM_NICK);ls('pin',null);try{R=JSON.parse(ls('rec:'+NICK))||{}}catch(e){R={}}if(R._dv!==DV)R={}}
 async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await subLoad();REPL=true;return subjects()}if(ADMINMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await adminLoad();REPL=true;return subjects()}const lk=lastNick(),el=document.getElementById('nk'),pe=document.getElementById('pn');
  const v=(lk||(el?el.value:'')).trim(),p=lk?ls('pin'):(pe?pe.value.trim():'');if(!v)return;
  if(!/^\d{4}$/.test(p)){soonMsg('비밀번호는 숫자 4자리예요.');return}
@@ -147,7 +152,7 @@ function stkSide(){const col={};SUBJ.flat().forEach(([n,c])=>col[n]=c);
   return t=='c'?`<img class="st" src="${COVER[n]}" alt="" style="${d};width:66px">`:`<span class="st pl" style="${d};--pc:${SC[col[n]]};font-size:15px">${n.split('|').join(' ')}</span>`}).join('');
  return `<div class="sd sdl">${mk(L,0)}</div><div class="sd sdr">${mk(R,1)}</div>`}
 // 새 가입 절차(js/join.js)가 부르는 가입·로그인. mode: 'new'(새로 만들기) | 'login'(이미 계정이 있어요)
-async function joinAuth(v,p,mode){
+async function joinAuth(v,p,mode,extra){
  let loc={};try{loc=okDV(JSON.parse(ls('rec:'+v)))}catch(e){}
  let srv=null,st='offline';
  if(DB){try{const {data,error}=await DB.rpc('player_login',{p_nick:v,p_pin:p});if(!error&&data){st=data.status;srv=data.data||{}}}catch(e){}}
@@ -156,8 +161,9 @@ async function joinAuth(v,p,mode){
  if(st=='wrong')return mode=='new'?{ok:false,msg:'이미 있는 닉네임이에요. 다른 이름을 써 주세요.',step:'nick'}:{ok:false,msg:'비밀번호가 틀렸어요. 다시 입력해 주세요.'};
  if(st=='bad_nick')return {ok:false,msg:'닉네임은 1~12자로 써 주세요.',step:'nick'};
  if(st!='ok'&&st!='new')return {ok:false,msg:'닉네임이나 비밀번호를 확인해 주세요.'};
+ if(mode=='new'&&st=='ok')return {ok:false,msg:'이미 있는 닉네임이에요. 다른 이름을 써 주세요.',step:'nick'};
  NICK=v;PIN=p;ls('last',v);ls('pin',p);
- R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=2;R._svNew=1}pulled();ls('rec:'+NICK,JSON.stringify(R));sync();
+ R=mrg(okDV(srv),loc);R._dv=DV;if(st=='new'){R._tour=2;R._svNew=1}if(extra)Object.assign(R,extra);VG=0;LBG=null;LBGX=0;pulled();ls('rec:'+NICK,JSON.stringify(R));sync();
  await chkAdmin();REPL=true;return {ok:true,isNew:st=='new'}}
 // 학교·학년이 없는 회원(개편 전 가입자)은 홈에 들어올 때 꼭 고르게 함(건너뛰기 없음)
 function gradeGate(){if(!NICK||SUBMODE||ADMINMODE||R._grade||document.getElementById('join')||typeof joinOpen!='function')return;joinOpen('grade',{onDone:()=>subjects()})}
@@ -680,7 +686,7 @@ function lbGMenu(b){const w=b.parentElement,o=w.querySelector('.lbdd');if(o){o.r
  w.insertAdjacentHTML('beforeend',`<div class="lbdd lbgd" data-g="1" role="menu">${[1,2,3,0].map(g=>`<button role="menuitem" class="${g==lbg()?'on':''}" onclick="lbGr(${g})">${LBGL[g]}</button>`).join('')}</div>`);
  setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.lbdd,.lbsel')){const d=document.querySelector('.lbdd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
 function lbGr(g){if(g==lbg())return;LBG=g;KV++;leader()}
-async function lbLoad(){const k=lbKey(),c=KCH.lb,[a,b]=lbRange(c==1?2:LBP);if(!DB||!NICK)return;try{const g=LBGX?0:lbg(),q=Object.assign(whoP(),{p_w0:a,p_w1:b,p_kind:LBK[c]});if(g)q.p_grade=g;let {data,error}=await DB.rpc('lb_rank',q);if(error&&g){LBGX=1;delete q.p_grade;({data,error}=await DB.rpc('lb_rank',q));if(!error){LBC[lbKey()]=Array.isArray(data)?data:[];KV++;return}}if(error)throw 0;LBC[k]=Array.isArray(data)?data:[]}catch(e){if(LBC[k]===undefined)LBC[k]=[]}KV++}
+async function lbLoad(){const k=lbKey(),c=KCH.lb,[a,b]=lbRange(c==1?2:LBP);if(!DB||!NICK)return;try{const g=LBGX?0:lbg(),q=Object.assign(whoP(),{p_w0:a,p_w1:b,p_kind:LBK[c]});if(g)q.p_grade=g;let {data,error}=await DB.rpc('lb_rank',q);if(error&&g&&/PGRST202|function/i.test((error.code||'')+' '+(error.message||''))){LBGX=1;delete q.p_grade;({data,error}=await DB.rpc('lb_rank',q));if(!error){LBC[lbKey()]=Array.isArray(data)?data:[];KV++;return}}if(error)throw 0;LBC[k]=Array.isArray(data)?data:[]}catch(e){if(LBC[k]===undefined)LBC[k]=[]}KV++}
 // 가로 화면: 왼쪽(내 순위·시상대) 아래 빈 곳을 다음 순위로 채우고, 나머지는 오른쪽에서 스크롤
 function lbFit(){const l=document.querySelector('.kb>.lbl'),q=document.querySelector('.kb>.lbq');if(!l||!q)return;
  [...l.querySelectorAll(':scope>.lbr.lbf')].reverse().forEach(r=>{r.classList.remove('lbf');q.prepend(r)});
@@ -1713,7 +1719,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v288';
+const APPV='v289';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const svSec=()=>ADMINMODE||!window.svOpen?'':`<div class="hub hub1">${hbBtn('#7fbf9a',ICN_CLIP,'설문조사',svDone()?'참여 완료 · 감사합니다':'1분이면 끝나요','svOpen()')}</div>`;

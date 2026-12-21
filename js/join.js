@@ -24,7 +24,7 @@ const nm=n=>n.split('|').join(' ');
 function steps(){
  if(J.mode==='login')return ['nick','pin'];
  const a=['school','grade'];
- if(J.v.grade>1&&J.mode==='new')a.push('sel');
+ if(J.v.grade===2&&J.mode==='new')a.push('sel'); // 선택과목은 2학년만(3학년은 준비 중)
  if(J.mode==='new')a.push('nick','pin');
  return a;
 }
@@ -115,7 +115,7 @@ window.joinBack=function(){
 };
 window.joinSchool=function(open=1){J.sheet=!!open;J.noFocus=1;draw();J.noFocus=0};
 window.joinSetSchool=function(s){J.v.school=s;J.sheet=false;draw()};
-window.joinGrade=function(g){J.v.grade=g;J.v.sel=g===J.v.grade?J.v.sel:[];const S=steps();if(S[J.at]==='grade'){draw();setTimeout(()=>{if(J&&steps()[J.at]==='grade')joinNext()},220)}else draw()};
+window.joinGrade=function(g){const old=J.v.grade;J.v.grade=g;if(g!==old)J.v.sel=[];const S=steps();if(S[J.at]==='grade'){draw();setTimeout(()=>{if(J&&steps()[J.at]==='grade')joinNext()},220)}else draw()};
 window.joinSel=function(n){const a=J.v.sel,i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);J.noFocus=1;draw();J.noFocus=0};
 window.joinNick=function(x){J.v.nick=x;J.err='';const b=document.querySelector('#join .jn-cta-ask .jn-btn');if(b)b.disabled=!ok('nick')};
 window.joinPin=function(el){const x=el.value.replace(/\D/g,'').slice(0,4);el.value=x;J.v.pin=x;J.err='';
@@ -129,7 +129,8 @@ window.joinNext=async function(){
   const n=J.v.nick.trim();
   if(typeof DB!=='undefined'&&DB){J.busy=true;draw();let av=null;try{const r=await DB.rpc('nick_available',{p_nick:n});av=r&&r.data}catch(e){}J.busy=false;
    if(J.mode==='new'&&av===false){J.err='이미 있는 닉네임이에요. 다른 이름을 써 주세요.';draw();return}
-   if(J.mode==='login'&&av===true){J.err='없는 닉네임이에요. 다시 확인해 주세요.';draw();return}}
+   if(J.mode==='login'&&av!==false){J.err=av===true?'없는 닉네임이에요. 다시 확인해 주세요.':'확인하지 못했어요. 잠시 후 다시 해 주세요.';draw();return}}
+  else if(J.mode==='login'){J.err='서버에 연결되지 않아요.';draw();return}
  }
  if(k==='pin')return finish();
  if(J.at<S.length-1){J.at++;J.fresh=1;J.err='';draw();J.fresh=0}else finish();
@@ -139,7 +140,7 @@ async function finish(){
  if(J.mode==='grade'){apply();return done()}
  if(typeof joinAuth!=='function'){return done()}
  J.busy=true;draw();
- const r=await joinAuth(v.nick.trim(),v.pin,J.mode);
+ const r=await joinAuth(v.nick.trim(),v.pin,J.mode,J.mode==='new'?{_school:v.school,_grade:v.grade,_sel:v.grade===2?v.sel.slice():[]}:null);
  J.busy=false;
  if(!r||!r.ok){J.err=(r&&r.msg)||'잠시 후 다시 시도해 주세요.';J.v.pin='';if(r&&r.step){const i=steps().indexOf(r.step);if(i>=0)J.at=i}draw();return}
  if(J.mode==='login'){
@@ -148,7 +149,7 @@ async function finish(){
  apply();done();
 }
 function apply(){if(typeof R==='undefined')return;const v=J.v;R._school=v.school;R._grade=v.grade;
- if(J.mode==='new')R._sel=v.grade>1?v.sel.slice():[];
+ if(J.mode==='new')R._sel=v.grade===2?v.sel.slice():[];
  if(typeof save==='function')save()}
 function done(){J.scr='done';draw();const cb=J.onDone;setTimeout(()=>{joinClose();if(cb)cb();else if(typeof subjects==='function')subjects()},1000)}
 })();
