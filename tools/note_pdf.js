@@ -1,4 +1,5 @@
 // 필기를 A4 PDF로 출력 (앱의 지금 필기 디자인 그대로: 남색, 모눈 제목 자리, 흰 본문)
+// 색: THEME=beige 처럼 앱 색 이름을 주면 바뀜(기본 navy)
 // 로컬 서버 없이 저장소 파일을 바로 읽는다. 글꼴 때문에 인터넷은 필요하다
 // 사용: node tools/note_pdf.js <저장할 폴더> [과목 ...]   과목을 안 쓰면 필기가 있는 과목 전부 (예: node tools/note_pdf.js ../pdf-out 정치 경제)
 const {chromium}=require('playwright'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
@@ -6,7 +7,7 @@ const [dir,...want]=process.argv.slice(2);if(!dir){console.log('저장할 폴더
 const ROOT=path.join(__dirname,'..'),URL0='http://note.localhost/',JOBS=+process.env.JOBS||1;fs.mkdirSync(dir,{recursive:true});
 
 const CSS=`
-@page{size:A4;margin:15mm 15mm 17mm;@bottom-right{content:counter(page);font:700 9pt "Wanted Sans Variable","Malgun Gothic";color:#2b3568}}
+@page{size:A4;margin:15mm 15mm 17mm;@bottom-right{content:counter(page);font:700 9pt "Wanted Sans Variable","Malgun Gothic";color:#3a3f4a}}
 @page cover{margin:0;@bottom-right{content:none}}
 html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
 body::before,body::after{display:none!important}
@@ -45,7 +46,7 @@ body::before,body::after{display:none!important}
 `;
 
 // 과목 하나를 문서로 바꿈. 목차 쪽 번호는 한 번 출력해 본 뒤 채움
-function build([n,css]){
+function build([n,css,th]){
  window.noSplit=z=>[z];const nm=n.split('|').join(' '),U=CUR[n],L=[];
  U.forEach((x,u)=>x.m.forEach((M,k)=>{const o=noteOf(n,u,k);if(!o||o.demo)return;const S=nbSecs(o.b);if(o.v&&o.v.length)S.push({voc:1,b:[[999,'h','<h3 class="nh"><span>어휘 정리</span></h3>'],...noVoc(o.v)]});const [lab,t]=noName(n,x,M,0);L.push({u,k,lab:lab==nm?nm+' · '+x.n:lab,t,S})}));
  const many=L.length>17,lh=u=>L.filter(x=>x.u==u);
@@ -53,7 +54,7 @@ function build([n,css]){
  let pg='';L.forEach(m=>{const id=`m${m.u}-${m.k}`;pg+=`@page ${id}{@bottom-left{content:${JSON.stringify(m.lab+'  '+m.t).replace(/</g,'')};font:600 8.5pt "Wanted Sans Variable","Malgun Gothic";color:#565c66}}#${id}{page:${id}}`;
   h+=`<section class="pmid" id="${id}"><div class="phd gd"><small>${esc(m.lab)}</small><h2>${esc(m.t)}</h2></div><article class="nb">${m.S.map(s=>`<section class="nbs${s.voc?' voc':''}">${s.b.map(noBk).join('')}</section>`).join('')}</article></section>`});
  for(const ss of document.styleSheets){try{for(let i=ss.cssRules.length-1;i>=0;i--){const r=ss.cssRules[i];if(r.media&&/print/.test(r.media.mediaText))ss.deleteRule(i)}}catch(e){}}
- document.documentElement.removeAttribute('style');document.body.removeAttribute('style');document.body.className='n t-navy';document.body.innerHTML=`<main class="n-pg no pdoc">${h}</main>`;
+ document.documentElement.removeAttribute('style');document.body.removeAttribute('style');document.body.className='n t-'+th;document.body.innerHTML=`<main class="n-pg no pdoc">${h}</main>`;
  const st=document.createElement('style');st.textContent=css+pg;document.head.appendChild(st);
  document.querySelectorAll('img').forEach(i=>i.loading='eager');
  // 표 첫 줄은 쪽이 넘어가도 다시 나오게
@@ -76,7 +77,7 @@ const open=async b=>{const p=await(await b.newContext({viewport:{width:794,heigh
  const p0=await open(b),all=await p0.evaluate(()=>SUBJ.flat().map(x=>x[0]).filter(n=>Object.values(NOTE[n]||{}).some(o=>!o.demo)));await p0.context().close();
  const key=s=>s.replace(/[|\s]/g,''),list=want.length?want.map(w=>all.find(n=>key(n)==key(w))||(()=>{throw Error('필기가 없는 과목: '+w)})()):all;let bad=0;
  const one=async n=>{const fin=path.join(dir,key(n)+'.pdf'),out=fin+'.part',p=await open(b);let pages=null;
-  try{const ids=await p.evaluate(build,[n,CSS]);await fonts(p);await p.emulateMedia({media:'print'});
+  try{const ids=await p.evaluate(build,[n,CSS,process.env.THEME||'navy']);await fonts(p);await p.emulateMedia({media:'print'});
    for(let t=0;t<2;t++){if(t)await p.evaluate(g=>{for(const k in g)document.querySelector(`.pcu a[href="#m${k}"] b`).textContent=g[k]},pages);await p.pdf({path:out,preferCSSPageSize:true,printBackground:true,outline:true,tagged:true});
     const d=execFileSync('pdfinfo',['-dests',out],{encoding:'utf8'}),got={};for(const m of d.matchAll(/^\s*(\d+)\s.*"m(\d+-\d+)"/gm))got[m[2]]=+m[1];
     const miss=ids.filter(i=>!got[i]);if(miss.length)throw Error('쪽 번호를 못 찾은 단원: '+miss.join(', '));if(t&&JSON.stringify(got)!=JSON.stringify(pages))throw Error('목차 쪽 번호가 맞지 않아요');pages=got}
