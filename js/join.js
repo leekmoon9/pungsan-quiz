@@ -39,7 +39,8 @@ function root(){let w=document.getElementById('join');if(!w){w=document.createEl
 window.joinOpen=function(mode='new',opt={}){
  J={mode,scr:mode==='new'&&!opt.skipIntro?'hi':'ask',ii:0,at:0,v:{school:SCHOOLS[0],grade:0,sel:[],nick:'',pin:''},err:'',busy:false,onDone:opt.onDone||null};
  if(mode==='grade'&&typeof R!=='undefined'){if(R._school)J.v.school=R._school}
- draw();
+ J.cancel=!!opt.cancel; // 프로필에서 바꿀 때: 뒤로 눌러 그만둘 수 있음
+ draw();if(J.cancel)root().dataset.x=1;
 };
 window.joinClose=function(){const w=document.getElementById('join');if(w)w.remove();document.body.classList.remove('jnon');J=null};
 function draw(){
@@ -81,7 +82,7 @@ function askHTML(){
  const shown=S.slice(0,J.at+1).reverse(); // 새 질문이 맨 위, 답한 질문은 아래로
  const can=ok(k),cta=k==='pin'?(J.mode==='login'?'들어가기':'가입하기'):(J.at===S.length-1?'완료':'다음');
  const prog=Math.round((J.at)/S.length*100);
- return `<header class="jn-top"><button class="jn-bk" aria-label="뒤로" onclick="joinBack()"${J.mode==='grade'&&J.at===0?' hidden':''}>${IC.back}</button><div class="jn-prog"><i style="width:${prog}%"></i></div></header>
+ return `<header class="jn-top"><button class="jn-bk" aria-label="뒤로" onclick="joinBack()"${J.mode==='grade'&&J.at===0&&!J.cancel?' hidden':''}>${IC.back}</button><div class="jn-prog"><i style="width:${prog}%"></i></div></header>
  <section class="jn-sheet"><h1 class="jn-q${J.fresh?' in':''}">${title}</h1>${hint?`<p class="jn-h">${hint}</p>`:''}
  <div class="jn-stack">${shown.map(x=>fieldHTML(x,x===k)).join('')}</div></section>
  <div class="jn-cta jn-cta-ask"><button class="jn-btn" ${can&&!J.busy?'':'disabled'} onclick="joinNext()">${J.busy?'잠시만요…':cta}</button></div>
@@ -111,7 +112,7 @@ window.joinJump=function(k){const i=steps().indexOf(k);if(i<0||i===J.at)return;J
 window.joinNextIntro=function(){J.ii++;draw()};
 window.joinBack=function(){
  if(J.scr==='intro'){if(J.ii>0){J.ii--;draw()}else{J.scr='hi';draw()}return}
- if(J.scr==='ask'){J.err='';if(J.at>0){J.at--;draw()}else if(J.mode==='login'){J.mode='new';J.scr='hi';draw()}else if(J.mode==='new'){J.scr='intro';J.ii=INTRO.length-1;draw()}}
+ if(J.scr==='ask'){J.err='';if(J.at>0){J.at--;draw()}else if(J.mode==='login'){J.mode='new';J.scr='hi';draw()}else if(J.mode==='new'){J.scr='intro';J.ii=INTRO.length-1;draw()}else if(J.cancel)joinClose()}
 };
 window.joinSchool=function(open=1){J.sheet=!!open;J.noFocus=1;draw();J.noFocus=0};
 window.joinSetSchool=function(s){J.v.school=s;J.sheet=false;draw()};
