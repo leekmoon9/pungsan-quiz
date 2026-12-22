@@ -1,0 +1,53 @@
+/* 과목 단어장 · 선택과목 고르기 · 풍산 트리 */
+/* 단어장: 가리기 단추는 머리글에 붙어 따라오고, 흰 종이에 한 줄씩 */
+.vc-tg{display:flex;gap:8px;margin:2px 18px 10px}
+.n-pg .vc-tg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:14px;background:#fff;box-shadow:var(--lift);color:var(--ink);font-size:14.5px;font-weight:700;white-space:nowrap}
+.n-pg .vc-tg button.on{background:var(--ac);color:#fff}
+.n-pg button.vc-ft{display:flex;align-items:center;gap:5px;height:42px;padding:0 13px;border-radius:14px;background:#fff;box-shadow:var(--lift);font-size:14.5px;font-weight:700}
+.n-pg button.vc-ft svg{color:#b98a00}.n-pg button.vc-ft b{font-weight:800;color:var(--ac)}
+.n-pg button.vc-ft.on{background:var(--ac);color:#fff}.n-pg button.vc-ft.on b{color:#fff}.n-pg button.vc-ft.on svg{color:#f6cf52;fill:currentColor}
+.vc-h{display:flex;align-items:flex-end;gap:12px;margin-bottom:22px}.vc-h>div{flex:1;min-width:0}
+#app .vc .vc-h h2{display:block;width:auto;font-size:25px;font-weight:800;line-height:1.35;text-align:left}
+#app .vc .vc-h h2[lang="zh-CN"]{font-family:'Noto Serif SC','Songti SC',serif;font-weight:700}
+.vc-h p{margin-top:3px;font-size:15px;color:var(--sub)}
+.vc .zspd{background:var(--mb)}.n-pg .zspd button{min-height:34px;padding:5px 12px;border-radius:99px;color:#4b505a;font-size:14px;font-weight:700}.n-pg .zspd button.on{background:#fff;color:var(--ac);box-shadow:0 1px 3px rgba(30,34,52,.14)}
+.vc-s+.vc-s{margin-top:34px}
+#app .vc-s h3{display:flex;align-items:baseline;gap:8px;padding:0 0 10px;border-bottom:2px solid var(--ac);font-size:19px;font-weight:800}.vc-s h3 small{font-size:14px;font-weight:600;color:var(--sub)}
+.vc-w{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,.72fr) 44px;align-items:center;gap:4px 8px;min-height:68px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.n-pg :is(button.vc-p,button.vc-st){display:grid;place-items:center;width:40px;height:44px;border-radius:12px;color:var(--ac)}.n-pg button.vc-p.ing{background:var(--ac);color:#fff}
+.n-pg button.vc-st{width:44px;color:#b3b8c4}.n-pg button.vc-st.on{color:#e0a500}.n-pg button.vc-st.on svg{fill:#f2bd2a}
+.vc-k{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;min-width:0}.vc-t{font-size:19px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.vc-t[lang="zh-CN"]{font-family:'Noto Serif SC','Songti SC',serif;font-size:25px;letter-spacing:0}[lang="ja"] .vc-t{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-size:20px;letter-spacing:0}
+.vc-r{font-size:16px;font-weight:600;color:var(--sub);letter-spacing:0}[lang="ja"] .vc-r{font-size:14px}
+.vc-m{font-size:16px;font-weight:600;line-height:1.45}.vc-k i{padding:1px 7px;border-radius:7px;background:var(--mb);color:var(--ac);font-size:12.5px;font-style:normal;font-weight:700}
+.vc .cov{min-height:34px;border-radius:10px;background:var(--mb);color:transparent!important;cursor:pointer;user-select:none;-webkit-user-select:none}.vc .cov *{color:transparent!important;background:none!important}.vc .vc-t.cov,.vc .vc-r.cov{min-width:54px;padding:0 4px}.vc .vc-m.cov{padding:4px 6px}
+.vc [data-pk]{cursor:pointer}
+.vc-en .vc-w{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;padding:14px 0;gap:6px 14px}.vc-en .vc-m{padding-top:2px}
+.n-pg .vc-x{grid-column:1/-1;font-size:15px;line-height:1.55;color:var(--sub)}.vc-x mark{padding:0;background:none;color:var(--ac);font-weight:800}
+.n-pg .vc-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 0;border-bottom:1px solid var(--ln)}.vc-l em{flex:none;width:56px;font-style:normal;font-size:16px;font-weight:800;color:var(--ac)}.vc-l span{flex:1;min-width:0}.vc-l b{display:block;font-size:16.5px;font-weight:700;line-height:1.4}.vc-l small{font-size:14px;color:var(--sub)}.vc-l svg{flex:none;color:#9aa0ae}
+.n-pg .vc-f{margin-top:26px;font-size:14px;line-height:1.7;color:var(--sub)}.n-pg .vc-e{padding:60px 0;text-align:center;font-size:17px;font-weight:700}
+.n-pg button.vc-c{display:block;height:48px;margin:20px auto 0;padding:0 22px;border-radius:14px;background:var(--mb);color:var(--ac);font-size:15px;font-weight:700}.n-pg button.vc-c.ask{background:var(--red);color:#fff}
+.n-pg .vc-go{margin-top:26px}
+/* 선택과목 고르기 */
+#app .pk-pg h3{margin:0;font-size:19px;font-weight:800}.pk-g section+section{margin-top:32px}.n-pg.pk-pg .n-sh{padding-bottom:0}
+.pk-s{position:relative}.pk-s i{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 2px #aab0be;color:transparent;transition:background-color .15s,color .15s}
+.pk-s.on i{background:var(--ac);box-shadow:0 0 0 2px #fff;color:#fff}.pk-s img{transition:box-shadow .15s}.n-pg .pk-s.on img{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ac)}.pk-s.on b{color:var(--ac);font-weight:800}
+.pk-bar{position:sticky;bottom:0;margin:26px -18px 0;padding:22px 18px calc(16px + var(--sb));background:linear-gradient(transparent,#fff 22px)}
+.n-pg .pk-bar p{margin-bottom:10px;text-align:center;font-size:14px;color:var(--sub)}.n-pg .pk-bar .n-go:disabled{background:var(--mb);color:var(--sub);box-shadow:none}
+.pk-1 .n-bk{display:none!important}.pk-1 .n-hd h1{margin-left:6px!important}
+/* 풍산 트리 */
+.tr-l{display:flex;flex-direction:column;align-items:center;padding:0 20px 20px;text-align:center}.tr-v{width:min(62vw,260px)}.tr-v svg{display:block;width:100%;height:auto}
+#app .tr-l h2{display:block;width:auto;margin-top:6px;font-size:26px;font-weight:800;text-align:center}.tr-l p{font-size:15px;font-weight:600;color:var(--sub)}
+.tr-n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tr-n dt{font-size:14px;color:var(--sub)}.tr-n dd{margin:3px 0 0;font-size:20px;font-weight:800;white-space:nowrap}
+.tr-p{margin:24px 0 32px}.tr-p p{display:flex;justify-content:space-between;margin-bottom:9px;font-size:16px}.tr-p span{color:var(--sub)}
+#app .tr-pg h3{margin:0;padding-bottom:8px;border-bottom:2px solid var(--ac);font-size:19px;font-weight:800}.n-pg .tr-w{padding:0;list-style:none}
+.tr-w li{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--ln);font-size:16px}.tr-w em{font-style:normal;font-weight:800;color:var(--sub)}.tr-w b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-w>li>span:last-child{font-weight:700;white-space:nowrap}.tr-w .me{color:var(--ac)}
+.n-pg .tr-e{padding:36px 0;text-align:center;font-size:16px;font-weight:600}.n-pg .tr-f{margin-top:18px;font-size:14px;color:var(--sub)}
+@media (min-width:900px) and (min-height:500px) and (orientation:landscape){
+ .vc-tg{order:3;margin:0}.n-pg .vc-tg button{flex:none;padding:0 16px}.vc .n-hd .n-r{margin-left:auto}
+ .vc-g{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}.vc-w{min-height:78px}.vc-t[lang="zh-CN"]{font-size:30px}#app .vc .vc-h h2{font-size:29px}
+ .n-pg .vc-go{width:340px;margin-left:auto;margin-right:auto}
+ .pk-g{display:flex;flex-wrap:wrap;gap:34px 64px}.pk-g section+section{margin:0}.pk-pg .n-g{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;gap:22px}.pk-bar{margin:26px -30px 0;padding:22px 30px 22px}.n-pg .pk-bar .n-go{width:360px;margin:0 auto}
+ .tr-l{justify-content:center}.tr-v{width:min(80%,340px)}}
+@media (min-width:900px) and (min-height:500px) and (max-height:640px) and (orientation:landscape){.pk-bar{margin:20px -20px 0;padding:18px 20px 14px}.pk-g{gap:26px 44px}.pk-pg .n-g{grid-auto-columns:100px;gap:16px}.vc-g{column-gap:28px}.n-pg .vc-tg button{padding:0 11px;font-size:14px}}
+@media (max-width:374px){.n-pg .vc-tg button{font-size:13.5px;gap:4px}.vc-w{gap:4px}}

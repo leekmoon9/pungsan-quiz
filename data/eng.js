@@ -83,53 +83,20 @@ if(L.length>=MKN&&L.every(p=>p.mq&&p.mq.length>=3)){MOCK[EN]=[0,1,2].map(r=>({n:
 const EP=[];byU.forEach(A=>A.forEach(p=>EP.push(p)));
 const EV={h:{w:0,m:0},t:'all'};try{const o=JSON.parse(localStorage.getItem('pungsan-evoc')||'{}');if(o.h)EV.h=o.h;if(o.t)EV.t=o.t}catch(e){}
 const evSave=()=>{try{localStorage.setItem('pungsan-evoc',JSON.stringify(EV))}catch(e){}};
-const EYE2='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const hl=(s,f)=>{const i=s.toLowerCase().indexOf(f.toLowerCase());if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+f.length))+'</mark>'+esc(s.slice(i+f.length))};
 const cnt=p=>({w:p.W.filter(x=>x[2]=='w').length,p:p.W.filter(x=>x[2]=='p').length});
-function evPage(n,i){const col=sCol(n);
- if(i==null||!EP[i]){const tot=EP.reduce((a,p)=>a+p.W.length,0);
-  let h=`<div class="shd"><h2 style="--hlc:${col}">단어장</h2><p class="tag">영어 · 지문 ${EP.length}개 · 단어·숙어 ${tot}개</p></div><div class="ev">`;
-  let last=-1;EP.forEach((p,k)=>{if(p.u!=last){last=p.u;h+=`<h3 class="evh">${esc(UN[p.u])}</h3>`}const c=cnt(p);h+=`<button class="evp" onclick="vocabPage('${n}',${k})"><span class="evn${p.no.length>3?' l2':''}">${esc(p.no)}</span><span class="evt"><b>${esc(p.n)}</b><small>단어 ${c.w}개 · 숙어 ${c.p}개</small></span><span class="chev">›</span></button>`});
-  return h+`<p class="evf">지문을 누르면 단어·숙어를 가려 가며 외울 수 있어요. 뜻은 모두 지문에서 쓰인 뜻이에요.</p></div>`}
+function evPage(n,i){
+ if(i==null||!EP[i]){let h='';
+  UN.forEach((nm,u)=>{const L=EP.map((p,k)=>[p,k]).filter(([p])=>p.u==u);if(L.length)h+=`<section class="vc-s"><h3>${esc(nm)}</h3><div class="vc-g vc-l">${L.map(([p,k])=>{const c=cnt(p);return `<button onclick="vocabPage('${n}',${k})"><em>${esc(p.no)}</em><span><b>${esc(p.n)}</b><small>단어 ${c.w} · 숙어 ${c.p}</small></span>${NI(NP.ch,18,2.4)}</button>`}).join('')}</div></section>`});
+  return nSub('단어장',h+'<p class="vc-f">뜻은 모두 지문에서 쓰인 뜻이에요.</p>',{cls:'vc'})}
  const p=EP[i],c=cnt(p),LS=p.W.filter(x=>EV.t=='all'||x[2]==EV.t);
- let h=`<div class="shd"><h2 style="--hlc:${col}">${esc(p.no)} 단어장</h2><p class="tag">${esc(p.n)} · 단어 ${c.w} · 숙어 ${c.p}</p></div><div class="ev">`;
- h+=`<div class="evtab">${[['all','전체',p.W.length],['w','단어',c.w],['p','숙어',c.p]].map(([k,t,m])=>`<button class="${EV.t==k?'on':''}" onclick="evTab('${n}',${i},'${k}')">${t} <small>${m}</small></button>`).join('')}</div>`;
- h+=`<div class="evstk"><span class="evsl">가리고<br>외우기</span><div class="evhb">${[['w','단어'],['m','뜻']].map(([k,t])=>`<button class="${EV.h[k]?'on':''}" onclick="evHide('${n}',${i},'${k}')">${EYE2}${t}</button>`).join('')}</div></div>`;
- h+=`<div class="evtb">`+LS.map(x=>`<div class="evw"><div class="evk${EV.h.w?' cov':''}" onclick="evPeek(this)"><b>${esc(x[0])}</b>${x[2]=='p'?'<i>숙어</i>':''}</div><div class="evm${EV.h.m?' cov':''}" onclick="evPeek(this)">${esc(x[1])}</div><div class="evs${EV.h.w?' cov':''}" onclick="evPeek(this)">${hl(p.S[x[3]-1],x[4])}</div></div>`).join('')+`</div>`;
- h+=`<button class="evgo" onclick="partPick('${n}',${p.u},${p.k})">이 지문 문제 풀기</button><p class="evf">칸을 누르면 그 칸만 잠깐 볼 수 있어요. 파란 글씨는 지문 속 문장이에요.</p></div>`;return h}
+ const h=`<header class="vc-h"><div><h2>${esc(p.n)}</h2></div></header><div class="vc-g vc-en">`+LS.map(x=>`<div class="vc-w"><div class="vc-k${EV.h.w?' cov':''}" onclick="evPeek(this)"><span class="vc-t">${esc(x[0])}</span>${x[2]=='p'?'<i>숙어</i>':''}</div><div class="vc-m${EV.h.m?' cov':''}" onclick="evPeek(this)">${esc(x[1])}</div><p class="vc-x${EV.h.w?' cov':''}" onclick="evPeek(this)">${hl(p.S[x[3]-1],x[4])}</p></div>`).join('')+`</div><button class="n-go vc-go" onclick="partPick('${n}',${p.u},${p.k})">이 지문 문제 풀기</button>`;
+ return nSub(esc(p.no)+' 단어장',h,{cls:'vc',seg:vcSeg([['all','전체',p.W.length],['w','단어',c.w],['p','숙어',c.p]].map(([k,t,m])=>[`${t} ${m}`,EV.t==k,`evTab('${n}',${i},'${k}')`]))+vcTg([['w','단어'],['m','뜻']],EV.h,k=>`evHide('${n}',${i},'${k}')`)})}
 window.evPeek=el=>{if(el.classList.contains('cov')){el.classList.remove('cov');el.dataset.pk=1}else if(el.dataset.pk){el.classList.add('cov');delete el.dataset.pk}};
-window.evTab=(n,i,t)=>{EV.t=t;evSave();vocabPage(n,i)};
-window.evHide=(n,i,k)=>{EV.h[k]=EV.h[k]?0:1;evSave();const y=scrollY;vocabPage(n,i);scrollTo(0,y)};
+window.evTab=(n,i,t)=>{EV.t=t;evSave();vcKeep(()=>vocabPage(n,i),1)};
+window.evHide=(n,i,k)=>{EV.h[k]=EV.h[k]?0:1;evSave();vcKeep(()=>vocabPage(n,i))};
 VOCAB[EN]={lb:'단어장',sub:'지문 '+EP.length+'개 · 단어·숙어 '+EP.reduce((a,p)=>a+p.W.length,0)+'개 · 가려서 외우기',page:evPage};
 
 const st=document.createElement('style');st.textContent=`
-.ev{--eu:#f1a9a9;--ed:#c25a5a}
-.ev .evh{font:17px Jua;margin:18px 2px 8px;color:#7a3a3a}
-.ev .evp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:9px;border:none;border-radius:16px;background:var(--card);box-shadow:0 2px 10px rgba(90,70,40,.1);font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ev .evn{flex:none;min-width:50px;height:44px;padding:0 8px;border-radius:12px;background:var(--eu);display:flex;align-items:center;justify-content:center;font:18px Jua;color:#5b2323}
-.ev .evn.l2{font-size:15px}
-.ev .evt{flex:1;min-width:0}.ev .evt b{display:block;font-size:16px;word-break:keep-all}.ev .evt small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.ev .chev{color:var(--mut);font-size:22px}
-.ev .evtab{display:flex;gap:6px;margin:0 0 4px}
-.ev .evtab button{flex:1;padding:10px 4px;border-radius:12px;border:none;background:var(--card);font:inherit;font-size:14.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--bd);color:var(--mut);cursor:pointer}
-.ev .evtab button.on{background:color-mix(in srgb,var(--eu) 45%,var(--card));box-shadow:inset 0 0 0 2px var(--ed);color:var(--tx)}
-.ev .evtab small{font-weight:600;opacity:.75}
-.ev .evstk{position:sticky;top:0;z-index:30;margin:8px -16px 10px;padding:10px 16px;display:flex;align-items:center;gap:10px;background:rgba(243,237,225,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.ev .evsl{font:14px/1.15 Jua;color:#7a3a3a;flex:none}
-.ev .evhb{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.ev .evhb button{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 0;border-radius:12px;border:none;background:#fff;box-shadow:inset 0 0 0 2px var(--ed);color:#7a3a3a;font:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ev .evhb button.on{background:var(--ed);color:#fff}
-.ev .evtb{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(90,70,40,.1);overflow:hidden}
-.ev .evw{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 14px;border-top:1.5px dashed var(--bd);align-items:center}
-.ev .evw:first-child{border-top:none}
-.ev .evk{font-size:17px;line-height:1.35;word-break:break-word;border-radius:8px;padding:2px 4px;cursor:pointer}
-.ev .evk i{font-style:normal;font-size:11px;font-weight:800;margin-left:6px;padding:2px 6px;border-radius:99px;background:color-mix(in srgb,var(--eu) 50%,#fff);color:#7a3a3a;vertical-align:2px}
-.ev .evm{font-size:15px;color:#3b352c;word-break:keep-all;border-radius:8px;padding:2px 4px;cursor:pointer}
-.ev .evs{grid-column:1/-1;font-size:13px;line-height:1.5;color:#5a5245;border-radius:8px;padding:4px 6px;background:#faf6ec;cursor:pointer}
-.ev .evs mark{background:none;color:#2f6aa8;font-weight:800}
-.ev .cov{background:repeating-linear-gradient(135deg,#e6dcc8 0 6px,#efe7d6 6px 12px)!important;color:transparent!important;box-shadow:none!important}
-.ev .cov *{color:transparent!important;background:none!important}
-.ev .evgo{display:block;width:100%;margin:16px 0 4px;padding:13px;border:none;border-radius:14px;background:var(--ed);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
-.ev .evf{color:var(--mut);font-size:12.5px;margin:10px 4px}
 `;document.head.appendChild(st);
 })();

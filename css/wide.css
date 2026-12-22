@@ -2,75 +2,39 @@
 html:has(body.beta){scrollbar-width:none}
 html:has(body.beta)::-webkit-scrollbar,body.beta::-webkit-scrollbar{display:none;width:0;height:0}
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
-#tbr em{display:none}
+
 .wonly{display:none}
-.ar,.adg,.adl,.adr,.kt{display:contents}
-#app .kt+.kb{margin-top:0!important}
+.ar{display:contents}
+
 .ppl>.pplx{grid-column:1/-1;justify-content:center;font-weight:800;color:var(--mut)}
-#app .kb>.ar:first-child>h3.sec{margin-top:2px!important}
+
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){
 /* 탭바: 오른쪽 세로 · 그 위에 연속 학습 위젯(탭을 옮겨도 유지) */
-body.beta.tbon #tbr{left:22px;right:auto;top:auto;bottom:calc(50vh - 203px);width:96px;box-sizing:border-box;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:10px;border-radius:32px}
-body.beta.tbon #tbr .tbp,body.beta.tbon #tbr::before{display:none}
-body.beta.tbon #tbr button,body.beta.tbon #tbr button.on{flex:none;width:100%!important;height:74px!important;padding:0!important;border-radius:22px!important;grid-template-rows:54px 16px;align-content:start;transition:background .2s}
-body.beta.tbon #tbr button.on{background:rgba(255,255,255,.82)!important;box-shadow:0 2px 8px rgba(60,45,20,.12)!important}
-body.beta.tbon #tbr button:not(.on):hover{background:rgba(255,255,255,.4)!important}
-body.beta.tbon #tbr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;margin-top:-2px;color:#5a4e40;white-space:nowrap}
-body.beta.tbon #app .kb>.card.stk{display:none}
+
 /* 본문: 제목 · 버튼형 칩 · D-day · 피드백을 한 줄로 */
-body.beta.tbon main#app{max-width:1320px;margin:0 auto;padding:0 44px 56px 150px;display:block}
-body.beta.tbon #app .kt{position:sticky;top:0;z-index:35;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:18px;align-items:center;margin:0 -44px 8px -150px;padding:24px 44px 14px 150px}
-body.beta.tbon #app .kh{display:contents}
-body.beta.tbon #app .kh>h2{grid-column:1;grid-row:1}
-body.beta.tbon #app .kh h2.hwt svg{height:40px}
-body.beta.tbon #app .kt{pointer-events:none}
-body.beta.tbon #app .kt::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:rgba(247,240,228,.74);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 22px rgba(60,45,20,.12);border-bottom:1px solid rgba(255,255,255,.55);opacity:0;transition:opacity .28s ease;pointer-events:none}
-body.beta.tbon #app .kt.sc::before{opacity:1}
-body.beta.tbon #app .kt>*{pointer-events:auto}
-body.beta.tbon #app .kc{grid-column:2;grid-row:1;display:flex;gap:8px;height:auto;margin:0;padding:0;border:0;background:none;border-radius:0;overflow:visible}
-body.beta.tbon #app .kc button{height:42px;padding:0 20px;border:1.5px solid #d6cab2;background:var(--card);color:#6f6656;font-size:15px;box-shadow:none;border-radius:999px}
-body.beta.tbon #app .kc button.on{background:#2a2620;color:#fffdf8;border-color:#2a2620;box-shadow:none}
-body.beta.tbon #app .kh>.ki:has(.lbsel){grid-column:1/-1;grid-row:1;justify-self:start;margin:0 0 0 452px!important}
-body.beta.tbon #app .kh>.dd{grid-column:3;grid-row:1;margin:0}
-body.beta.tbon #app .kh>.ki{grid-column:4;grid-row:1;justify-self:end}
-body.beta.tbon #app .kb{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start}
+
 /* 홈: 과목 카드를 넓게 */
 body.beta.tbon #app .sg.c2,body.beta.tbon #app .sg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-body.beta.tbon #app .kb>h3.sec{margin-top:6px!important}
+
 /* 리더보드: 왼쪽 내 순위·시상대 · 오른쪽 순위표 */
-body.beta.tbon #app .kb:has(>.lbl){grid-template-columns:420px minmax(0,1fr)}
-body.beta.tbon #app .kb>.lbl{position:sticky;top:96px}
-body.beta.tbon #app .kb>.lbq{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
-body.beta.tbon #app .kb>.lbq>*{margin:0!important}
+
 /* 프로필: 왼쪽 정보 · 오른쪽 설정 */
-body.beta.tbon #app .kb:has(>.pfh2){grid-template-columns:380px minmax(0,1fr)}
-body.beta.tbon #app .kb:has(>.pfh2)>*{grid-column:2}
-body.beta.tbon #app .kb:has(>.pfh2)>.pfh2{grid-column:1;grid-row:1/span 6;position:sticky;top:96px;margin:0}
+
 /* 소식 · 전체 통계 */
-body.beta.tbon #app .kb:not(:has(>.card.stk)):not(:has(>.lbl)):not(:has(>.pfh2)):not(:has(>.ar)):not(:has(>.mgc)):not(:has(>.adg)):not(:has(.wk4)){max-width:900px}
+
 /* 홈 다른 과목·전체: 영역을 2열로, 영역 안 과목도 2열로 */
-body.beta.tbon #app .kb:has(>.ar){display:block;column-count:2;column-gap:40px}
+
 body.beta.tbon #app .ar{display:block;break-inside:avoid;padding-bottom:6px}
 body.beta.tbon #app .ar .sg,body.beta.tbon #app .ar .sg.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 body.beta.tbon #app .ar>h3.sec{margin:6px 0 10px!important}
 /* 소식: 최신순으로 좌우좌우 두 줄 */
-body.beta.tbon #app .kb:has(>.mgc){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
-body.beta.tbon #app .kb:has(>.mgc)>*{margin:0!important}
-body.beta.tbon #app .kb:has(>.mgc)>.kmt,body.beta.tbon #app .kb:has(>.mgc)>.msb{grid-column:1/-1}
+
 /* 전체 통계 요약: 목표·진도를 나란히, 이번 주는 한 줄 4칸 */
-body.beta.tbon #app .kb:has(>.wk4){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
-body.beta.tbon #app .kb:has(>.wk4)>*{margin:0!important}
-body.beta.tbon #app .kb:has(>.wk4)>h3.sec,body.beta.tbon #app .kb:has(>.wk4)>.wk4{grid-column:1/-1}
-body.beta.tbon #app .kb>.wk4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-body.beta.tbon #app .kb>.wk4 .card{padding:18px 20px}
+
 /* 관리자: 왼쪽 소식·피드백 · 오른쪽 개인별 관리 */
-body.beta.tbon #app .kb:has(>.adg){max-width:none}
-body.beta.tbon #app .adg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
-body.beta.tbon #app .adl,body.beta.tbon #app .adr{display:block;min-width:0}
-body.beta.tbon #app .adr>h3.sec:first-child{margin-top:20px!important}
-body.beta.tbon #app .kb:has(>.adg)>.ast{max-width:none}
+
 /* 프로필 탭의 관리자 배지가 글자를 가리지 않게 */
-body.beta.tbon #tbr .tbad{left:calc(50% + 8px);top:30px;bottom:auto}
+
 /* 하단 여백: 탭마다 장식 위젯 */
 body.beta.tbon #app .wonly{display:block}
 body.beta.tbon #app .wx{margin-top:34px}

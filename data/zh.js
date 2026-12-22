@@ -68,53 +68,7 @@ const st=document.createElement('style');st.textContent=`
 .zpc{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1.5px #ece4d2;display:flex;flex-direction:column;gap:1px}
 .zpc b{font-size:15px}.zpc .zhz{font-size:18px}.zpc .zpy{font-size:13px}.zpc small{font-size:12.5px;color:#6a6254}
 /* ---- 단어집 ---- */
-.zv{--zu:#93d3d8;--zd:#2f8f97}
-.zv .ztab{display:flex;gap:6px;margin:0 0 12px}
-.zv .ztab button{flex:1;padding:10px 4px;border-radius:12px;border:none;background:var(--card);font:inherit;font-size:14.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--bd);color:var(--mut);cursor:pointer}
-.zv .ztab button.on{background:color-mix(in srgb,var(--zu) 45%,var(--card));box-shadow:inset 0 0 0 2px var(--zd);color:var(--tx)}
-.zv .zlh{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(90,70,40,.1);display:flex;align-items:center;gap:12px}
-.zv .zlh .n{font:22px Jua;width:44px;height:44px;border-radius:12px;background:var(--zu);display:flex;align-items:center;justify-content:center;flex:none}
-.zv .zlh .t{font-size:21px;font-weight:700;font-family:"Noto Sans SC","Noto Sans CJK SC",sans-serif}.zv .zlh small{display:block;color:var(--mut);font-size:13px}
-.zv .zctl{background:var(--card);border-radius:18px;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(90,70,40,.1)}
-.zv .zlb{font:15px Jua;color:#3d5f62;margin:0 0 8px}
-.zv .ztl{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.zv .ztl span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;border-radius:12px;font-size:13.5px;font-weight:800}
-.zv .zstk{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:10px 16px 10px 66px;display:flex;align-items:center;gap:10px;background:rgba(243,237,225,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1.5px solid transparent;transition:box-shadow .2s}
-.zv .zstk.stuck{box-shadow:0 6px 14px rgba(90,70,40,.16);border-bottom-color:var(--bd)}
-.zv .zstl{font:14px/1.15 Jua;color:#3d5f62;flex:none}
-.zv .zhb{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.zv .zhb button{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 0;border-radius:12px;border:none;background:#fff;box-shadow:inset 0 0 0 2px var(--zd);color:#24585d;font:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.zv .zhb button.on{background:var(--zd);color:#fff}
-.zv .zsec{display:flex;align-items:center;gap:8px;margin:20px 0 8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--zu) 55%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--zd) 45%,transparent);scroll-margin-top:80px}
-.zv .zsec .ic{width:30px;height:30px;border-radius:9px;background:var(--zd);color:#fff;font:17px Jua;display:flex;align-items:center;justify-content:center;flex:none}
-.zv .zsec b{font:19px Jua;color:#1f3f42}.zv .zsec .ch{margin-left:auto;display:flex;gap:4px}.zv .zsec .ch span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:#fff;color:#2f6d73;white-space:nowrap}
-.zv .ztb{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(90,70,40,.1);overflow:hidden}
-.zv .zhd{display:grid;grid-template-columns:86px 1fr 34px 34px;gap:8px;padding:9px 14px;background:color-mix(in srgb,var(--zu) 35%,var(--card));font-size:12.5px;font-weight:700;color:#3d5f62}
-.zv .zhd span:first-child{text-align:center}
-.zv .zw{display:grid;grid-template-columns:86px 1fr 34px 34px;grid-template-areas:"h p t s" "h k t s";gap:0 8px;padding:11px 14px;border-top:1.5px dashed var(--bd);align-items:center}
-.zv .zw:first-child{border-top:none}
-.zv .zh{grid-area:h;font-family:"Noto Serif SC","Noto Serif CJK SC","Songti SC",serif;font-size:31px;line-height:1.2;text-align:center;padding:6px 0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #ece4d2;white-space:nowrap;color:#1f1b16}
-.zv .zh.l3{font-size:25px}.zv .zh.l4{font-size:19px}.zv .zh.l5{font-size:16px}
-.zv .zp{grid-area:p;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.zv .zp .zpy{font-size:20px}
-.zv .zcv{display:inline-flex;gap:1px;padding:2px 5px;border-radius:8px;background:#f4eee2}
-.zv .zk{grid-area:k;font-size:15px;color:#3b352c;word-break:keep-all}
-.zv .zsp{grid-area:s;width:34px;height:34px;border-radius:50%;border:none;background:color-mix(in srgb,var(--zu) 40%,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.zv .zsp.ing{background:var(--zd)}.zv .zsp.ing svg{fill:#fff;stroke:#fff}
-.zv .cov{border-radius:8px;background:repeating-linear-gradient(135deg,#e6dcc8 0 6px,#efe7d6 6px 12px)!important;color:transparent!important;cursor:pointer;box-shadow:none!important}
-.zv .cov *{color:transparent!important}.zv .cov .zcv{visibility:hidden}
-.zv .zw.star{background:#fff8dc}
-.zv .zst{grid-area:t;width:34px;height:34px;border-radius:50%;border:none;background:#f4eee2;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#b9ad96}
-.zv .zst svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.zv .zst.on{background:#ffe9a3;color:#d28f00}.zv .zst.on svg{fill:#f2b01e}
-.zv .zfl{display:flex;gap:6px;margin:12px 0 0}
-.zv .zfl button{flex:1;padding:10px 6px;border-radius:12px;border:none;background:#fff;box-shadow:inset 0 0 0 2px #e0b53a;color:#8a6200;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent}
-.zv .zfl button svg{width:17px;height:17px;fill:#f2b01e;stroke:#d28f00;stroke-width:2;stroke-linejoin:round}
-.zv .zfl button.on{background:#f2b01e;color:#3b2a00}.zv .zfl button.on svg{fill:#fff;stroke:#fff}
-.zv .zfl button.clr{flex:none;padding:10px 12px;box-shadow:inset 0 0 0 1.5px var(--bd);color:var(--mut);font-weight:700}
-.zv .zfl button.clr.ask{background:#e2574c;color:#fff;box-shadow:none}
-.zv .zemp{text-align:center;color:var(--mut);padding:34px 10px;font-size:15px;line-height:1.6;background:var(--card);border-radius:16px;margin-top:14px}
-.zv .zfoot{font-size:12.5px;color:var(--mut);text-align:center;margin:14px 0 4px}
+.vc .zsp.ing{background:var(--zd)}.vc .zsp.ing svg{fill:#fff;stroke:#fff}
 `;document.head.appendChild(st);
 
 // ----- 단어집 -----
@@ -122,35 +76,25 @@ const ZVOC=[{"l": 1, "t": ["好久不见!", "Hǎojiǔ bújiàn!", "오랜만이�
 const ZSN={'단어 익히기 1':'단어 익히기 ①','단어 익히기 2':'단어 익히기 ②','실력 쌓기':'실력 쌓기 단어','바꿔 말하기':'바꿔 말하기 단어'};
 const ZV={l:1,h:{},s:{},f:0};try{const o=JSON.parse(localStorage.getItem('pungsan-zvoc')||'{}');if(o.l)ZV.l=o.l;if(o.h)ZV.h=o.h;if(o.s)ZV.s=o.s;if(o.f)ZV.f=1}catch(e){}
 const zvSave=()=>{try{localStorage.setItem('pungsan-zvoc',JSON.stringify(ZV))}catch(e){}};
-const EYE='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
 const zvCnt=l=>Object.keys(ZV.s).filter(k=>k.startsWith(l+'-')).length;
 const SPK='<svg width="19" height="19" viewBox="0 0 24 24" fill="#24585d" stroke="#24585d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none"/><path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>';
 // 다음자(여러 소리)는 맞는 소리가 나도록 읽을 글자를 바꿔 줌
 const SAY={'得|de':'的','了|le':'了','上|shang':'上','个|ge':'个'};
-function zvPage(n){const L=ZVOC[ZV.l-1],tot=L.secs.reduce((a,s)=>a+s.w.length,0),all=ZVOC.reduce((a,x)=>a+x.secs.reduce((b,s)=>b+s.w.length,0),0);
- let h=`<div class="shd"><h2 style="--hlc:#93d3d8">단어집</h2><p class="tag">중국어 회화 · 1~3과 단어 ${all}개</p></div><div class="zv">`;
- h+=`<div class="ztab">${ZVOC.map(x=>`<button class="${x.l==ZV.l?'on':''}" data-l="${x.l}" onclick="zvGo(${x.l})">${x.l}과${zvCnt(x.l)?` ★${zvCnt(x.l)}`:''}</button>`).join('')}</div>`;
- h+=`<div class="zlh"><span class="n">${ZV.l}</span><div><div class="t" lang="zh-CN">${L.t[0]}</div><small>${L.t[1]} · ${L.t[2]} · ${tot}단어</small></div></div>`;
- h+=`<div class="zctl"><div class="zlb">성조 색깔</div><div class="ztl">${[1,2,3,4,0].map(t=>`<span style="color:${ZC[t]};background:color-mix(in srgb,${ZC[t]} 13%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,${ZC[t]} 45%,transparent)">${CV(t,24)}${ZT[t]}</span>`).join('')}</div></div>`;
- h+=`<div class="zsrow"><span>소리 속도</span>${zSpdBtn()}</div>`;
- h+=`<div class="zfl"><button class="${ZV.f?'on':''}" onclick="zvFilt()">${STAR}<span>별표 단어만 보기 <span data-zn>${zvCnt(ZV.l)}</span>개</span></button><button class="clr" onclick="zvClr(this)">모두 해제</button></div>`;
- h+=`<div class="zstk"><span class="zstl">가리고<br>외우기</span><div class="zhb">${[['h','한자'],['p','병음'],['k','뜻']].map(([k,t])=>`<button class="${ZV.h[k]?'on':''}" onclick="zvHide('${k}')">${EYE}${t}</button>`).join('')}</div></div>`;
- let shown=0;
- L.secs.forEach((s,si)=>{if(ZV.f&&!s.w.some((_,wi)=>ZV.s[ZV.l+'-'+si+'-'+wi]))return;h+=`<div class="zsec"><span class="ic">${si+1}</span><b>${ZSN[s.s]}</b><span class="ch"><span>${s.p}쪽</span><span>${s.w.length}개</span></span></div><div class="ztb"><div class="zhd"><span>한자</span><span>병음 · 성조 · 뜻</span><span></span></div>`;
-  s.w.forEach(([hz,py,km],wi)=>{const K=ZV.l+'-'+si+'-'+wi,st=!!ZV.s[K];if(ZV.f&&!st)return;shown++;const S=sylls(py).filter(x=>!x.sp&&x.tn>=0),n=[...hz].length;
-   h+=`<div class="zw${st?' star':''}"><div class="zh${n>=3?' l'+Math.min(n,5):''}${ZV.h.h?' cov':''}" lang="zh-CN" onclick="zvPeek(this)">${esc(hz)}</div><div class="zp${ZV.h.p?' cov':''}" onclick="zvPeek(this)"><span class="zpy">${PY(py)}</span><span class="zcv">${S.map(x=>CV(x.tn,15)).join('')}</span></div><div class="zk${ZV.h.k?' cov':''}" onclick="zvPeek(this)">${esc(km)}</div><button class="zsp" aria-label="발음 듣기" onclick="zvSay(this,${si},${wi})">${SPK}</button></div>`.replace('<button class="zsp"',`<button class="zst${st?' on':''}" aria-label="모르는 단어 별표" aria-pressed="${st}" onclick="zvStar(this,'${K}')">${STAR}</button><button class="zsp"`)});h+='</div>'});
- if(ZV.f&&!shown)h+=`<div class="zemp">별표 친 단어가 없어요.<br>모르는 단어 옆 ☆를 눌러 표시해 보세요.</div>`;
- h+=`<p class="zfoot">🔊 발음은 AI 중국어 음성으로 미리 녹음해 두었어요.</p></div>`;return h}
-function zvAfter(){const K=document.querySelector('.zv .zstk');if(!K)return;const f=()=>{if(!K.isConnected){removeEventListener('scroll',f);return}K.classList.toggle('stuck',K.getBoundingClientRect().top<=1&&scrollY>40)};addEventListener('scroll',f,{passive:true});f()}
-const zvRe=()=>{show(zvPage(ZN),'voc:'+ZN);zvAfter()};
-window.zvGo=l=>{ZV.l=l;zvSave();zvRe();scrollTo(0,0)};
-const zvUpd=()=>{document.querySelectorAll('.zv [data-zn]').forEach(e=>e.textContent=zvCnt(ZV.l));document.querySelectorAll('.zv .ztab button').forEach(b=>{const l=+b.dataset.l,c=zvCnt(l);b.textContent=l+'과'+(c?' ★'+c:'')})};
-window.zvStar=(b,k)=>{if(ZV.s[k])delete ZV.s[k];else ZV.s[k]=1;zvSave();if(ZV.f){const y=scrollY;zvRe();scrollTo(0,y);return}const on=!!ZV.s[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.closest('.zw').classList.toggle('star',on);zvUpd()};
-window.zvFilt=()=>{ZV.f=ZV.f?0:1;zvSave();zvRe();scrollTo(0,0)};
-window.zvClr=b=>{if(!zvCnt(ZV.l))return;if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='정말 해제?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='모두 해제'}},2500);return}
- Object.keys(ZV.s).forEach(k=>{if(k.startsWith(ZV.l+'-'))delete ZV.s[k]});zvSave();const y=scrollY;zvRe();scrollTo(0,y)};
-window.zvHide=k=>{ZV.h[k]=!ZV.h[k];zvSave();const y=scrollY;zvRe();scrollTo(0,y)};
+function zvPage(n){const L=ZVOC[ZV.l-1],tot=L.secs.reduce((a,s)=>a+s.w.length,0);
+ let shown=0,h=`<header class="vc-h"><div><h2 lang="zh-CN">${L.t[0]}</h2><p>${L.t[2]} · ${tot}단어</p></div>${zSpdBtn()}</header>`;
+ L.secs.forEach((s,si)=>{if(ZV.f&&!s.w.some((_,wi)=>ZV.s[ZV.l+'-'+si+'-'+wi]))return;h+=`<section class="vc-s"><h3>${ZSN[s.s]}<small>${s.p}쪽</small></h3><div class="vc-g">`;
+  s.w.forEach(([hz,py,km],wi)=>{const K=ZV.l+'-'+si+'-'+wi,st=!!ZV.s[K];if(ZV.f&&!st)return;shown++;
+   h+=`<div class="vc-w"><button class="vc-p zsp" aria-label="발음 듣기" onclick="zvSay(this,${si},${wi})">${NI(vcSpk,22,1.9)}</button><div class="vc-k"><span class="vc-t${ZV.h.h?' cov':''}" lang="zh-CN" onclick="zvPeek(this)">${esc(hz)}</span><span class="vc-r${ZV.h.p?' cov':''}" onclick="zvPeek(this)">${PY(py)}</span></div><div class="vc-m${ZV.h.k?' cov':''}" onclick="zvPeek(this)">${esc(km)}</div><button class="vc-st${st?' on':''}" aria-label="모르는 단어 별표" aria-pressed="${st}" onclick="zvStar(this,'${K}')">${NI(vcStar,22,1.8)}</button></div>`});h+='</div></section>'});
+ if(ZV.f&&!shown)h+='<p class="vc-e">별표한 단어가 없어요.</p>';else if(ZV.f)h+='<button class="vc-c" onclick="zvClr(this)">별표 모두 지우기</button>';
+ h+=`<p class="vc-f">병음 색은 성조예요. ${[1,2,3,4,0].map(t=>`<b style="color:${ZC[t]}">${ZT[t]}</b>`).join(' ')}<br>발음은 AI 중국어 음성이에요.</p>`;
+ return nSub('단어집',h,{cls:'vc',right:vcFilt(zvCnt(ZV.l),ZV.f,'zvFilt()'),seg:vcSeg(ZVOC.map(x=>[x.l+'과',x.l==ZV.l,`zvGo(${x.l})`]))+vcTg([['h','한자'],['p','병음'],['k','뜻']],ZV.h,k=>`zvHide('${k}')`)})}
+const zvRe=top=>vcKeep(()=>show(zvPage(ZN),'voc:'+ZN),top);
+window.zvGo=l=>{ZV.l=l;zvSave();zvRe(1)};
+window.zvStar=(b,k)=>{if(ZV.s[k])delete ZV.s[k];else ZV.s[k]=1;zvSave();if(ZV.f)return zvRe();const on=!!ZV.s[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);document.querySelectorAll('.vc-n').forEach(e=>e.textContent=zvCnt(ZV.l))};
+window.zvFilt=()=>{ZV.f=ZV.f?0:1;zvSave();zvRe(1)};
+window.zvClr=b=>{if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='한 번 더 누르면 지워요';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent='별표 모두 지우기'}},2500);return}
+ Object.keys(ZV.s).forEach(k=>{if(k.startsWith(ZV.l+'-'))delete ZV.s[k]});zvSave();zvRe(1)};
+window.zvHide=k=>{ZV.h[k]=!ZV.h[k];zvSave();zvRe()};
 window.zvPeek=el=>{if(el.classList.contains('cov')){el.classList.remove('cov');el.dataset.pk=1}else if(el.dataset.pk){el.classList.add('cov');delete el.dataset.pk}};
 let zvVoice=null;const zvPick=()=>{if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();return vs.find(v=>/^zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang)&&!/HK|TW/i.test(v.lang))||vs.find(v=>/^zh|^cmn/i.test(v.lang))||null};
 if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=()=>{zvVoice=zvPick()}}catch(e){}}
@@ -161,16 +105,16 @@ const zSpdSet=au=>{const f=()=>{try{au.preservesPitch=true;au.mozPreservesPitch=
 const zSpdBtn=()=>`<span class="zspd" role="group" aria-label="소리 속도"><button type="button" data-s="1" class="${ZSPD===1?'on':''}" onclick="zSpd(1)">1배</button><button type="button" data-s="0.7" class="${ZSPD!==1?'on':''}" onclick="zSpd(.7)">0.7배</button></span>`;
 window.zSpd=s=>{ZSPD=s;ls('zspd',String(s));document.querySelectorAll('.zspd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===ZSPD));try{if(zvAu)zvAu.playbackRate=ZSPD}catch(e){}};
 window.zvSay=(btn,si,wi)=>{const [hz,py]=ZVOC[ZV.l-1].secs[si].w[wi],f=ZAUD[hz+'|'+py];
- if(f){try{if(zvAu)zvAu.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.zv .zsp.ing').forEach(b=>b.classList.remove('ing'));btn.classList.add('ing');
+ if(f){try{if(zvAu)zvAu.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.vc .zsp.ing').forEach(b=>b.classList.remove('ing'));btn.classList.add('ing');
   const au=new Audio('audio/zh/'+f+'.mp3');zSpdSet(au);zvAu=au;zvEl=btn;const done=()=>btn.classList.remove('ing');au.onended=done;au.onerror=()=>{done();zvTTS(btn,hz,py)};au.play().catch(()=>{done();zvTTS(btn,hz,py)});return}
  zvTTS(btn,hz,py)};
 const zvTTS=(btn,hz,py)=>{if(!('speechSynthesis' in window)){soonMsg('이 기기에서는 발음 듣기를 쓸 수 없어요.');return}
  zvVoice=zvVoice||zvPick();if(!zvVoice&&speechSynthesis.getVoices().length){soonMsg('이 휴대폰에는 중국어 음성이 없어요. 설정 > 음성(TTS)에서 중국어를 추가해 주세요.');return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[hz+'|'+py]||hz);u.lang='zh-CN';if(zvVoice)u.voice=zvVoice;u.rate=.75*ZSPD;
- document.querySelectorAll('.zv .zsp.ing').forEach(b=>b.classList.remove('ing'));btn.classList.add('ing');u.onend=u.onerror=()=>btn.classList.remove('ing');speechSynthesis.speak(u)};
+ document.querySelectorAll('.vc .zsp.ing').forEach(b=>b.classList.remove('ing'));btn.classList.add('ing');u.onend=u.onerror=()=>btn.classList.remove('ing');speechSynthesis.speak(u)};
 const SPK2=SPK.replace('width="19" height="19"','width="16" height="16"');
 let zdQ=null;
-const zdStop=()=>{try{if(zvAu)zvAu.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}zvAu=null;zvEl=null;zdQ=null;document.querySelectorAll('.zdsp.ing,.zdall.ing,.zv .zsp.ing').forEach(b=>b.classList.remove('ing'));document.querySelectorAll('.zln.ply').forEach(b=>b.classList.remove('ply'))};
+const zdStop=()=>{try{if(zvAu)zvAu.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}zvAu=null;zvEl=null;zdQ=null;document.querySelectorAll('.zdsp.ing,.zdall.ing,.vc .zsp.ing').forEach(b=>b.classList.remove('ing'));document.querySelectorAll('.zln.ply').forEach(b=>b.classList.remove('ply'))};
 const zdPlay=(ln,done)=>{const f=ln.dataset.a,b=ln.querySelector('.zdsp');ln.classList.add('ply');if(b)b.classList.add('ing');
  const au=new Audio('audio/zh/'+f+'.mp3');zSpdSet(au);zvAu=au;zvEl=ln;const end=()=>{ln.classList.remove('ply');if(b)b.classList.remove('ing');if(zvAu===au)done&&done()};au.onended=end;au.onerror=()=>{end()};au.play().catch(()=>{ln.classList.remove('ply');if(b)b.classList.remove('ing');soonMsg('소리를 재생하지 못했어요.')})};
 window.zdSay=btn=>{const ln=btn.closest('.zln'),was=btn.classList.contains('ing');zdStop();if(!was)zdPlay(ln)};
@@ -184,7 +128,7 @@ const ZDLG={"好久不见!|Hǎojiǔ bújiàn!":"d000","暑假过得怎么样?|Sh
 // 단어 탭(js/words.js)에서 쓰는 중국어 자료
 window.WDZH={voc:ZVOC,aud:ZAUD,names:ZSN,py:PY,say:SAY,split:p=>sylls(p).filter(x=>!x.sp&&x.tn>=0).map(x=>x.t),speed:()=>ZSPD,
  starred:k=>!!ZV.s[k],star:k=>{if(ZV.s[k])delete ZV.s[k];else ZV.s[k]=1;zvSave()}};
-VOCAB[ZN]={sub:'1~3과 단어 '+ZVOC.reduce((a,x)=>a+x.secs.reduce((b,s)=>b+s.w.length,0),0)+'개 · 발음 듣기',page:zvPage,after:zvAfter};
+VOCAB[ZN]={sub:'1~3과 단어 '+ZVOC.reduce((a,x)=>a+x.secs.reduce((b,s)=>b+s.w.length,0),0)+'개 · 발음 듣기',page:zvPage};
 
 // ----- 발음 0-1 -----
 NOTE[ZN]['0-1']={pg:P(12,17),b:[
