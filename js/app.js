@@ -943,7 +943,7 @@ function subAdminBody(){return adFrame(`<div class="ad-wt"><h2>받은 피드백<
 const AVC=['#8fb8ec','#9bd3ae','#f3c969','#f0a35e','#c9a7e8','#e9978f','#7fcfc6'];
 const avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 // 필기 PDF 받기 (관리자·보조 관리자 전용): 파일은 암호화되어 있고, 열쇠는 서버가 관리자/보조 관리자 키를 확인한 뒤에만 줌
-const PDFV=2,PDFL=[[11,'독서와작문',7621771],[12,'영어',4039646],[14,'중국어회화',3832566],[13,'일본어회화',3090143],[4,'미적분',2161793],[10,'기하',2378120],[3,'정치',3274934],[2,'경제',3812310],[5,'동아시아역사기행',4070741],[1,'현대사회와윤리',5136282],[0,'한국지리탐구',3730673],[8,'세포와물질대사',3463848],[7,'물질과에너지',4319403],[6,'역학과에너지',4839100],[9,'행성우주과학',5016626]];
+const PDFV=3,PDFL=[[11,'독서와작문',7621771],[12,'영어',4039646],[14,'중국어회화',3832566],[13,'일본어회화',3090143],[4,'미적분',2161793],[10,'기하',2378120],[3,'정치',3274934],[2,'경제',3812310],[5,'동아시아역사기행',4070741],[1,'현대사회와윤리',5136282],[0,'한국지리탐구',3730673],[8,'세포와물질대사',3463848],[7,'물질과에너지',4319403],[6,'역학과에너지',4839100],[9,'행성우주과학',5016626],[15,'한능검',5903101]];
 function pdfPage(){if(!STAFF())return;show(nSub('필기 PDF 받기',`${PDFL.map(([i,n,z])=>`<div class="ad-pdf"><div><b>${esc(n)}</b><small>${(z/1048576).toFixed(1)}MB</small></div><button class="n-bt" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join('')}<p class="ad-note">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`,{cls:'ad-sub'}))}
 let PDK=null;
 async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x=>x[0]==i);if(!b||!it||b.disabled||!STAFF())return;b.disabled=true;b.textContent='받는 중…';
@@ -1666,7 +1666,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v296';
+const APPV='v297';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
