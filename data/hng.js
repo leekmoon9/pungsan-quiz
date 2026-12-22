@@ -1,5 +1,6 @@
 // ===== 한능검: 단원 틀과 문제 도우미 (내용은 hng1.js부터 시대별로) =====
-const HNGD={P:{},T:{}};
+// X: 실전 문제를 보여 줄지. 기출을 구해 난이도를 맞출 때까지 숨긴다(번호는 그대로라 켜기만 하면 된다)
+const HNGD={P:{},R:{},X:false};
 HNGD.U=[
  ['Ⅰ. 선사 시대와 여러 나라의 성장',['01 선사 시대의 생활','02 고조선과 여러 나라의 성장']],
  ['Ⅱ. 삼국과 남북국 시대',['01 삼국과 가야의 성립과 발전','02 삼국 통일 과정','03 통일 신라와 발해','04 고대의 경제·사회·문화']],
@@ -16,4 +17,4 @@ HNGD.q=(id,lv,L)=>L.map(([g,q,a,e,x],i)=>{const o=Object.assign({id:'hg'+id+(lv|
  if(Array.isArray(a))Object.assign(o,{t:'mc',o:a,a:0});else if(typeof a=='boolean')Object.assign(o,{t:'ox',a});else{const s=a.split('|');Object.assign(o,{t:'sh',a:s.map(v=>v.replace(/\s/g,'')),m:s[0]})}
  return Object.assign(o,{g,q,e},x||{})});
 // 한 단원 넣기: u·k는 0부터
-HNGD.add=(u,k,o)=>{const id=''+(u+1)+(k+1);Object.assign(TIPS,o.tips);(NOTE[HNG]=NOTE[HNG]||{})[u+'-'+k]={pg:[],b:o.note};HNGD.P[u+'-'+k]=[...HNGD.q(id,'',o.basic),...HNGD.q(id,'x',o.real)]};
+HNGD.add=(u,k,o)=>{const id=''+(u+1)+(k+1);Object.assign(TIPS,o.tips);(NOTE[HNG]=NOTE[HNG]||{})[u+'-'+k]={pg:[],b:o.note};const R=HNGD.R[u+'-'+k]=HNGD.q(id,'x',o.real||[]);HNGD.P[u+'-'+k]=[...HNGD.q(id,'',o.basic),...(HNGD.X?R:[])]};
