@@ -75,11 +75,11 @@ const open=async b=>{const p=await(await b.newContext({viewport:{width:794,heigh
 (async()=>{const b=await chromium.launch();
  const p0=await open(b),all=await p0.evaluate(()=>SUBJ.flat().map(x=>x[0]).filter(n=>Object.values(NOTE[n]||{}).some(o=>!o.demo)));await p0.context().close();
  const key=s=>s.replace(/[|\s]/g,''),list=want.length?want.map(w=>all.find(n=>key(n)==key(w))||(()=>{throw Error('필기가 없는 과목: '+w)})()):all;let bad=0;
- const one=async n=>{const out=path.join(dir,key(n)+'.pdf'),p=await open(b);let pages=null;
+ const one=async n=>{const fin=path.join(dir,key(n)+'.pdf'),out=fin+'.part',p=await open(b);let pages=null;
   try{const ids=await p.evaluate(build,[n,CSS]);await fonts(p);await p.emulateMedia({media:'print'});
    for(let t=0;t<2;t++){if(t)await p.evaluate(g=>{for(const k in g)document.querySelector(`.pcu a[href="#m${k}"] b`).textContent=g[k]},pages);await p.pdf({path:out,preferCSSPageSize:true,printBackground:true,outline:true,tagged:true});
     const d=execFileSync('pdfinfo',['-dests',out],{encoding:'utf8'}),got={};for(const m of d.matchAll(/^\s*(\d+)\s.*"m(\d+-\d+)"/gm))got[m[2]]=+m[1];
     const miss=ids.filter(i=>!got[i]);if(miss.length)throw Error('쪽 번호를 못 찾은 단원: '+miss.join(', '));if(t&&JSON.stringify(got)!=JSON.stringify(pages))throw Error('목차 쪽 번호가 맞지 않아요');pages=got}
-   const np=+execFileSync('pdfinfo',[out],{encoding:'utf8'}).match(/Pages:\s+(\d+)/)[1];console.log(`${key(n)}: ${Object.keys(pages).length}단원 ${np}쪽 ${(fs.statSync(out).size/1048576).toFixed(1)}MB`)}
+   const np=+execFileSync('pdfinfo',[out],{encoding:'utf8'}).match(/Pages:\s+(\d+)/)[1];fs.renameSync(out,fin);console.log(`${key(n)}: ${Object.keys(pages).length}단원 ${np}쪽 ${(fs.statSync(fin).size/1048576).toFixed(1)}MB`)}
   catch(e){bad++;console.log(key(n)+' 실패: '+e.message)}await p.context().close()};
  const q=[...list];await Promise.all(Array.from({length:JOBS},async()=>{while(q.length){const n=q.shift();await one(n).catch(e=>{bad++;console.log(key(n)+' 실패: '+e.message)})}}));await b.close();if(bad)process.exit(1)})();
