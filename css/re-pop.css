@@ -88,7 +88,7 @@ html body.n.n .bsh .row{margin-top:6px}
 html body.n.n .bsh .mut.acm{margin:6px 2px 0;font-size:14px;color:var(--sub)}
 
 /* ===== 알림 글(토스트): 흰 종이 ===== */
-html body.n.n #toast.toast{z-index:100000;width:max-content;max-width:calc(100vw - 48px);padding:14px 20px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 14px 34px rgba(30,34,52,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
+html body.n.n #toast.toast{top:calc(100% - 132px - var(--sb,0px));z-index:100000;width:max-content;max-width:calc(100vw - 48px);padding:14px 20px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 14px 34px rgba(30,34,52,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* ===== 오늘의 목표 · 연속 학습 팝업 ===== */
 html body.n.n #stkp{border-radius:22px;padding:18px 18px 20px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 18px 44px rgba(30,34,52,.22)}

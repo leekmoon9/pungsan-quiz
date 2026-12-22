@@ -98,7 +98,7 @@ function st(qs,X){X=X||R;const d=qs.filter(q=>X[q.id]),c=d.filter(q=>X[q.id].ok)
 const stTxt=s=>s.n?`${s.n}/${s.t}문제 풀이 · 정답률 ${s.r}%`:`${s.t}문제 · 아직 풀지 않음`;
 // 필기 화면에서만 두 손가락 확대를 허용하고, 다른 화면에서는 다시 막음
 function vpZoom(on){document.body.classList.toggle('ntz',on);const m=document.querySelector('meta[name=viewport]');if(!m)return;const v=on?'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover':'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';if(m.getAttribute('content')!==v)m.setAttribute('content',v)}
-let LK=null,TBSW=0;const show=(h,k)=>{try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;document.querySelectorAll('.tbv,#czi,#stkp').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
+let LK=null,TBSW=0;const show=(h,k)=>{try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;document.querySelectorAll('.tbv,#czi,#stkp,#sides,#sporb').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
 // 화면을 그린 뒤 배치 손질: 뒤로가기 화면은 제목 아래를 흰 본문(.rb)으로 감싸고, 제목 밑 설명은 아래로, 가로에서는 두 칸으로
 let SS=null,draft=null;
 const WIDE=LS;
@@ -506,7 +506,9 @@ const QLS=LS,padKey=()=>'padopen'+(SS&&SS.meta&&!isPad(SS.meta.subj)?'2':''),pad
 function padHTML(){const op=padOp();if(!op&&PST.mode=='over')PST.mode='sheet';return `<section class="pad${op?'':' pcl'}" id="pad" aria-label="풀이판"><div class="padh"><div class="n-seg pseg"><button id="pmS" class="${PST.mode=='sheet'?'on':''}" onclick="padMode('sheet')">연습장</button><button id="pmO" class="${PST.mode=='over'?'on':''}" onclick="padMode('over')">문제 위에</button></div><button class="pib pswp" onclick="padSwap()" aria-label="문제와 풀이판 자리 바꾸기">${pI('sw')}</button><button class="pib pfu" onclick="padFull()" aria-label="크게 보기">${pI('fu')}</button></div>
 <div class="pmini" id="pmini"></div><div class="ptb${PST.tool=='e'?' ter':''}" id="ptb"><span class="pg">${['p','h','e'].map(k=>`<button class="pib${PST.tool==k?' on':''}" data-t="${k}" onclick="padTool('${k}')" aria-label="${{p:'펜',h:'형광펜',e:'지우개'}[k]}">${pI(k)}</button>`).join('')}</span><span class="psep"></span><span class="pg">${[1,2,3].map(c=>`<button class="pib${PST.col==c?' on':''}" data-c="${c}" onclick="padCol(${c})" aria-label="색 ${c}"><i class="psw" style="background:var(--pk${c})"></i></button>`).join('')}</span><span class="psep"></span><span class="pg">${[[0.7,3],[1.1,4],[1.6,5],[2.8,8],[4.6,12]].map(([w,z])=>`<button class="pib${(PST.tool=='e'?PST.ew:PST.wid)==w?' on':''}" data-w="${w}" onclick="padWid(${w})" aria-label="${PST.tool=='e'?'지우개 크기':'굵기'}"><i class="pdt" style="width:${z}px;height:${z}px"></i></button>`).join('')}</span><span class="psep"></span><span class="pg"><button class="pib" id="pUn" onclick="padUndo()" aria-label="되돌리기">${pI('un')}</button><button class="pib" id="pRe" onclick="padRedo()" aria-label="다시 하기">${pI('re')}</button><button class="pib" id="pCl" onclick="padClear()" aria-label="모두 지우기">${pI('cl')}</button></span><span class="pg ppush"><button class="pib" onclick="padBg()" aria-label="배경 바꾸기">${pI('bg')}</button><button class="pib${PST.pen?' on':''}" id="pPen" onclick="padPen()" aria-label="펜으로만 쓰기">${pI('pen')}</button></span></div>
 <div class="psw2${PST.pen?' pen':''}" id="psw"><canvas id="pcS"></canvas><div class="phint" id="phint">여기에 풀이를 써 보세요</div></div><button class="pgrow" onclick="padGrow()">연습장 아래로 늘리기</button></section>`}
-function padMount(q){if(!ls('padhint')){ls('padhint','1');setTimeout(()=>soonMsg('두 손가락으로 밀면 풀이판을 위아래로 움직일 수 있어요.'),600)}const qz=document.querySelector('#app .n-qz');if(!qz)return;padReset();PD={id:q.id,d:pGet(q.id),u:{s:[],o:[]},r:{s:[],o:[]}};
+// 풀이판을 처음 열었을 때만 한 번 알려 줌
+function padHint(){if(padOp()&&!ls('padhint')){ls('padhint','1');setTimeout(()=>soonMsg('두 손가락으로 밀면 풀이판을 위아래로 움직일 수 있어요.'),600)}}
+function padMount(q){padHint();const qz=document.querySelector('#app .n-qz');if(!qz)return;padReset();PD={id:q.id,d:pGet(q.id),u:{s:[],o:[]},r:{s:[],o:[]}};
  const card=qz.querySelector('.qcd');card.classList.add('pqc');const ov=document.createElement('canvas');ov.id='pcO';card.appendChild(ov);
  const m=document.getElementById('pmini');if(m)m.innerHTML=qtx(q.q,Object.assign({},q,{pt:0,olp:0,ps:0}));
  ['s','o'].forEach(L=>{const c=document.getElementById(L=='s'?'pcS':'pcO');c.addEventListener('pointerdown',e=>padDown(e,L));c.addEventListener('pointermove',padMove);c.addEventListener('pointerup',padUp);c.addEventListener('pointercancel',padUp);c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('selectstart',e=>e.preventDefault());c.addEventListener('lostpointercapture',e=>{if(PACT&&e.pointerId===PACT.id)padUp(e)});
@@ -815,22 +817,22 @@ async function postDel(id){if(!(await askBox('공지를 지울까요?','지운 �
  try{const r=await DB.rpc('admin_post_del',{p_key:AK(),p_id:id});if(r.error||r.data!==true)throw 0;POSTS=(POSTS||[]).filter(x=>x.id!=id);soonMsg('공지를 지웠어요.');board()}catch(e){soonMsg('지우지 못했어요. 다시 시도해 주세요.')}}
 
 // ================= 사용법 =================
-function guide(){const S=(n,t,body,img)=>`<section class="pf-gs" id="gd${n}"><div class="pf-gh"><span class="pf-gn">${n}</span><h3>${t}</h3></div><div class="pf-gb">${body}</div>${img?`<div class="pf-gi${Array.isArray(img)?' pf-two':''}">${[].concat(img).map(x=>`<img src="guide/${x}.jpg" alt="" loading="lazy">`).join('')}</div>`:''}</section>`;
- let h=`<p class="pf-q">처음이라면 위에서부터 차례로 읽어 보세요.</p>`;
- h+=`<nav class="pf-gx">${['시작하기','앱 설치','과목 고르기','공부하기','문제 풀기','모의고사','오답노트','통계·달력','공지','메시지함·알림','피드백','프로필'].map((t,i)=>`<a href="#gd${i+1}" onclick="event.preventDefault();document.getElementById('gd${i+1}').scrollIntoView({behavior:'smooth',block:'start'})">${i+1}. ${t}</a>`).join('')}</nav>`;
- h+=S(1,'닉네임으로 시작하기','<p>닉네임과 <b>숫자 4자리 비밀번호</b>를 정해요. 다른 폰에서도 같은 닉네임·비밀번호로 들어오면 기록이 그대로 이어져요.</p><p class="pf-gw">비밀번호를 잊으면 기록을 찾을 수 없어요.</p>','g_start');
- h+=S(2,'앱으로 설치하기',`<p>홈 화면에 추가하면 앱처럼 쓸 수 있어요. <b>전체 통계, 공부 달력, 폰 알림</b>은 앱에서만 돼요.</p><ul><li>아이폰: 사파리 <b>공유</b> → <b>홈 화면에 추가</b></li><li>안드로이드: 크롬 메뉴 <b>⋮</b> → <b>앱 설치</b></li></ul>${isApp()?'<p class="pf-gok">지금 앱으로 쓰고 있어요 👍</p>':'<button class="n-go" onclick="installApp()">앱으로 설치하기</button>'}`);
- h+=S(3,'과목 고르기','<p>풍산 학습 첫 화면에서 과목을 눌러요. 진행도 막대가 있는 과목이 열린 과목이고, <b>준비 중</b> 과목은 곧 열려요.</p><p>화면 맨 아래 탭바: <b>집</b>(학습) · <b>카드</b>(단어) · <b>트로피</b>(리더보드) · <b>막대</b>(전체 통계) · <b>사람</b>(프로필)</p><p><b>카드</b>(단어)에서는 중국어 단어를 발음 들으며 외우고 바로 시험 볼 수 있어요. 소식은 첫 화면 위쪽 <b>종</b>에서 봐요.</p><p><b>트로피</b>(리더보드)에서는 친구들과 공부 시간·연속 학습·문제 수 순위를 비교하고, 맨 위 카드에서 내 순위를 볼 수 있어요.</p><p>탭마다 위에 칩(내 과목·다른 과목·전체 등)이 있어요. 칩을 누르거나 화면을 옆으로 밀면 다음 칩으로, 마지막 칩에서 더 밀면 옆 탭으로 넘어가요.</p>','g_subj');
- h+=S(4,'공부하기 (필기)','<p>과목에 들어가 <b>공부하기</b>를 누르면 교과서 핵심을 정리한 필기가 나와요. <b>형광펜</b>은 꼭 외울 내용, 그림·지도·표는 교과서 자료를 다시 정리한 거예요.</p><ul><li><b>교과서 원문 보기</b>: 그 단원의 교과서 쪽을 바로 볼 수 있어요.</li><li>필기 맨 아래 버튼으로 <b>그 단원 문제</b>를 바로 풀 수 있어요.</li><li>화면 아래 <b>이어서 공부하기</b> 버튼을 누르면 하던 곳부터 이어서 볼 수 있어요.</li></ul>',['g_learn','g_note']);
- h+=S(5,'문제 풀기','<p><b>문제 풀기</b>의 <b>단원별 문제</b>에서 단원을 펼쳐 골라요. 중단원마다 <b>기본 문제</b>와 자료를 읽고 푸는 <b>실전 문제</b>가 있어요.</p><p>다 풀고 <b>제출</b>하면 정답과 해설이 나와요. <b>처음 푼 결과만</b> 진행도와 통계에 들어가요.</p>','g_quiz');
- h+=S(6,'모의고사','<p>과목마다 <b>5회분</b>이 있어요. 회차당 <b>25문항 내외 · 50분 · 100점 만점</b>이고, 학력평가처럼 자료·사례·&lt;보기&gt;를 분석하는 문제예요.</p><ul><li>그 과목 <b>문제를 60% 이상 풀면</b> 열려요. 맞혔는지는 상관없어요. (11월 23일부터는 모두 열려요.)</li><li>위쪽에 <b>남은 시간</b>이 나오고, 50분을 넘기면 초과 시간이 표시돼요. 제출하면 점수와 오답이 바로 나와요.</li><li>모의고사 화면에서 회차 목록과 평균·최고 점수·유형별 정답률을 함께 볼 수 있어요. 공부와 문제를 다 끝내 열리면 과목 홈 맨 위로 올라와요.</li></ul>','g_mock');
- h+=S(7,'오답노트','<p>틀린 문제는 과목 홈 <b>복습</b>의 <b>오답노트</b>에 모이고, 헷갈려서 별표를 누른 문제는 <b>별표 문제</b>에 모여요. 다시 풀어서 맞히면 <b>고친 오답</b>으로 바뀌어요. <b>취약</b> 표시가 붙은 유형은 오답부터 고치는 게 좋아요.</p>','g_wrong');
- h+=S(8,'전체 통계 · 공부 달력','<p>아래 탭바의 <b>막대</b>(전체 통계)는 칩으로 나뉘어 있어요. <b>요약</b>은 오늘의 목표·기말 진도·이번 주 공부, <b>기록</b>은 친구들과 비교·요일별 패턴·나의 기록, <b>성적</b>은 정답률·모의고사 점수·약점 유형, <b>과목별</b>은 과목마다 자세히, <b>달력</b>은 날짜별 공부 시간이에요. (앱 전용)</p><p><b>오늘의 목표</b>는 하루 첫 접속 때 정해요. 정하면 그날은 바꿀 수 없고, 안 정했으면 다시 들어올 때마다 물어봐요.</p>','g_stats');
- h+=S(9,'공지','<p>첫 화면 위쪽 <b>종</b>(소식)에서 시험 안내는 <b>공지</b> 칩, 앱 소식은 <b>업데이트</b> 칩에 모여 있어요. 아직 안 열어 본 글이 있으면 <b class="pf-gr">빨간 점</b>이 생겨요. 글이 마음에 들면 날짜 옆 <b>하트</b>를 눌러 주세요.</p>','g_board');
- h+=S(10,'메시지함 · 알림','<p><b>종</b>(소식)의 <b>메시지</b> 칩이 메시지함이에요. 새 공지 알림, 피드백 답장, 관리자가 보낸 알림이 와요. 숫자는 읽지 않은 메시지 수예요. 휴지통을 누르면 골라서 지울 수 있어요.</p><p>프로필에서 <b>폰 알림</b>을 켜 두면 메시지가 올 때 폰으로도 알려 줘요.</p>','g_inbox');
- h+=S(11,'피드백 보내기','<p>정답이 이상하거나 불편한 점, 추가했으면 하는 과목이 있으면 홈 화면 위쪽 <b>말풍선</b>(피드백) 버튼을 눌러 유형을 골라 보내 주세요. 고쳐지면 소식의 메시지 칩으로 답장이 와요.</p>');
- h+=S(12,'프로필','<p>아래 탭바의 <b>사람</b>(프로필)에서 닉네임·비밀번호를 바꾸고 폰 알림을 켤 수 있어요. 그날 공부를 안 하면 저녁에 오는 <b>공부 알림</b>도 여기서 끄고 켤 수 있어요.</p>','g_profile');
- h+=`<button class="n-go" onclick="subjects()">학습하러 가기</button>`;show(nSub('사용법',h,{cls:'pf-guide'}))}
+function guide(){let n=0;const T=[],S=(t,body,img)=>{T.push(t);n++;return `<section class="pf-gs" id="gd${n}"><div class="pf-gh"><span class="pf-gn">${n}</span><h3>${t}</h3></div><div class="pf-gb">${body}</div>${img?`<div class="pf-gi${img.length>1?' pf-two':''}">${img.map(x=>`<img src="img/jn/p-${x}.webp" width="585" height="1266" alt="" loading="lazy">`).join('')}</div>`:''}</section>`};
+ let h=S('시작하기','<p>닉네임과 <b>숫자 4자리 비밀번호</b>를 정해요. 다른 기기에서도 같은 닉네임과 비밀번호로 들어오면 기록이 그대로 이어져요.</p><p class="pf-gw">비밀번호를 잊으면 기록을 찾을 수 없어요.</p>',['th-navy']);
+ h+=S('앱으로 설치하기',`<p>홈 화면에 추가하면 앱처럼 쓸 수 있어요. <b>통계</b>와 <b>폰 알림</b>은 앱에서만 돼요.</p><ul><li>아이폰·아이패드: 사파리 <b>공유</b> → <b>홈 화면에 추가</b></li><li>안드로이드: 크롬 메뉴 <b>⋮</b> → <b>앱 설치</b></li></ul>${isApp()?'<p class="pf-gok">지금 앱으로 쓰고 있어요.</p>':'<button class="n-go" onclick="installApp()">앱으로 설치하기</button>'}`);
+ h+=S('화면 둘러보기','<p>첫 화면의 큰 표지는 <b>지금 공부하는 과목</b>이에요. 표지를 옆으로 밀면 다른 과목으로 바뀌고, <b>이어서 공부하기</b>를 누르면 하던 곳부터 이어져요.</p><p>메뉴는 <b>학습 · 단어 · 리더보드 · 통계 · 프로필</b> 다섯 개예요. 첫 화면 위쪽 <b>종</b>은 소식, <b>말풍선</b>은 피드백이에요.</p>');
+ h+=S('필기 보기','<p>과목에서 단원의 <b>필기</b>를 누르면 교과서 핵심 정리가 나와요. 노란 형광펜은 꼭 외울 내용이에요.</p><ul><li>보는 방식은 <b>쭉 내려 읽기, 한 장씩 넘기기, 교과서와 나란히</b> 세 가지예요. 프로필에서 바꿔요.</li><li><b>교과서 원문</b>: 그 단원의 교과서를 볼 수 있어요.</li><li><b>빈칸 암기</b>: 외울 말을 가리고 눌러서 확인해요.</li></ul>',['subj','nm1']);
+ h+=S('필기에 직접 쓰기','<p><b>연필</b>을 누르면 형광펜을 칠할 수 있어요. 태블릿을 가로로 두면 <b>빨간 펜</b>으로 글씨도 쓸 수 있어요. 빨간 펜 글씨는 가로 화면에서만 보여요.</p><p class="pf-gw">필기 보는 방식을 바꾸면 형광펜은 남고 빨간 펜 글씨는 지워져요.</p>');
+ h+=S('문제 풀기','<p>단원의 <b>문제</b>를 누르고 <b>기본 개념</b>이나 <b>실전 문제</b>를 골라요. 다 풀고 제출하면 정답과 해설이 나와요. <b>처음 푼 결과만</b> 진행도와 통계에 들어가요.</p>',['quiz']);
+ h+=S('모의고사','<p>회차마다 <b>25문항 내외, 50분, 100점</b>이에요. 남은 시간이 위쪽에 나오고, 제출하면 점수와 틀린 문제가 바로 나와요.</p>',['mock']);
+ h+=S('오답노트와 별표','<p>틀린 문제는 과목의 <b>오답노트</b>에, 별표를 누른 문제는 <b>별표</b>에 모여요. 다시 풀어 맞히면 고친 오답으로 바뀌어요.</p>',['wrong']);
+ h+=S('단어 외우기','<p><b>단어</b>에서 카드를 넘기거나 단어장을 가리면서 외우고, 바로 시험을 볼 수 있어요. 스피커를 누르면 발음이 나와요.</p>',['card','book']);
+ h+=S('리더보드','<p>같은 학년 친구들과 <b>공부 시간, 연속 학습, 문제 수</b> 순위를 볼 수 있어요. 위쪽에서 기간과 학년을 바꿔요.</p>',['lb']);
+ h+=S('통계','<p><b>요약, 기록, 성적, 과목별, 달력</b>으로 나뉘어 있어요. <b>오늘의 목표</b>는 하루에 한 번 물어봐요.</p>',['stats']);
+ h+=S('소식과 알림','<p>첫 화면 위쪽 <b>종</b>에서 공지, 업데이트, 메시지를 봐요. 안 읽은 글에는 <b class="pf-gr">빨간 점</b>이 있어요. 프로필에서 <b>폰 알림</b>을 켜면 폰으로도 알려 줘요.</p>',['news']);
+ h+=S('피드백 보내기','<p>정답이 이상하거나 불편한 점이 있으면 첫 화면 위쪽 <b>말풍선</b>을 눌러 보내 주세요. 답장은 소식의 <b>메시지</b>로 와요.</p>');
+ h+=S('프로필','<p><b>앱 색, 필기 보는 방식, 선택과목, 닉네임, 비밀번호, 학교와 학년</b>을 여기서 바꿔요.</p>',['prof']);
+ h=`<nav class="pf-gx">${T.map((t,i)=>`<a href="#gd${i+1}" onclick="event.preventDefault();document.getElementById('gd${i+1}').scrollIntoView({behavior:'smooth',block:'start'})">${i+1}. ${t}</a>`).join('')}</nav>`+h+`<button class="n-go" onclick="subjects()">학습하러 가기</button>`;show(nSub('사용법',h,{cls:'pf-guide'}))}
 
 // ================= 관리자 =================
 let FB=[];
@@ -1700,7 +1702,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v289';
+const APPV='v290';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;

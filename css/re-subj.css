@@ -70,7 +70,7 @@ html body.n .bsh.sb-sheet{padding:10px 22px calc(18px + var(--sb));border-radius
  .sb-ur p,.sb-ur>b{font-size:16.5px}}}
 /* 가로: 왼쪽 고정 + 오른쪽 흰 종이 */
 @media (min-width:900px) and (min-height:500px) and (orientation:landscape){
- .n-sub.sb-pg{--x:52px;--w:clamp(340px,35.4vw,620px)}
+ .n-sub.sb-pg{--x:16px;--w:clamp(340px,35.4vw,620px)}
  .n-pg.sb-pg .n-sh{margin:0;padding:26px 30px}
  .sb-pg .sb-l{display:flex;flex-direction:column;justify-content:safe center;padding:0 4px;overflow-y:auto;scrollbar-width:none}.sb-l>*{flex:none}
  /* 과목 화면: 제목 줄이 없어서 흰 종이가 위까지 */
