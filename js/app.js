@@ -179,7 +179,7 @@ const nSub=(title,body,o={})=>`<div class="n-pg n-sub ${o.cls||''}"><div class="
 const nSc=()=>LS()||document.querySelector('.n-fix')?document.querySelector('#app:not(.kpv) .n-sh'):null;
 const scY=()=>{const e=nSc();return e?e.scrollTop:scrollY},scTo=(y,sm)=>{const e=nSc(),o={top:y,behavior:sm&&!RDM()?'smooth':'auto'};(e||window).scrollTo(o)};
 const kKey=t=>'k:'+t+':'+KCH[t];
-function kChipOn(c){document.querySelectorAll('#app .n-seg button').forEach((b,i)=>{b.classList.toggle('on',i==c);b.setAttribute('aria-selected',i==c)})}
+function kChipOn(c){document.querySelectorAll('#app .n-seg').forEach(s=>s.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i==c);b.setAttribute('aria-selected',i==c)}))}
 function kTap(t,i){if(KNV)return;if(i==KCH[t]){scTo(0,1);return}kNav(t,i)}
 let BDF=0,MGF=0,KNV=null;
 const TABF={home:()=>subjects(),noti:()=>board(),lb:()=>leader(),st:()=>allStats(),pf:()=>profile()};
@@ -204,23 +204,31 @@ function kPv(t,c,intra,tgt){const h=kHtml(t,c);
  const o=document.createElement('div');o.className='tbsl';const m=document.createElement('main');m.id='app';m.className='kpv'+(intra?' kin':'');m.innerHTML=h;
  if(tgt)m.style.transform=`translateY(${-tgt}px)`;o.appendChild(m);document.body.appendChild(o);
  m.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'});return o}
+// 가로에서 같은 탭의 칩을 넘길 때: 화면째 밀면 왼쪽·오른쪽 상자가 겹쳐 보이므로, 왼쪽·머리글은 새 화면 것으로 바로 바꾸고 오른쪽 상자 안만 민다
+function kSide(o){const A=document.getElementById('app'),a=A&&A.querySelector('.n-pg>.n-bd>.n-sh'),m=o&&o.firstElementChild,b=m&&m.querySelector('.n-pg>.n-bd>.n-sh');
+ if(!LS()||!a||!b)return null;m.classList.remove('kin');m.classList.add('ksn');A.classList.add('kside');return {old:[...a.children],neu:[...b.children],W:a.clientWidth}}
+function kUnside(){const A=document.getElementById('app');if(!A||!A.classList.contains('kside'))return;A.classList.remove('kside');A.querySelectorAll('.n-sh>*').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.transform=''})}
+const kMove=(els,a,b,o)=>els.map(e=>e.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],o));
 // 이번 칩/탭 → (t,c) 로 옆으로 밀어서 넘어감. st: 손가락으로 끌던 중이면 {off,o}
 function kNav(t,c,st){st=st||{};if(KNV){if(st.o)st.o.remove();return}
  if(t=='st'&&!isApp()){if(st.o)st.o.remove();return webSt()}
  const cur=tbKey(),cc=KCH[cur],onRoot=TBR.includes(CURR),seq=kSeq(),i0=seq.indexOf(cur+':'+cc),i1=seq.indexOf(t+':'+c),A=document.getElementById('app');
  const intra=onRoot&&t==cur,dir=onRoot&&i0>=0&&i1>=0?(i1>i0?1:-1):0;
- if(!dir||RDM()){if(st.o)st.o.remove();KCH[t]=c;TABF[t]();return}
+ if(!dir||RDM()){if(st.o)st.o.remove();kUnside();KCH[t]=c;TABF[t]();return}
  const tok={};KNV=tok;TBSW=Date.now();document.body.classList.add('tbsw');clearTimeout(kNav.t);
  const kb=A.querySelector('.n-bd'),mv=intra&&kb?kb:A,kbTop=kb?kb.getBoundingClientRect().top+scrollY:0,tgt=intra?Math.min(scrollY,kbTop):0,W=innerWidth,off=st.off||0;
  const o=st.o||kPv(t,c,intra,tgt);
  if(intra)kChipOn(c);else{tbSetIcons(t);tbPill()}
- const D=Math.max(150,Math.round(300*(1-Math.min(.85,Math.abs(off)/W)))),E='cubic-bezier(.25,.8,.25,1)';
- mv.animate([{transform:`translateX(${off}px)`},{transform:`translateX(${-dir*W}px)`}],{duration:D,easing:E,fill:'forwards'});
- const an=o.animate([{transform:`translateX(${dir*W+off}px)`},{transform:'translateX(0)'}],{duration:D,easing:E,fill:'forwards'});
- const fin=()=>{if(KNV!==tok){o.remove();return}mv.getAnimations().forEach(a=>a.cancel());mv.style.transform='';KCH[t]=c;try{TABF[t]()}catch(e){}scrollTo(0,tgt);o.remove();KNV=null;kNav.t=setTimeout(()=>document.body.classList.remove('tbsw'),400)};
+ const sd=intra?kSide(o):null,dW=sd?sd.W:W,d0=Math.max(-dW,Math.min(dW,off));
+ const D=Math.max(150,Math.round(300*(1-Math.min(.85,Math.abs(d0)/dW)))),E='cubic-bezier(.25,.8,.25,1)',F={duration:D,easing:E,fill:'forwards'};
+ let an;
+ if(sd){kMove(sd.old,d0,-dir*dW,F);kMove(sd.neu,dir*dW+d0,0,F);an=o.animate([{opacity:1},{opacity:1}],F)}
+ else{mv.animate([{transform:`translateX(${off}px)`},{transform:`translateX(${-dir*W}px)`}],F);
+  an=o.animate([{transform:`translateX(${dir*W+off}px)`},{transform:'translateX(0)'}],F)}
+ const fin=()=>{if(KNV!==tok){o.remove();return}mv.getAnimations().forEach(a=>a.cancel());mv.style.transform='';kUnside();KCH[t]=c;try{TABF[t]()}catch(e){}scrollTo(0,tgt);o.remove();KNV=null;kNav.t=setTimeout(()=>document.body.classList.remove('tbsw'),400)};
  an.onfinish=fin;setTimeout(fin,D+400)}
 // 남아 있는 미리보기·밀린 화면 정리
-function kClean(){document.querySelectorAll('.tbsl').forEach(o=>o.remove());const A=document.getElementById('app');if(A){A.getAnimations().forEach(a=>a.cancel());A.style.transform='';const kb=A.querySelector('.n-bd');if(kb){kb.getAnimations().forEach(a=>a.cancel());kb.style.transform=''}}}
+function kClean(){document.querySelectorAll('.tbsl').forEach(o=>o.remove());kUnside();const A=document.getElementById('app');if(A){A.getAnimations().forEach(a=>a.cancel());A.style.transform='';const kb=A.querySelector('.n-bd');if(kb){kb.getAnimations().forEach(a=>a.cancel());kb.style.transform=''}}}
 // 웹에서 전체 통계: 알약은 끝까지 가고, 안내 창을 닫으면 원래 탭으로
 function webSt(){tbSetIcons('st');tbPill();lockMsg().then(()=>{tbSetIcons(tbKey());tbPill()})}
 // 로딩 스켈레톤:// 로딩 스켈레톤: 기다리는 동안 화면 모양을 미리 보여 줌
@@ -924,7 +932,7 @@ const adFrame=(left,body)=>`<div class="n-l ad-l">${left}</div><section class="n
 function admPage(ch,pend){return kPage('pf',kHead('관리자','','pf',ch.map(x=>x=='관리자'?pend:0)),admBody())}
 function admBody(){const state=(l,c)=>adFrame(l,`<div class="ad-col">${c}</div>${OWNER?`<div class="ad-col">${adZone()}</div>`:''}`);
  if(!DB)return state('',adNone('서버에 연결되지 않았어요.'));
- if(!admLoad.ok){if(!admBody.ld){admBody.ld=1;admLoad(admBody.f).then(ok=>{admBody.f=0;admBody.ld=ok?0:2;if(CURR=='profile'&&!KNV&&kChips('pf')[KCH.pf]=='관리자'){show(pfHTML(),kKey('pf'));animBars()}})}
+ if(!admLoad.ok){if(!admBody.ld){admBody.ld=1;admLoad(admBody.f).then(ok=>{admBody.f=0;admBody.ld=ok?0:2;if(ok)KV++;if(CURR=='profile'&&!KNV&&kChips('pf')[KCH.pf]=='관리자'){show(pfHTML(),kKey('pf'));animBars()}})}
   return admBody.ld==2?state('',adFail('admin(1)')):state(`<div class="ad-wt" aria-hidden="true">${SKL('90px',18)}${SKL('120px',58,'margin-top:10px')}</div>`,adSkel())}
  return SUBMODE?subAdminBody():ownAdminBody()}
 // 보조 관리자: 피드백 보기, 오답 분석, 필기 PDF
@@ -1733,7 +1741,7 @@ function tbGo(k){if(KNV)return;const cur=tbKey();if(k==cur&&TBR.includes(CURR)){
 let LSCR=0;addEventListener('scroll',()=>{LSCR=Date.now()},{passive:true,capture:true});
 {let S=null;const hsc=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches&&el.matches('input,textarea,select,canvas,.mdw,#tbr,.tbsl,.cgw,.bsh'))return true;const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2)return true}return false};
  const mvEl=()=>{const A=document.getElementById('app');return S&&S.intra?(A.querySelector('.n-bd')||A):A};
- const drop=()=>{if(S&&S.o){S.o.remove();S.o=null}};
+ const drop=()=>{if(S&&S.o){S.o.remove();S.o=null;S.sd=null;kUnside()}};
  document.addEventListener('touchstart',e=>{if(S&&S.o&&!KNV)S.o.remove();S=null;if(!KNV)kClean();if(KNV||e.touches.length!==1||!NICK||!TBR.includes(CURR)||!document.body.classList.contains('tbon')||document.querySelector('.mdw,.bsw,.msx,#svw'))return;
   const t=e.touches[0];if(t.clientX<14||t.clientX>innerWidth-14||hsc(e.target)||Date.now()-LSCR<150)return;S={x:t.clientX,y:t.clientY,t:Date.now(),ax:0,dx:0,dir:0,o:null}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!S)return;const t=e.touches[0],dx=t.clientX-S.x,dy=t.clientY-S.y;
@@ -1741,13 +1749,17 @@ let LSCR=0;addEventListener('scroll',()=>{LSCR=Date.now()},{passive:true,capture
   e.preventDefault();if(!S.seq){S.seq=kSeq();S.cur=tbKey();S.i=S.seq.indexOf(S.cur+':'+KCH[S.cur])}const seq=S.seq,cur=S.cur,i=S.i,dir=dx<0?1:-1,nb=i<0?null:seq[i+dir];
   if(!nb){if(S.o)drop();S.dir=0;S.dx=0;mvEl().style.transform='';return}
   if(S.dir!==dir){drop();const [tt,cc]=nb.split(':');const A=document.getElementById('app'),kb=A.querySelector('.n-bd');S.t=tt;S.c=+cc;S.intra=tt==cur;
-   const kbTop=kb?kb.getBoundingClientRect().top+scrollY:0;S.tgt=S.intra?Math.min(scrollY,kbTop):0;document.getElementById('app').style.transform='';if(kb)kb.style.transform='';S.o=kPv(tt,+cc,S.intra,S.tgt);S.dir=dir}
-  S.dx=dx;if(!S.raf){S.raf=requestAnimationFrame(()=>{const z=S;if(!z)return;z.raf=0;if(!z.o)return;mvEl().style.transform=`translateX(${z.dx}px)`;z.o.style.transform=`translateX(${z.dir*innerWidth+z.dx}px)`})}},{passive:false});
- const back=()=>{if(!S)return;const el=mvEl(),o=S.o,d=S.dir,dx=S.dx;S=null;if(!o){el.style.transform='';return}
-  const E='cubic-bezier(.25,.8,.25,1)';el.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(0)'}],{duration:220,easing:E}).onfinish=()=>{el.style.transform=''};el.style.transform='';
+   const kbTop=kb?kb.getBoundingClientRect().top+scrollY:0;S.tgt=S.intra?Math.min(scrollY,kbTop):0;document.getElementById('app').style.transform='';if(kb)kb.style.transform='';S.o=kPv(tt,+cc,S.intra,S.tgt);S.sd=S.intra?kSide(S.o):null;S.dir=dir}
+  S.dx=dx;if(!S.raf){S.raf=requestAnimationFrame(()=>{const z=S;if(!z)return;z.raf=0;if(!z.o)return;
+   if(z.sd){const x=Math.max(-z.sd.W,Math.min(z.sd.W,z.dx));z.sd.old.forEach(e=>e.style.transform=`translateX(${x}px)`);z.sd.neu.forEach(e=>e.style.transform=`translateX(${z.dir*z.sd.W+x}px)`);return}
+   mvEl().style.transform=`translateX(${z.dx}px)`;z.o.style.transform=`translateX(${z.dir*innerWidth+z.dx}px)`})}},{passive:false});
+ const back=()=>{if(!S)return;const el=mvEl(),o=S.o,d=S.dir,dx=S.dx,sd=S.sd;S=null;if(!o){el.style.transform='';return}
+  const E='cubic-bezier(.25,.8,.25,1)';
+  if(sd){const x=Math.max(-sd.W,Math.min(sd.W,dx)),F={duration:220,easing:E,fill:'forwards'};kMove(sd.old,x,0,F);kMove(sd.neu,d*sd.W+x,d*sd.W,F);o.animate([{opacity:1},{opacity:1}],F).onfinish=()=>{o.remove();kUnside()};return}
+  el.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(0)'}],{duration:220,easing:E}).onfinish=()=>{el.style.transform=''};el.style.transform='';
   o.animate([{transform:`translateX(${d*innerWidth+dx}px)`},{transform:`translateX(${d*innerWidth}px)`}],{duration:220,easing:E,fill:'forwards'}).onfinish=()=>o.remove()};
  const end=()=>{if(!S||!S.ax){S=null;return}const {dx,dir,o}=S,v=Math.abs(dx)/(Date.now()-S.t);
-  if(o&&dir&&(Math.abs(dx)>innerWidth*.22||(Math.abs(dx)>40&&v>.45))){const z=S;S=null;kNav(z.t,z.c,{off:dx,o})}else back()};
+  if(o&&dir&&(Math.abs(dx)>(S.sd?S.sd.W:innerWidth)*.22||(Math.abs(dx)>40&&v>.45))){const z=S;S=null;kNav(z.t,z.c,{off:dx,o})}else back()};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',back)}
 
 // 5개 탭 첫 화면에서 맨 위에서 아래로 당겨 새로고침

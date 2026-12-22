@@ -18,6 +18,10 @@ html:has(body.n){scrollbar-width:none}html:has(body.n)::-webkit-scrollbar,.n-sh:
 html body.n main#app:has(>.n-pg){max-width:720px!important;width:auto!important;margin:0 auto!important;padding:0!important;height:auto!important;overflow:visible!important;display:block!important}
 html body.n .tbsl>main#app{min-height:100%}
 .tbsl>main#app.kin .n-top{visibility:hidden}
+/* 가로에서 칩을 넘길 때: 왼쪽·머리글은 새 화면 것이 바로 보이고 오른쪽 상자 안만 밀림 (kSide) */
+#app.kside .n-top,#app.kside .n-l{visibility:hidden}
+html body.n #app.kside .n-sh,html body.n .tbsl>main#app.ksn .n-sh{overflow:hidden}
+html body.n .tbsl>main#app.ksn .n-sh{background:transparent;box-shadow:none}
 .n-pg{display:flex;flex-direction:column;min-height:calc(100vh - var(--st) - var(--sb));min-height:calc(100dvh - var(--st) - var(--sb));word-break:keep-all}
 .n-pg *{box-sizing:border-box}.n-pg :is(h1,h2,h3,p,dl,dd,ol){margin:0}.n-pg :is(h1,h2,h3){padding:0;background:none;font-family:inherit;color:inherit;text-shadow:none}
 .n-pg button,.n-top button{font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -110,3 +114,21 @@ body.n:has(#app>.sz,#app>.qz) #bk:not([hidden]){display:grid!important;width:44p
  #tbr{left:14px;padding:6px;border-radius:27px}#tbr button,#tbr button.on{width:56px;height:60px;border-radius:21px}#tbr em{font-size:11.5px}}
 /* 아직 자체 뒤로 버튼이 없는 화면(문제 풀이·필기)의 떠 있는 뒤로 버튼 */
 #bk{position:fixed;z-index:40;left:14px;top:calc(9px + var(--st));place-items:center;padding:0;cursor:pointer}
+/* 큰 화면: 첫 화면의 로고·머리글·큰 표지를 화면에 맞춰 키움 */
+@media (min-width:600px) and (orientation:portrait){
+ .n-pg .n-home .n-logo svg{width:clamp(150px,22vw,240px)}
+}
+@media (min-width:800px) and (orientation:portrait){
+ .n-pg.n-s-home .n-home button.n-dd{font-size:19px}
+ .n-pg.n-s-home .n-home .n-r button.n-ib{width:50px;height:50px;border-radius:17px}.n-pg.n-s-home .n-home .n-ib svg{width:28px;height:28px}
+}
+@media (min-width:1151px) and (min-height:641px) and (orientation:landscape){
+ .n-pg .n-home .n-logo svg,.n-pg.n-s-home .n-logo svg{width:clamp(160px,min(14vw,25vh),300px)}
+}
+@media (min-width:1600px) and (min-height:850px) and (orientation:landscape){
+ body.n .n-pg.n-s-home{--hh:100px;--gt:108px;--w:clamp(340px,35.5vw,760px);--cw:min(clamp(196px,20.7vw,420px),37vh)}
+ .n-pg.n-s-home .n-home button.n-dd{font-size:21px}
+ .n-pg.n-s-home .n-home .n-r{gap:10px}.n-pg.n-s-home .n-home .n-r button.n-ib{width:56px;height:56px;border-radius:19px}.n-pg.n-s-home .n-home .n-ib svg{width:31px;height:31px}
+ .n-pg.n-s-home .n-home button.n-fl{width:60px;height:64px}.n-pg.n-s-home .n-home .n-fl svg{width:48px;height:56px;margin-top:-12px}
+ .n-pg.n-s-home .n-cap h2{font-size:32px}.n-pg.n-s-home .n-cap .n-go{height:68px;font-size:20px}
+}
