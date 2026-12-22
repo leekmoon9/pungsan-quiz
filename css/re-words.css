@@ -145,6 +145,8 @@ body.wdses #bk,body.wdses #wsk{display:none!important}
  .wo-top{height:84px;padding:0 28px;gap:20px}.n-pg button.wo-x{width:50px;height:50px}
  .wo-stage{margin:12px 0 42px;align-items:center;overflow-x:clip;padding-bottom:0}
  .wo-stage>.wo-card{flex:none;width:min(460px,46vw);min-height:0;height:100%;max-height:528px;padding:30px 16px 14px}
+ /* 양옆에 앞뒤 단어가 보이므로 아래 겹친 카드는 뺌 */
+ .wo-stage>.wo-card:not(.side)::before,.wo-stage>.wo-card:not(.side)::after{display:none}
  .wo-stage>.wo-card.side{display:flex;z-index:-3;width:min(360px,34vw);height:78%;opacity:.62;box-shadow:0 12px 26px rgba(28,34,58,.14)}
  .wo-stage>.side.l{margin-right:-44px}.wo-stage>.side.r{margin-left:-44px}.wo-stage>.side.none{visibility:hidden}
  .wo-gz{--s:min(134px,17vh,calc((min(460px,46vw) - 40px)/var(--n)))}.side .wo-gz{--s:min(96px,13vh,calc((min(360px,34vw) - 90px)/var(--n)))}

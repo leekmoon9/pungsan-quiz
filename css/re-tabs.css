@@ -101,6 +101,7 @@
 .n-pg button.pf-tg{flex:none;position:relative;width:50px;height:44px}.pf-tg::before{content:"";position:absolute;left:0;top:7px;width:50px;height:30px;border-radius:15px;background:#c9cdd6;transition:background-color .18s}
 .pf-tg i{position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s cubic-bezier(.23,1,.32,1)}.pf-tg.on::before{background:var(--ac)}.pf-tg.on i{transform:translateX(20px)}
 .n-pg button.pf-go{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:12px;padding:8px 14px 8px 18px;border-radius:17px;background:#fff;box-shadow:var(--lift)}.pf-go b{flex:none;font-size:16px;font-weight:700}.pf-go span{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:600;color:var(--sub)}
+.n-pg button.pf-out{justify-content:center;margin-top:10px;padding:8px 18px;color:var(--red)}
 .n-pg .pf-ver{margin-top:18px;text-align:center;font-size:13px;color:#646a74}
 .pf-fm{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:8px auto 0;text-align:center}
 .n-pg .pf-q{font-size:16px;font-weight:600;color:var(--sub);line-height:1.5}.pf-q b{color:var(--ink)}
