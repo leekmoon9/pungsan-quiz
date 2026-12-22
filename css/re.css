@@ -15,6 +15,7 @@ html:has(body.n){scrollbar-width:none}html:has(body.n)::-webkit-scrollbar,.n-sh:
 /* 틀 */
 html body.n main#app:has(>.n-pg){max-width:720px!important;width:auto!important;margin:0 auto!important;padding:0!important;height:auto!important;overflow:visible!important;display:block!important}
 html body.n .tbsl>main#app{min-height:100%}
+.tbsl>main#app.kin .n-top{visibility:hidden}
 .n-pg{display:flex;flex-direction:column;min-height:calc(100vh - var(--st) - var(--sb));min-height:calc(100dvh - var(--st) - var(--sb));word-break:keep-all}
 .n-pg *{box-sizing:border-box}.n-pg :is(h1,h2,h3,p,dl,dd,ol){margin:0}.n-pg :is(h1,h2,h3){padding:0;background:none;font-family:inherit;color:inherit;text-shadow:none}
 .n-pg button,.n-top button{font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
