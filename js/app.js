@@ -176,7 +176,7 @@ const KIC={sel:KI('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="
  fb:KI('<path d="M12 4.3c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1.1 0-2.1-.2-3.1-.5L4.6 19.6l1.2-3.8c-1.4-1.3-2.3-2.8-2.3-4.5 0-3.9 3.8-7 8.5-7z"/><path d="M8.6 10.3h6.8M8.6 13.2h4.2"/>'),book:KI('<path d="M4 5.5c2.7-1 5.3-1 8 .8 2.7-1.8 5.3-1.8 8-.8V19c-2.7-1-5.3-1-8 .8-2.7-1.8-5.3-1.8-8-.8z"/><path d="M12 6.3v13.5"/>')};
 // ===== 탭·칩 화면: 칩마다 따로 된 화면. 옆으로 밀면 칩 순서대로, 마지막 칩 다음은 옆 탭 =====
 const KCH={home:0,noti:0,lb:0,st:0,pf:0};
-function kChips(t){return t=='home'?['내 과목']:t=='noti'?['전체','공지','업데이트','메시지']:t=='lb'?['공부 시간','연속 학습','문제 수']:t=='st'?['요약','기록','성적','과목별','달력']:['내 정보',...(STAFF()&&DB?['관리자']:[]),...(OWNER?['초기화']:[])]}
+function kChips(t){return t=='home'?['내 과목']:t=='noti'?['전체','공지','업데이트','메시지']:t=='lb'?['공부 시간','연속 학습','문제 수']:t=='st'?['요약','기록','성적','과목별','달력']:['내 정보',...(STAFF()&&DB?['관리자']:[])]}
 const kIdx=(t,n)=>kChips(t).indexOf(n);
 function kSeq(){const s=[];TBK.forEach(t=>{if(t=='st'&&!isApp())return;kChips(t).forEach((_,c)=>{if(t!='home'||!c)s.push(t+':'+c)})});return s}
 // title: 제목 HTML, icons: [[아이콘,이름,onclick]], t: 탭, bd: 칩별 배지 숫자
@@ -911,6 +911,8 @@ function subAdminBody(){return `<h3 class="sec">피드백 보기</h3><div class=
 // 오답 분석: 많이 틀리는 영역 + 많이 틀린 문제를 한 화면에
 async function anaPage(){if(!STAFF())return admin();if(!(await admLoad()))return admin();show(ADMX+'<h2>오답 분석</h2>'+wrongAna());animBars()}
 // 프로필 「관리자」 칩 화면: 처음엔 스켈레톤, 불러오면 다시 그림
+// 관리자 화면 전체(회원·피드백·초기화를 한 화면에). pfHTML의 관리자 칩에서 부른다
+function admPage(ch,pend){return kPage('pf',kHead('관리자','','pf',ch.map(x=>x=='관리자'?pend:0)),admBody()+(OWNER?rsList():''))}
 function admBody(){if(!DB)return '<div class="card kmt">서버에 연결되지 않았어요.</div>';
  if(!admLoad.ok){if(!admBody.ld){admBody.ld=1;admLoad(admBody.f).then(ok=>{admBody.f=0;if(!ok)admBody.ld=2;if(CURR=='profile'&&!KNV&&kChips('pf')[KCH.pf]=='관리자'){show(pfHTML(),kKey('pf'));animBars()}})}
   return admBody.ld==2?'<div class="card kmt">불러오지 못했어요.</div>':skAdmin(0)}
@@ -1747,9 +1749,8 @@ function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=
  const sv=Object.keys(R).filter(k=>k[0]!='_'&&R[k]&&typeof R[k]=='object'&&'ok' in R[k]).length,h=Math.floor(wk/3600),m=Math.round(wk%3600/60);
  return `<div class="pfh2"><i class="lav" style="--avc:${avc(NICK)}">${esc([...NICK][0]||'?')}</i><div class="pfn"><b>${esc(NICK)}</b><small>선택과목 ${(R._sel||[]).length}개</small></div><div class="pfs"><div><b>${streakN()}<i>일</i></b><small>연속 학습</small></div><div><b>${h?h+'<i>시간</i> ':''}${m}<i>분</i></b><small>이번 주 공부</small></div><div><b>${sv}<i>문제</i></b><small>푼 문제</small></div></div></div>`}
 function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=ch[KCH.pf],pend=STAFF()&&admLoad.ok?(FB||[]).filter(x=>x.st!='done').length:0;let b='';
- if(nm=='관리자')b=admBody();
- else if(nm=='초기화')b=rsList();
- else b=pfTop()+`<div class="card pf"><div class="pr"><span>닉네임</span><b>${esc(NICK)}</b>${ADMINMODE||SUBMODE?`<span class="mut" style="font-size:13px;white-space:nowrap">${SUBMODE?'':'관리자 '}고정</span>`:'<button class="lk" onclick="pfNick()">변경하기</button>'}</div>
+ if(nm=='관리자')return admPage(ch,pend);
+ b=pfTop()+`<div class="card pf"><div class="pr"><span>닉네임</span><b>${esc(NICK)}</b>${ADMINMODE||SUBMODE?`<span class="mut" style="font-size:13px;white-space:nowrap">${SUBMODE?'':'관리자 '}고정</span>`:'<button class="lk" onclick="pfNick()">변경하기</button>'}</div>
  ${ADMINMODE||SUBMODE?'':`<div class="pr"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="lk" onclick="if(!PFOK)return pfShow();const e=document.getElementById('pv');e.textContent=e.textContent=='••••'?PIN:'••••'">보기</button><button class="lk" onclick="pfPin()">변경하기</button></div>`}<div class="pr"><span>폰 알림</span><b class="swt">${notiState()}</b>${notiState()=='켜짐'?'<button class="sw2 on" disabled aria-label="폰 알림 켜짐"></button>':'<button class="sw2" onclick="notiFromProfile()" aria-label="폰 알림 켜기"></button>'}</div>${ADMINMODE?'':`<div class="pr"><span>공부 알림</span><b class="swt">${R._nagoff?'꺼짐':'켜짐'}</b><button class="sw2${R._nagoff?'':' on'}" onclick="nagTog()" aria-label="공부 알림 ${R._nagoff?'켜기':'끄기'}"></button></div>`}</div>
  <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div><div class="pr"><span>홈 화면 모양</span><b class="hmsg">${[[1,'목록'],[0,'책장']].map(([i,t])=>`<button class="${(R._hm===0?0:1)==i?'on':''}" aria-pressed="${(R._hm===0?0:1)==i}" onclick="hmSet(${i})">${t}</button>`).join('')}</b></div><div class="pr"><span>크리스마스 테마</span><b class="swt">${xtOn()?'켜짐':'꺼짐'}</b><button class="sw2${xtOn()?' on':''}" onclick="xtToggle()" aria-label="크리스마스 테마"></button></div>${xtOn()?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}</div>
  ${svSec()}
