@@ -185,13 +185,15 @@ let BDF=0,MGF=0,KNV=null;
 const TABF={home:()=>subjects(),noti:()=>board(),lb:()=>leader(),st:()=>allStats(),pf:()=>profile()};
 const KHTML={home:()=>homeHTML(),noti:()=>boardHTML(),lb:()=>leaderHTML(),st:()=>statsHTML(),pf:()=>pfHTML()};
 // 넘어갈 화면을 미리 그려 둠 (전환 중에도 다음 화면이 보이게)
-const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6'],['violet','보라','#e8e5f0'],['xmas','크리스마스','#dfe9e8'],['ny','새해','#e1e2ef']],thNow=()=>{const v=(NICK&&R._th)||ls('th');return THS.some(x=>x[0]==v)?v:'navy'};
+const THS=[['beige','베이지','#f3ede1'],['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6'],['violet','보라','#e8e5f0'],['xmas','크리스마스','#dfe9e8'],['ny','새해','#e1e2ef']],thNow=()=>{const mine=NICK&&R._th,v=mine||ls('th');
+ // 기본색이 베이지로 바뀜: 그 전에 남색이던 사람도 한 번은 베이지. 바뀐 뒤에 직접 고르면(_bg) 남색 그대로. 저장된 값은 건드리지 않음
+ if(v=='navy'&&!(mine?R._bg:ls('thbg')))return 'beige';return THS.some(x=>x[0]==v)?v:'beige'};
 function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2];if(window.snowUp)snowUp()}
 // 테마 고르기: 실제 홈 화면 그림을 보고 고른다. 누르면 바로 바뀜
 function themePage(){const n=thNow(),w=LS()?'l':'p';show(nSub('테마',`<div class="tm-g">${THS.map(([k,t])=>`<button class="${k==n?'on':''}" aria-pressed="${k==n}" onclick="thSet('${k}');themePage()"><span><img src="img/jn/${w}-th-${k}.webp" alt="" ${w=='l'?'width="1180" height="740"':'width="585" height="1266"'}>${k==n?`<i>${NI(NP.ck,20,3)}</i>`:''}</span><b>${t}</b></button>`).join('')}</div>${n=='xmas'?`<div class="tm-sn">${pfTog('눈 내리기',xsOn(),'xsToggle();themePage()')}</div>`:''}`,{cls:'tm-pg'}),'theme')}
 // 필기 보는 방식: 1 쭉 내려 읽기(기본) 2 한 장씩 넘기기 3 교과서와 나란히
 const NMS=[[1,'쭉 내려 읽기'],[2,'한 장씩 넘기기'],[3,'교과서와 나란히']],nmNow=()=>{const v=+R._nm;return v==2||v==3?v:1};
-function thSet(v){ls('th',v);if(NICK){R._th=v;save()}thApply(v)}
+function thSet(v){ls('th',v);ls('thbg','1');if(NICK){R._th=v;R._bg=1;save()}thApply(v)}
 thApply();
 let KV=0;const KC={};
 function kHtml(t,c){const k=t+c+(MSEL?'m':''),e=KC[k];if(e&&e.v==KV)return e.h;const k0=KCH[t];KCH[t]=c;let h='';try{h=KHTML[t]()}catch(x){}KCH[t]=k0;KC[k]={v:KV,h};return h}
