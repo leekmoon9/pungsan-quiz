@@ -120,16 +120,14 @@ window.wdDebug={state:()=>S,render:()=>quizQ(),learn:()=>learn(false)};
 
 // ===== 앱에 연결 =====
 KCH.word=0;TBL.word='단어';
-// 눌린 모양은 통계 아이콘처럼: 진한 면 + 흰 선
-TBI.word=['<rect x="3.5" y="7" width="13" height="14" rx="2.5"/><path d="M8 3.5h10A2.5 2.5 0 0 1 20.5 6v11M7 12.5h6M7 16.5h4"/>',
- '<rect x="2.8" y="6.4" width="14.4" height="15.2" rx="3.6" fill="currentColor" stroke="none"/><path d="M8 3.2h10a2.800 2.800 0 0 1 2.800 2.800v11" stroke-width="2.200"/><path d="M6.8 11.800h6.4M6.8 16.200h4.2" stroke="#fffdf8" stroke-width="2.2"/>'];
+TBI.word='<rect x="4" y="6.500" width="12.500" height="14" rx="2.500"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V17M7.500 11.500h5.500M7.500 15.500h3.500"/>';
 TABF.word=()=>wordsPage();KHTML.word=()=>wordsHTML();
 {const f=kChips;kChips=t=>t=='word'?['단어']:f(t)}
 // 관리자에게만: 소식 탭 자리를 단어 탭으로 바꾼다 (TBK와 TBR은 같은 순서)
 let APPLIED=false;
 function sync_(){const on=WD_ON();if(on===APPLIED)return;APPLIED=on;if(on&&!document.getElementById('wdfont')){const l=document.createElement('link');l.id='wdfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap';document.head.appendChild(l)}TBK[1]=on?'word':'noti';TBR[1]=on?'words':'board';const t=document.getElementById('tbr');if(t)t.remove()}
 // 가로 화면(태블릿·PC)에서는 소식에서도 옆 메뉴를 그대로 둔다. 메뉴를 그릴 때만 탭으로 쳐서 밀어넘기기에는 영향이 없다
-const WIDE=matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1)');
+const WIDE=matchMedia(LSQ);
 const onNews=()=>/^(board|inbox)$/.test(CURR||'');
 {const f=updBk;updBk=function(){sync_();if(CURR!='wds')document.body.classList.remove('wdses');
  f()}}
@@ -145,7 +143,6 @@ WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNews())updBk()});
 // 소식은 홈 위쪽 종 아이콘으로
 // 홈을 다시 그려도 안 읽은 숫자가 사라지지 않게 처음부터 넣는다
 function bellCount(){let n=0;try{n=unread()+(POSTS||[]).filter(pNew).length}catch(e){}return `<span class="mlc"${n?'':' hidden'}>${n>9?'9+':n}</span>`}
-{const f=homeHTML;homeHTML=()=>{const h=f();return WD_ON()?h.replace('<div class="ki">',`<div class="ki wd-ki"><button class="mlb wd-bell" aria-label="소식" onclick="board()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${TBI.noti[0]}</svg>${bellCount()}</button>`):h}}
 // 소식이 탭에서 빠졌어도 옆으로 밀면 다음 칩으로 넘어간다 (당겨서 새로고침은 app.js)
 let SW=null;
 document.addEventListener('touchstart',e=>{SW=null;if(!WD_ON()||!NICK||!onNews()||e.touches.length!==1||document.querySelector('.mdw,.bsw,.msx'))return;const t=e.touches[0];SW={x:t.clientX,y:t.clientY}},{passive:true});
