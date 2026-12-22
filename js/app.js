@@ -933,7 +933,7 @@ function subAdminBody(){return adFrame(`<div class="ad-wt"><h2>받은 피드백<
 const AVC=['#8fb8ec','#9bd3ae','#f3c969','#f0a35e','#c9a7e8','#e9978f','#7fcfc6'];
 const avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 // 필기 PDF 받기 (관리자·보조 관리자 전용): 파일은 암호화되어 있고, 열쇠는 서버가 관리자/보조 관리자 키를 확인한 뒤에만 줌
-const PDFV=1,PDFL=[[0,'한국지리탐구',5979496],[1,'현대사회와윤리',5554253],[2,'경제',4311956],[3,'정치',3791350],[4,'미적분',1984962],[5,'동아시아역사기행',5788007],[6,'역학과에너지',6111752],[7,'물질과에너지',4716697],[8,'세포와물질대사',3928022],[9,'행성우주과학',6061609]];
+const PDFV=2,PDFL=[[11,'독서와작문',7621771],[12,'영어',4039646],[14,'중국어회화',3832566],[13,'일본어회화',3090143],[4,'미적분',2161793],[10,'기하',2378120],[3,'정치',3274934],[2,'경제',3812310],[5,'동아시아역사기행',4070741],[1,'현대사회와윤리',5136282],[0,'한국지리탐구',3730673],[8,'세포와물질대사',3463848],[7,'물질과에너지',4319403],[6,'역학과에너지',4839100],[9,'행성우주과학',5016626]];
 function pdfPage(){if(!STAFF())return;show(nSub('필기 PDF 받기',`${PDFL.map(([i,n,z])=>`<div class="ad-pdf"><div><b>${esc(n)}</b><small>${(z/1048576).toFixed(1)}MB</small></div><button class="n-bt" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join('')}<p class="ad-note">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`,{cls:'ad-sub'}))}
 let PDK=null;
 async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x=>x[0]==i);if(!b||!it||b.disabled||!STAFF())return;b.disabled=true;b.textContent='받는 중…';
