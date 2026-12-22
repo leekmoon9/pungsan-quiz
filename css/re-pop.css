@@ -1,1 +1,158 @@
-/* 새 디자인: 팝업 · 안내 · 시작 화면 (바탕은 re.css) */
+/* 새 디자인: 팝업 · 안내 · 시작 화면 (바탕은 re.css)
+   옛 규칙(html body.beta …)보다 세게 이기도록 html body.n.n 으로 시작한다. 탭 화면(.n-pg) 안에는 안 씀. */
+
+/* ===== 팝업 틀: 흰 종이 + 옅은 그림자 ===== */
+html body.n.n .mdw{background:rgba(22,26,44,.42)}
+html body.n.n .mdc{width:min(340px,calc(100vw - 40px));max-width:340px;padding:26px 22px 20px;border:0;border-radius:26px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 18px 44px rgba(30,34,52,.24)}
+html body.n.n .mdc h3{margin:0 0 10px;font-family:inherit!important;font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.025em;color:var(--ink);text-align:left;background:none}
+html body.n.n .mdc p{margin:0 0 18px;font-size:16px;line-height:1.6;color:var(--sub);text-align:left}
+html body.n.n .mdc .mut{font-size:14px;line-height:1.5;color:var(--sub)}
+html body.n.n .mdc .row{display:flex;gap:10px;align-items:stretch}
+html body.n.n .mdc .row>button{flex:1 1 0;min-width:0}
+
+/* 누르는 것: 주 버튼 = 앱 색, 취소 = 옅은 앱 색, 위험 = 빨강 (askBox의 삭제·초기화는 dg 클래스) */
+html body.n.n :is(.mdc,.bsh) button.b:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;height:48px;margin:0;padding:0 14px;border:0!important;border-radius:16px!important;background:var(--ac)!important;color:#fff!important;box-shadow:none!important;font:inherit;font-size:16px;font-weight:800;letter-spacing:-.01em;text-align:center;cursor:pointer;transition:transform .12s ease-out}
+html body.n.n :is(.mdc,.bsh) button.b:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz):active{transform:scale(.97)}
+html body.n.n :is(.mdc,.bsh) button.b.g:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--mb)!important;color:var(--ac)!important}
+html body.n.n :is(.mdc,.bsh) button.b.dg:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--red)!important;color:#fff!important}
+html body.n.n :is(.mdc,.bsh) button.b:disabled:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--sg)!important;color:var(--t2)!important;opacity:1}
+html body.n.n :is(.mdc,.bsh) button.b:focus-visible:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){outline:2.5px solid var(--ac);outline-offset:2px}
+
+/* 입력칸: 옅은 앱 색 바탕, 포커스하면 앱 색 테두리 */
+html body.n.n :is(.mdc,.bsh) :is(input[type=text],input:not([type]),textarea){box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px 14px;border:0;border-radius:14px;background:var(--sf);color:var(--ink);font:inherit;font-size:16px;line-height:1.4;box-shadow:inset 0 0 0 1.5px var(--mb);outline:none;transition:box-shadow .15s}
+html body.n.n :is(.mdc,.bsh) textarea{resize:none}
+html body.n.n :is(.mdc,.bsh) :is(input[type=text],input:not([type]),textarea):focus{box-shadow:inset 0 0 0 2px var(--ac)}
+html body.n.n :is(.mdc,.bsh) :is(input,textarea)::placeholder{color:var(--t3);opacity:1}
+html body.n.n :is(.mdc,.bsh) input:disabled{opacity:1}
+
+/* 목표 고르기(오늘의 목표) */
+html body.n.n .mdc .gcl{display:block;margin:16px 0 8px;font-size:15px;font-weight:700;color:var(--sub);text-align:left}
+html body.n.n .mdc .gcl:first-of-type{margin-top:0}
+html body.n.n .mdc .gch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
+html body.n.n .mdc .gch button{height:44px;margin:0;padding:0;border:0;border-radius:13px;background:#fff;box-shadow:var(--lift);color:var(--ink);font:inherit;font-size:15px;font-weight:700;grid-column:auto}
+html body.n.n .mdc .gch button.on{background:var(--ac);color:#fff;box-shadow:none}
+html body.n.n .mdc .gch+.row{margin-top:20px}
+
+/* 안내 창(앱 설치·알림): 가운데 맞춤 */
+html body.n.n .mdc.inc{padding:28px 22px 20px;text-align:center}
+html body.n.n .inc h3,html body.n.n .inc p{text-align:center}
+html body.n.n .inc p{margin-bottom:20px}
+html body.n.n .inic{display:block;width:64px;height:64px;margin:0 auto 14px;border-radius:18px;box-shadow:var(--lift)}
+html body.n.n .nti{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 14px;border-radius:22px;background:var(--mb);color:var(--ac)}
+html body.n.n .nti svg{display:block;width:30px;height:30px;margin:0}
+html body.n.n .mdc .b.inb{width:100%;height:50px}
+html body.n.n .inw{display:block;height:44px;margin:6px auto 0;padding:0 12px;border:0;background:none;color:var(--sub);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body.n.n .ins{margin:0 0 18px;padding-left:22px;text-align:left;font-size:16px;line-height:1.6;color:var(--ink)}
+html body.n.n .ins li{margin:6px 0}
+
+/* 글 메뉴(길게 눌러 나오는 메뉴) */
+html body.n.n .mdw.lpw{align-items:center}
+html body.n.n .lpc{width:min(320px,calc(100vw - 40px))}
+html body.n.n .lpc h3{margin:0 0 14px;font-size:18px;line-height:1.35;word-break:keep-all}
+html body.n.n .lpb{display:grid;gap:8px}
+html body.n.n .lpb button{display:flex;align-items:center;height:50px;margin:0;padding:0 16px;border:0;border-radius:16px;background:#fff;box-shadow:var(--lift);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer;transition:transform .12s ease-out}
+html body.n.n .lpb button:active{transform:scale(.98)}
+html body.n.n .lpb button.g{justify-content:center;background:var(--mb);color:var(--ac);box-shadow:none;text-align:center}
+
+/* 하트·읽은 사람 목록 */
+html body.n.n .lkw .pvwl{max-height:52vh;overflow:auto;margin:0 -4px 16px;padding:0 4px;overscroll-behavior:contain;scrollbar-width:none}
+html body.n.n .pvwl>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+html body.n.n .pvwl>div:last-child{border-bottom:0}
+html body.n.n .pvwa{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mb);color:var(--ac);font-size:14px;font-weight:800}
+html body.n.n .pvwl b{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ink);text-align:left}
+html body.n.n .pvwl small{font-size:13px;color:var(--sub)}
+html body.n.n .lkc{font-style:normal;color:var(--ac)}
+html body.n.n .kmt{padding:18px 0;text-align:center;font-size:15px;color:var(--sub)}
+
+/* ===== 아래에서 올라오는 판 (계정 바꾸기 · 파트 고르기) ===== */
+html body.n.n .bsw{background:rgba(22,26,44,0);transition:background .25s}
+html body.n.n .bsw.on{background:rgba(22,26,44,.42)}
+html body.n.n .bsh{max-width:560px;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff;color:var(--ink);box-shadow:0 -6px 30px rgba(30,34,52,.16)}
+html body.n.n .bsg{display:block;width:40px;height:5px;margin:0 auto 10px;border-radius:3px;background:var(--mb)}
+html body.n.n .bsh h3{margin:6px 0 14px;font-family:inherit!important;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.025em;color:var(--ink);text-align:left}
+html body.n.n .acr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:18px;background:#fff;box-shadow:var(--lift);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s ease-out}
+html body.n.n .acr:active{transform:scale(.98)}
+html body.n.n .acr>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+html body.n.n .acr b{font-size:16px;font-weight:800;color:var(--ink)}
+html body.n.n .acr small{font-size:13px;color:var(--sub)}
+html body.n.n .acr .chev{margin-left:auto;color:var(--t2);font-size:22px}
+html body.n.n .acr.aca{margin-bottom:0;background:var(--sf);box-shadow:none}
+html body.n.n .acr.prt{margin:0 0 10px}
+html body.n.n .acr.prt.dn small{color:var(--ac)}
+html body.n.n .acv{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;font-style:normal;color:#fff;background:var(--avc)}
+html body.n.n .acv.acp{background:none;box-shadow:inset 0 0 0 1.8px var(--t3);color:var(--t2);font-size:24px;font-weight:500}
+html body.n.n .acc{flex:none;width:24px;height:24px;border:2px solid var(--t3);border-radius:50%;box-sizing:border-box}
+html body.n.n .acc.on{background:var(--ac);border-color:var(--ac)}
+html body.n.n .acc.on::after{border-color:#fff}
+html body.n.n .bsh .row{margin-top:6px}
+html body.n.n .bsh .mut.acm{margin:6px 2px 0;font-size:14px;color:var(--sub)}
+
+/* ===== 알림 글(토스트): 흰 종이 ===== */
+html body.n.n #toast.toast{z-index:100000;width:max-content;max-width:calc(100vw - 48px);padding:14px 20px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 14px 34px rgba(30,34,52,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ===== 오늘의 목표 · 연속 학습 팝업 ===== */
+html body.n.n #stkp{border-radius:22px;padding:18px 18px 20px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 18px 44px rgba(30,34,52,.22)}
+html body.n.n #stkp::before{background:#fff}
+html body.n.n #stkp .h b{color:var(--ink)}
+html body.n.n #stkp .w{color:var(--sub)}
+html body.n.n #stkp .w i{border-radius:12px;background:var(--sf)}
+html body.n.n #stkp .w i.on{background:var(--ac);color:#fff}
+html body.n.n #stkp .td{color:var(--ac)}
+html body.n.n #stkp .td i:not(.on){box-shadow:inset 0 0 0 2px var(--ac)}
+
+/* ===== 당겨서 새로고침 ===== */
+html body.n.n #ptr{color:var(--ac)}
+html body.n.n #ptr .pi{width:44px;height:44px;margin:0 0 10px;padding:0;justify-content:center;border-radius:50%;background:#fff;box-shadow:var(--lift)}
+html body.n.n #ptr .pi svg{width:30px;height:30px}
+html body.n.n #ptr .rg,html body.n.n #ptr .ar{stroke:var(--ac)}
+
+/* ===== 처음 안내(tour) ===== */
+html body.n.n #tour.mdw{background:var(--bg)}
+html body.n.n #tour .tdots i{background:var(--t3)}
+html body.n.n #tour .tdots i.on{background:var(--ac)}
+html body.n.n #tour .tbd h2{color:var(--ink)}
+html body.n.n #tour .tp{color:var(--sub)}
+html body.n.n #tour .trow .b:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){flex:1;min-height:52px;height:52px;border:0!important;border-radius:16px!important;background:var(--ac)!important;color:#fff!important;box-shadow:none!important;font-size:16px;font-weight:800}
+html body.n.n #tour .trow .b.g:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--mb)!important;color:var(--ac)!important}
+
+/* ===== 설문조사 창(#svw) ===== */
+html body.n.n #svw.ysvw{background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px);background-size:26px 26px;color:var(--ink)}
+html body.n.n #svw .ysvh{margin:0 -16px 14px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:0}
+html body.n.n #svw .ysvh b{color:var(--ink)}
+html body.n.n #svw .ysvh span{color:var(--sub)}
+html body.n.n #svw .ysvbar{background:var(--tr)}
+html body.n.n #svw .ysvbar i{background:var(--ac)}
+html body.n.n #svw .ysvi h1{color:var(--ink);font-weight:800}
+html body.n.n #svw .ysvi p{color:var(--sub)}
+html body.n.n #svw .ysvi .ysvok{color:var(--ink)}
+html body.n.n #svw .ysvs{color:var(--sub)}
+html body.n.n #svw .ysvq{border:0;border-radius:22px;padding:18px 16px 16px;margin:0 0 12px;background:#fff;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.08)}
+html body.n.n #svw .ysvq h3{color:var(--ink);font-size:16.5px}
+html body.n.n #svw .ysvn{color:var(--ac)}
+html body.n.n #svw .ysvq .ysvn2,html body.n.n #svw .ysvcap,html body.n.n #svw .ysvgift,html body.n.n #svw .ysvmiss{color:var(--sub)}
+html body.n.n #svw .ysvp{height:44px;margin:0;padding:0 16px;border:0;border-radius:14px;background:var(--sf);color:var(--ink);font:inherit;font-size:15px;font-weight:700;box-shadow:none}
+html body.n.n #svw .ysvp.on{background:var(--ac);color:#fff}
+html body.n.n #svw .ysvp.dis{opacity:.4}
+html body.n.n #svw .ysvsc .ysvp{flex:1;height:48px;padding:0;font-size:16px}
+html body.n.n #svw .ysvsub{border-top:1px solid var(--ln)}
+html body.n.n #svw .ysvsub b{color:var(--ink)}
+html body.n.n #svw .ysvb{min-height:52px;height:52px;border:0;border-radius:16px;background:var(--ac);color:#fff;box-shadow:none;font-size:17px;font-weight:800}
+html body.n.n #svw .ysvb:disabled{background:var(--sg);color:var(--t2);opacity:1}
+html body.n.n #svw .ysvx{min-height:44px;color:var(--sub);font-weight:700}
+html body.n.n #svw .ysvpv{background:var(--mb);color:var(--ac)}
+
+/* ===== 로그인 · 시작 화면(hero) ===== */
+html body.n.n .hero .hc{border:0!important;border-radius:26px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(30,34,52,.06),0 2px 6px rgba(30,34,52,.1),0 18px 44px rgba(30,34,52,.2)!important}
+html body.n.n .hero .htit,html body.n.n .hero .hc h1{color:var(--ink);font-weight:800}
+html body.n.n .hero .hsub,html body.n.n .hero .hc p{color:var(--sub)}
+html body.n.n .hero .hc input[type=text],html body.n.n .hero .hc input.pw{height:50px;padding:0 14px;border:0!important;border-radius:16px!important;background:var(--sf);color:var(--ink);font-size:16px;box-shadow:inset 0 0 0 1.5px var(--mb)}
+html body.n.n .hero .hc input[type=text]:focus,html body.n.n .hero .hc input.pw:focus{box-shadow:inset 0 0 0 2px var(--ac)}
+html body.n.n .hero .hc .b:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz),html body.n.n .hero .hc #go:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){min-height:52px;height:52px;border:0!important;border-radius:16px!important;background:var(--ac)!important;color:#fff!important;box-shadow:none!important;font-size:17px;font-weight:800}
+html body.n.n .hero .hc .b.g:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--mb)!important;color:var(--ac)!important}
+html body.n.n .hero .hc #go:disabled:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz),html body.n.n .hero .hc .b:disabled:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--sg)!important;color:var(--t2)!important}
+html body.n.n .hero .mut{color:var(--sub)}
+html body.n.n .hlogo{box-shadow:var(--lift)!important}
+html body.n.n .spl .hlogo{box-shadow:0 0 0 1px rgba(30,34,52,.06),0 10px 26px rgba(30,34,52,.18)!important}
+html body.n.n .akb{border:0!important;border-radius:999px;background:#fff;box-shadow:var(--lift);color:var(--ac)}
+html body.n.n .akb svg{color:var(--ac)}
+html body.n.n .akb span{color:var(--ac);font-weight:800}
