@@ -275,6 +275,8 @@ function animBars(){if(Date.now()-TBSW<900){document.querySelectorAll('#app [dat
 const SUBJ=[[['독서와|작문','b',1],['영어','r'],['중국어|회화','t'],['일본어|회화','j']],[['미적분','y'],['기하','y']],[['정치','g'],['경제','g'],['동아시아|역사기행','g'],['현대사회와|윤리','g'],['한국지리|탐구','g']],[['세포와|물질대사','p'],['물질과|에너지','p'],['역학과|에너지','p'],['행성우주|과학','p']]];
 const SECN=['언어 영역','수리 영역','사회 영역','과학 영역'];
 const COMMON=['독서와|작문','영어','미적분'];
+// 한능검(js/hng.js): 과목 목록에 넣지 않고 따로 둔다. HNG_OPEN이 false면 관리자와 보조 관리자에게만 보인다
+const HNG='한능검',HNG_OPEN=false;
 const selOK=()=>Array.isArray(R._sel);
 let SELF=false;
 function selRe(){if(SELF&&CURR=='sel'&&selOK()){SELF=false;SELT=null;document.body.classList.remove('selg');subjects()}}
@@ -398,9 +400,9 @@ function fanTap(b,i){const L=fanL(),n=L[i];if(!n||Date.now()-FANT<320)return;if(
  FANT=Date.now();FANN=n;KV++;b.parentNode.querySelectorAll('.n-cv').forEach((e,j)=>{e.className='n-cv '+fanK(j,L)});
  const c=b.closest('.n-hero').querySelector('.n-cap');c.innerHTML=capHTML(n);c.classList.remove('nx');void c.offsetWidth;c.classList.add('nx')}
 function homeHTML(){
- if(vg()!==2)return kPage('home',homeTop(),gradePH(vg()));
+ if(vg()!==2)return kPage('home',homeTop(),gradePH(vg()).replace(/<\/section>$/,hngSec()+'</section>'));
  const my=mySubs(),L=fanL(),n=L[fanC(L)];
- return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${L.map((x,i)=>`<button class="n-cv ${fanK(i,L)}" onclick="fanTap(this,${i})" aria-label="${sNm(x)}">${cvI(x)}</button>`).join('')}</div><div class="n-cap">${capHTML(n)}</div>`:''}</div><section class="n-sh"><h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>${sjGrid(my)}</section>`)}
+ return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${L.map((x,i)=>`<button class="n-cv ${fanK(i,L)}" onclick="fanTap(this,${i})" aria-label="${sNm(x)}">${cvI(x)}</button>`).join('')}</div><div class="n-cap">${capHTML(n)}</div>`:''}</div><section class="n-sh"><h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>${sjGrid(my)}${hngSec()}</section>`)}
 // 연속 학습: 홈 위쪽 불꽃을 누르면 이번 주가 나옴
 function stkTog(b){const o=document.getElementById('stkp');if(o){o.remove();return}
  const now=new Date(),td=dayOK(dkey()),yd=new Date(now);yd.setDate(now.getDate()-1);const pend=!td&&dayOK(dkey(yd)),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -840,7 +842,7 @@ const FBR=[['qerr',/정답|오답|해설|답이|답을|채점|틀렸|틀린|오�
 const fbStrip=t=>(t||'').replace(/^\[\[k:\w+\]\]/,'');
 const fbCls=t=>{const m=/^\[\[k:(\w+)\]\]/.exec(t||'');if(m&&FBT.some(x=>x[0]==m[1]))return m[1];for(const [k,r] of FBR)if(r.test(t||''))return k;return 'etc'};
 const FT=k=>FBT.find(x=>x[0]==k);
-const allQ=()=>{const m=new Map();[].concat(...PASS.map(p=>p.Q)).concat(...Object.keys(CUR).map(n=>socQ(n))).forEach(q=>m.set(q.id,q));return [...m.values()]};
+const allQ=()=>{const m=new Map();[].concat(...PASS.map(p=>p.Q)).concat(...Object.keys(CUR).filter(n=>n!=HNG).map(n=>socQ(n))).forEach(q=>m.set(q.id,q));return [...m.values()]};
 function achX(n,X){const o=SUBJ.flat().find(x=>x[0]==n)[2];const qs=isSoc(n)?socQ(n):[];return qs.length?Math.round(st(qs,X).c/qs.length*100):0}
 async function admLoad(force){if(!force&&ADM.length+FB.length&&admLoad.ok)return true;
  if(SUBMODE){try{const [a,b]=await Promise.all([DB.rpc('sub_players',{p_key:SK()}),DB.rpc('sub_feedback',{p_key:SK()})]);if(a.error||!a.data)throw 0;ADM=a.data.map(x=>({nick:'',R:okDV(x),t:0}));FB=(b.data||[]).map(x=>({nick:x.nick||'익명',text:fbStrip(x.body),t:Date.parse(x.created_at),k:fbCls(x.body)}));admLoad.ok=true;return true}catch(e){return false}}
@@ -1180,7 +1182,7 @@ function mockGo(n,r){if(!MOCK[n]){soonMsg('이 과목 모의고사는 아직 준
  if(r===undefined){r=MOCK[n].findIndex((M,i)=>!M.hd&&!mkDone(n,i));if(r<0)return mockPage(n)}
  const HD=!!MOCK[n][r].hd,rn=HD?MOCK[n][r].n:mkLb(n,r),nm=n.split('|').join(' '),qs=mkR(n,r),seg=[{label:`모의고사 ${rn}`,qs}],sp=HD?MKHS:(MOCK[n].spec||mkSpec(n)),m={title:nm+' 모의고사',mock:r+1,kind:'모의고사',mp:1,min:sp.min,back:"mockPage('"+n+"')"};
  if(mkDone(n,r)){askBox(`${rn}를 다시 풀까요?`,'다시 푼 결과는 통계에 반영되지 않아요.','다시 풀기').then(ok=>{if(ok)startRun(n,seg,Object.assign(m,{practice:true,t0:Date.now()}))});return}
- askBox(`모의고사 ${rn}`,`${qs.length}문항 · ${sp.min}분 · ${sp.pts}점 만점<small class="mdn">${HD?'학평·수능 4점급 문제 위주로 구성된 어려운 모의고사예요. 연습장이나 노트를 준비하고 풀어 보세요. 문항마다 5점이고, 끝까지 다 푼 뒤에 한 번에 채점돼요. 중간에 나가면 기록되지 않아요.':'문제는 고2 전국연합학력평가 스타일이고, 분량과 시간은 학교 시험 기준이에요. 문항마다 배점이 다르고, 끝까지 다 푼 뒤에 한 번에 채점돼요. 중간에 나가면 기록되지 않아요.'}</small>`,'시작').then(ok=>{if(ok)startRun(n,seg,Object.assign(m,{t0:Date.now()}))})}
+ askBox(`모의고사 ${rn}`,`${qs.length}문항 · ${sp.min}분 · ${sp.pts}점 만점<small class="mdn">${HD?'학평·수능 4점급 문제 위주로 구성된 어려운 모의고사예요. 연습장이나 노트를 준비하고 풀어 보세요. 문항마다 5점이고, 끝까지 다 푼 뒤에 한 번에 채점돼요. 중간에 나가면 기록되지 않아요.':sp.ds||'문제는 고2 전국연합학력평가 스타일이고, 분량과 시간은 학교 시험 기준이에요. 문항마다 배점이 다르고, 끝까지 다 푼 뒤에 한 번에 채점돼요. 중간에 나가면 기록되지 않아요.'}</small>`,'시작').then(ok=>{if(ok)startRun(n,seg,Object.assign(m,{t0:Date.now()}))})}
 function mkWeak(n){const tg={};mkAns(n).forEach(q=>{const t=tg[q.g]=tg[q.g]||{n:0,c:0};t.n++;if(R[q.id].ok)t.c++});return Object.keys(tg).map(k=>({k,...tg[k],r:Math.round(tg[k].c/tg[k].n*100)})).sort((a,b)=>a.r-b.r||b.n-a.n)}
 function gMid(n,g){for(let u=0;u<CUR[n].length;u++)for(let k=0;k<CUR[n][u].m.length;k++)if(CUR[n][u].m[k].q.some(q=>q.g==g))return [u,k];return null}
 function mockPage(n){if(!MOCK[n]){soonMsg('이 과목 모의고사는 아직 준비 중이에요.');return}const c=mkCnt(n),op=mkOpen(n),rt=mkRate(n),wq=mkAll(n).filter(q=>R[q.id]&&!R[q.id].ok),uq=wq.filter(isUnf),N=mkN(n),sp=MOCK[n].spec||mkSpec(n);
@@ -1193,7 +1195,7 @@ function mockPage(n){if(!MOCK[n]){soonMsg('이 과목 모의고사는 아직 준
  const left=`<div class="n-l sb-l">${sbMini(n)}<div class="sb-big"><strong>${c}<i>/${N}</i></strong><span>회 완료</span></div><span class="n-bar sb-bar"><i data-w="${Math.round(c/N*100)}" style="width:0"></i></span>${sbNums([['평균 정답률',rt==null?'-':rt+'<i>%</i>'],['최고 점수',best==null?'-':best+'<i>점</i>'],['남은 오답',uq.length+'<i>개</i>']])}`
   +(lk?`<p class="sb-lock">${MKLOCK}<span>이 과목 문제를 ${MK_PCT}% 이상 풀면 모의고사가 열려요.<br>지금 ${lk.pct}% · ${lk.need}문제 더 풀면 돼요.</span></p><button class="n-go" onclick="subj('${n}')">문제 풀러 가기</button>`:nxN>=0?`<button class="n-go" onclick="mockGo('${n}',${nxN})"><span>${esc(mkLb(n,nxN))} ${c?'이어서 모의고사':'모의고사 시작'}</span>${NI(NP.ar,20,2.3)}</button>`:'')+`</div>`;
  const st=wq.length?(uq.length?`남은 오답 ${uq.length}문제`:'오답을 모두 고쳤어요'):'아직 틀린 문제가 없어요',wk=mkWeak(n);
- let h=sbSec('회차',MOCK[n].map((M,r)=>M.hd?'':mkRow(M,r,r==nxN,mkLb(n,r))).join('')+`<p class="sb-foot">학평 스타일 문제 · 회차당 ${sp.qn}문항 · ${sp.min}분 · ${sp.pts}점 만점</p>`);
+ let h=sbSec('회차',MOCK[n].map((M,r)=>M.hd?'':mkRow(M,r,r==nxN,mkLb(n,r))).join('')+`<p class="sb-foot">${sp.ft||`학평 스타일 문제 · 회차당 ${sp.qn}문항 · ${sp.min}분 · ${sp.pts}점 만점`}</p>`);
  if(HX.length)h+=sbSec('고난도 모의고사',HX.map(r=>mkRow(MOCK[n][r],r,r===nxH,MOCK[n][r].n.replace('고난도 ',''))).join('')+`<p class="sb-foot">학평·수능 4점급 위주 · 회차당 ${MKHS.qn}문항 · ${MKHS.min}분 · ${MKHS.pts}점 만점</p>`);
  h+=sbSec('오답노트',sbRow({on:wq.length?`mkWrong('${n}')`:'',t:'모의고사 오답노트',s:st,r:uq.length?`<strong class="sb-red">${uq.length}</strong>`:''}));
  if(wk.length)h+=sbSec('유형별 정답률',wk.slice(0,6).map(t=>`<div class="sb-wk${t.r<70?' sb-low':''}"><p><span>${esc(t.k)}${t.r<70?'<em class="sb-tag sb-weak">취약</em>':''}</span><b>${t.c}/${t.n}</b></p><span class="n-bar"><i data-w="${t.r}" style="width:0"></i></span></div>`).join(''));
@@ -1475,7 +1477,7 @@ function startRun(n,segs,meta){R._lw=n;padWipe();OPEN=-1;SS={pid:'run',cat:'all'
 const ttl=()=>SS.meta?SS.meta.title:P(SS.pid).name;
 function goBack(){if(HI>1){LEAVE=1;history.back();return}if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.mp)return mockPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.note)return noteView(...SS.meta.note);if(SS&&SS.meta&&SS.meta.nl)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.star)return starPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.wp)return wrongPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.subj)return subj(SS.meta.subj);subjects()}
 const qbl=t=>esc(t).replace(/__(.+?)__/g,'<u>$1</u>').replace(/\[빈칸\]/g,'<span class="blk"></span>').replace(/&lt;(보기|자료|표|그림)&gt;/g,'<span style="white-space:nowrap">&lt;$1&gt;</span>');
-function qln(b){return b.split('\n').map(l=>{const m=l.match(/^((?:[ㄱㄴㄷㄹㅁ]\.)|(?:\([가-하A-Z0-9]\))|(?:[•])|(?:사례 ?\d+:)|(?:(?:갑|을|병|정|무|교사|학생|사회자|기자) ?:))\s*(.*)$/);return m?`<div class="qli"><b>${esc(m[1].replace(/^([갑을병정무]|교사|학생|사회자|기자) ?:$/,'$1'))}</b><span>${qbl(m[2])}</span></div>`:`<div>${qbl(l)}</div>`}).join('')}
+function qln(b){return b.split('\n').map(l=>{const m=l.match(/^((?:[ㄱㄴㄷㄹㅁ]\.)|(?:\([가-하A-Z0-9]\)(?!\s*[~,]|[에의은는을를와과]))|(?:[•])|(?:사례 ?\d+:)|(?:(?:갑|을|병|정|무|교사|학생|사회자|기자) ?:))\s*(.*)$/);return m?`<div class="qli"><b>${esc(m[1].replace(/^([갑을병정무]|교사|학생|사회자|기자) ?:$/,'$1'))}</b><span>${qbl(m[2])}</span></div>`:`<div>${qbl(l)}</div>`}).join('')}
 function tbH(t){return `<div class="qtw"><table class="qtb">${t.h?`<tr>${t.h.map(x=>`<th>${qbl(x)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map((x,i)=>i==0&&t.h?`<th>${qbl(x)}</th>`:`<td>${qbl(x)}</td>`).join('')}</tr>`).join('')}</table></div>`}
 // ---- 수학 그래프: 좌표 범위 xr·yr 안에 곡선 fs, 칠하기 fill, 점 pts, 선 ln ----
 function FG(o){const W=o.w||260,H=o.h||200,P=16,[x0,x1]=o.xr||[-3,3],[y0,y1]=o.yr||[-3,3],X=x=>P+(x-x0)/(x1-x0)*(W-2*P),Y=y=>H-P-(y-y0)/(y1-y0)*(H-2*P);
@@ -1624,7 +1626,7 @@ function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.res
  const nt=W?`맞힌 ${c}문제는 오답 완료로 표시했어요. 통계에는 들어가지 않아요.`:M.practice||rs.every(q=>SS.base&&SS.base[q.id])?'다시 푼 결과라서 통계에는 들어가지 않아요.':rs.some(q=>SS.base&&SS.base[q.id])?'전에 풀었던 문제는 처음 결과가 그대로 남아요.':'';
  const bk=M.mp?['모의고사 통계로',`mockPage('${M.subj}')`]:M.note?['필기로 돌아가기','noteView(...SS.meta.note)']:M.nl?['과목으로 돌아가기',`subj('${M.subj}')`]:M.star?['별표 문제로',`starPage('${M.subj}')`]:NEWS(M.subj)&&!M.wp?['과목으로 돌아가기',`subj('${M.subj}')`]:null;
  const st=[['정답률',pc,'%'],...(pts?[['맞힌 문제',c,'/'+rs.length]]:[]),['틀린 문제',wr.length,''],...(M.t0?[['걸린 시간',Math.max(1,Math.round((M.t1-M.t0)/60000)),'분']]:[])];
- const left=`<section class="n-l qrs"><small>${esc(ttl())} · ${labs.map(esc).join(', ')}</small><p class="qrn">${pts?`${sum(rs.filter(q=>SS.resp[q.id].ok))}<i>/${sum(rs)}점</i>`:`${c}<i>/${rs.length}</i>`}</p><h2>${pc>=90?'완벽에 가까워요!':pc>=70?'잘했어요!':pc>=50?'조금만 더 하면 돼요':'다시 한 번 풀어 봐요'}</h2><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${nt?`<p class="qnt">${nt}</p>`:''}<div class="qrb">${wr.length?'<button class="n-go" onclick="retryWrong()">틀린 문제만 다시</button>':''}${bk?`<button class="${wr.length?'qb2':'n-go'}" onclick="${bk[1]}">${bk[0]}</button>`:''}</div></section>`;
+ const left=`<section class="n-l qrs"><small>${esc(ttl())} · ${labs.map(esc).join(', ')}</small><p class="qrn">${pts?`${sum(rs.filter(q=>SS.resp[q.id].ok))}<i>/${sum(rs)}점</i>`:`${c}<i>/${rs.length}</i>`}</p><h2>${M.mock&&M.subj==HNG?hngLvT(sum(rs.filter(q=>SS.resp[q.id].ok))):pc>=90?'완벽에 가까워요!':pc>=70?'잘했어요!':pc>=50?'조금만 더 하면 돼요':'다시 한 번 풀어 봐요'}</h2><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${nt?`<p class="qnt">${nt}</p>`:''}<div class="qrb">${wr.length?'<button class="n-go" onclick="retryWrong()">틀린 문제만 다시</button>':''}${bk?`<button class="${wr.length?'qb2':'n-go'}" onclick="${bk[1]}">${bk[0]}</button>`:''}</div></section>`;
  let h=`<section><h3>영역별 정답률</h3><div class="qar">${gs.map(k=>{const t=tg[k];return `<div><p><b>${esc(k)}</b><em>${t.c}<i>/${t.n}</i></em></p><span class="n-bar"><i data-w="${Math.round(t.c/t.n*100)}" style="width:0"></i></span>${t.c<t.n&&TIPS[k]?`<small>${MX(esc(TIPS[k]))}</small>`:''}</div>`}).join('')}</div></section>`;
  if(wr.length)h+=`<section><h3>틀린 문제 해설</h3>${wr.map(q=>{const r=SS.resp[q.id],miss=q.t=='es'?q.pts.filter((p,k)=>!(r.chk||[])[k]):0;
   return `<article class="qwr"><div class="qt"><span>${esc(q.g||'')}</span>${starBtn(q.id)}</div>${qtx(q.q,q)}<dl class="qan"><div class="no"><dt>내 답</dt><dd>${r.blank?'안 풀었어요':MX(esc(ans(q,r,0)))}</dd></div><div class="ok"><dt>정답</dt><dd>${MX(esc(ans(q,r,1)))}</dd></div></dl><div class="qex">${miss?'<b>빠진 요소</b>\n'+miss.map(x=>'· '+esc(x)).join('\n'):exT(q)}</div>${SS.thm[q.id]||''}${q.t=='sh'&&!r.blank?`<button class="n-bt" onclick="ovr2('${q.id}')">내 답도 맞아요 (정답 처리)</button>`:''}</article>`}).join('')}</section>`;
@@ -1889,6 +1891,7 @@ function go2(r){
  if(!NICK)return home();
  if(!selOK()&&k!='sel')return pickSel();
  if(k=='subjects')return subjects();if(k=='all')return allSubs();
+ if(hngRoute(r)){if(!hngOn())return subjects();if(!hngReady()){if(!CURR)subjects();return hngGo(r)}if(k=='subj')return subj(HNG)}
  if(k=='pick'||k=='menu')return subj('독서와|작문');
  if(k=='sel')return pickSel();
  if(k=='subj'&&v&&SUBJ.flat().some(x=>x[0]==v))return subj(v);
