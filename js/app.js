@@ -931,12 +931,12 @@ function subAdminBody(){return adFrame(`<div class="ad-wt"><h2>받은 피드백<
 const AVC=['#8fb8ec','#9bd3ae','#f3c969','#f0a35e','#c9a7e8','#e9978f','#7fcfc6'];
 const avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 // 필기 PDF 받기 (관리자·보조 관리자 전용): 파일은 암호화되어 있고, 열쇠는 서버가 관리자/보조 관리자 키를 확인한 뒤에만 줌
-const PDFL=[[0,'한국지리탐구',5979496],[1,'현대사회와윤리',5554253],[2,'경제',4311956],[3,'정치',3791350],[4,'미적분',1984962],[5,'동아시아역사기행',5788007],[6,'역학과에너지',6111752],[7,'물질과에너지',4716697],[8,'세포와물질대사',3928022],[9,'행성우주과학',6061609]];
+const PDFV=1,PDFL=[[0,'한국지리탐구',5979496],[1,'현대사회와윤리',5554253],[2,'경제',4311956],[3,'정치',3791350],[4,'미적분',1984962],[5,'동아시아역사기행',5788007],[6,'역학과에너지',6111752],[7,'물질과에너지',4716697],[8,'세포와물질대사',3928022],[9,'행성우주과학',6061609]];
 function pdfPage(){if(!STAFF())return;show(nSub('필기 PDF 받기',`${PDFL.map(([i,n,z])=>`<div class="ad-pdf"><div><b>${esc(n)}</b><small>${(z/1048576).toFixed(1)}MB</small></div><button class="n-bt" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join('')}<p class="ad-note">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`,{cls:'ad-sub'}))}
 let PDK=null;
 async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x=>x[0]==i);if(!b||!it||b.disabled||!STAFF())return;b.disabled=true;b.textContent='받는 중…';
  try{if(!PDK){const {data,error}=await DB.rpc('staff_pdf_key',{p_key:SUBMODE?SK():AK()});if(error||!data)throw 1;PDK=Uint8Array.from(atob(data),c=>c.charCodeAt(0))}
-  const r=await fetch(`pdf/p${i}.bin?v=1`);if(!r.ok)throw 2;const u=new Uint8Array(await r.arrayBuffer());
+  const r=await fetch(`pdf/p${i}.bin?v=${PDFV}`);if(!r.ok)throw 2;const u=new Uint8Array(await r.arrayBuffer());
   const k=await crypto.subtle.importKey('raw',PDK,'AES-GCM',false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
   const url=URL.createObjectURL(new Blob([pt],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=it[1]+'_필기.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
