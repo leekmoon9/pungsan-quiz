@@ -276,7 +276,7 @@ const SUBJ=[[['독서와|작문','b',1],['영어','r'],['중국어|회화','t'],
 const SECN=['언어 영역','수리 영역','사회 영역','과학 영역'];
 const COMMON=['독서와|작문','영어','미적분'];
 // 한능검(js/hng.js): 과목 목록에 넣지 않고 따로 둔다. HNG_OPEN이 false면 관리자와 보조 관리자에게만 보인다
-const HNG='한능검',HNG_OPEN=false;
+const HNG='한능검',HNG_OPEN=true;
 const selOK=()=>Array.isArray(R._sel);
 let SELF=false;
 function selRe(){if(SELF&&CURR=='sel'&&selOK()){SELF=false;SELT=null;document.body.classList.remove('selg');subjects()}}
