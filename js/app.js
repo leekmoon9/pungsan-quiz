@@ -102,7 +102,6 @@ let LK=null,TBSW=0;const show=(h,k)=>{if(typeof h=='string'&&h.startsWith(ADMX))
 function appSkin(a){const W=LS(),q=s=>a.querySelector(s),mk=c=>{const d=document.createElement('div');d.className=c;return d};
  const grp=(par,sel)=>[...par.children].filter(x=>x.matches(sel)).map(h=>{const g=mk('sgp');h.before(g);let n=h;while(n&&(n===h||!n.matches(sel))){const nx=n.nextElementSibling;g.appendChild(n);n=nx}return g});
  const cols=(par,gs,n)=>{const c=mk('cols'),l=mk('cl'),r=mk('cl');c.append(l,r);gs.forEach((g,i)=>(i<n?l:r).appendChild(g));par.prepend(c)};
- a.querySelectorAll('.wd-card').forEach(c=>{if(/열려요/.test(c.textContent))c.classList.add('lkd')});
  if(q('.n-pg,.sz,.hero')||q('.rb'))return;
  const rsc=q(':scope>.rsc'),host=q(':scope>.shd,:scope>.pvh,:scope>.fbw>h2,:scope>h2');
  if(rsc){const g=mk('rgrid'),rb=mk('rb');rsc.before(g);g.append(rsc,rb);let n=g.nextSibling;while(n){const nx=n.nextSibling;rb.appendChild(n);n=nx}return}
