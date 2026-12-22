@@ -249,28 +249,7 @@ html body.beta #app{
  .cols.sl2,.rb>.cols:has(.slg){}
 }
 /* ---- 문제 ---- */
-html body.beta #app .qz{
- .tag{font-size:14px;color:var(--ns)}
- >.tag,.qpr{margin-left:60px!important}>.tag{text-align:left;margin-top:-4px!important}
- .qcd .qL,.qcd .q,.qcd .qst{text-align:left}
- .qpr{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ns)}.qpr b{color:var(--ni);font-size:17px;font-weight:800}.qpr .bar{flex:1;margin-left:8px}
- .qcd{border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
- .q,.qst{font-size:18px;font-weight:700;line-height:1.6;color:var(--ni)}
- .qbox{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
- .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:10px 14px;border:0!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--lift)!important;font-size:16px;font-weight:600;color:var(--ni);text-align:left}
- .opt>span:first-child,.opt span.on{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--flat);font-size:14px;font-weight:800;color:var(--ink2)}
- .opt.sel,.opt.on{box-shadow:inset 0 0 0 2px var(--ni)!important}
- .stb{color:#9a8e72}
- .pad{margin-top:8px;padding:12px 0 0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
- .pad .seg{background:#e6dfcf;border-radius:12px}.pad .seg button{border:0;background:none;color:var(--ink2);font-weight:700}.pad .seg button.on{background:#fff;color:var(--ni);box-shadow:0 1px 3px rgba(80,62,30,.2)}
- .pib{border:0!important;border-radius:11px!important;background:#fff!important;box-shadow:var(--lift)!important;color:var(--ni)}.pib.on{background:var(--ni)!important;color:#fff!important}
- .padnote,.phint{font-size:14px;color:var(--ns)}
- .pgrow{min-height:44px;border:0;border-radius:14px;background:#fff;box-shadow:var(--lift);font:inherit;font-weight:700;color:var(--ni)}
-}
-@media (orientation:portrait),(max-width:899px){
- html body.beta #app .qz>.card.qcd{position:relative;margin:14px -14px 0!important;padding:22px 14px 8px!important;box-shadow:0 100vh 0 100vh #fff!important;clip-path:inset(0 -100vw -200vh)}
- html body.beta #app .qz>.pad{position:relative;z-index:1}
-}
+
 /* ---- 로그인 (body.beta 없음) ---- */
 body #app .hero .hc{border:0!important;border-radius:24px!important;background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 2px 6px rgba(80,62,30,.08),0 18px 44px rgba(80,62,30,.18)!important}
 body #app .hero .hc .htit{font-weight:800;letter-spacing:-.02em;color:var(--ni)}
@@ -297,9 +276,9 @@ html body.beta #app .lh1s{border:0!important;margin:0!important;padding:0!import
 html body.beta #app .pg2>.card{border-radius:0!important}html body.beta #app .pg2{border-radius:18px;overflow:hidden}
 html body.beta #app .card.stg+.card{margin-top:12px!important;background:none!important}
 html body.beta #app .sv1g{display:block!important}html body.beta #app .sv1g>.svt{margin:0 0 12px!important}html body.beta #app .sv1g>.svp{margin-top:0!important}
-html body.beta #app .rsc .rsmsg{padding:0!important;margin-left:0!important}
+
 html body.beta #app .kcal .cd.on.td{background:#e3efe6!important}
-html body.beta #app .qz .tag{color:var(--ns)!important}
+
 html body.beta #app .rb .cols h3.sec:first-child{margin-top:0!important}
 
 html body.beta #app :is(.pvh,.shd),html body.beta #app>h2,html body.beta #app .fbw>h2{display:flex!important;align-items:center;justify-content:flex-start;min-height:56px;margin-bottom:0!important}
@@ -309,12 +288,11 @@ html body.beta #app .shd{transform:translateY(-12px)}html body.beta #app :is(.pv
 
 html body.beta #app .hb{border:0!important;background:#fff!important;box-shadow:var(--lift)!important}
 html body.beta #app .svp .svi{border:0!important;border-radius:18px;background:var(--flat)!important}html body.beta #app .sv1g>.svp.on,html body.beta #app .sv1g>.svt.on+.svp{margin-bottom:12px}html body.beta #app .svs b{color:var(--ni)!important}html body.beta #app .svp .svm{background:none!important;border-radius:0!important;padding:14px 0!important;border-bottom:1px solid #e2dac8!important}
-html body.beta #app .fb{border:0!important;border-radius:14px!important;background:none!important;padding:12px 0 0!important}html body.beta #app .rb .qcd .qbox{padding:4px 0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body.beta #app .fb{border:0!important;border-radius:14px!important;background:none!important;padding:12px 0 0!important}
 html body.beta #app .wdc{width:100%!important;max-width:none!important}html body.beta #app .wdc>div{flex:1 1 0!important}html body.beta #app .lrows+.rft{margin:12px 0 0!important}
 html body.beta .ctab::before{background:linear-gradient(transparent,#fff 45%)!important}
 @media (min-width:740px) and (orientation:landscape){html body.beta .ctab::before{display:none}}
 
-@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta #app .pad.pcl{border:0!important;border-radius:14px!important;background:#fff!important;box-shadow:var(--lift)!important}html body.beta #app .pad.pcl .pfo{background:none!important;box-shadow:none!important}}
 html body.beta #app .fbk button>i{flex:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;background:var(--fc)!important;color:var(--ni)!important}html body.beta #app .fbk button>i svg{width:18px!important;height:18px!important}
 
 /* 세로 흰 본문 시작은 위 모서리를 둥글게. 흰 부분을 아래로 늘리는 그림자를 28px 아래에서 시작시켜 위 모서리가 보이게 */
@@ -323,7 +301,7 @@ html body.beta #app .fbk button>i{flex:none!important;display:grid!important;pla
 }
 
 /* 가로 흰 종이: 뒤로가기 화면도 아래에 모눈이 보이게 */
-@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.beta #app .rb{min-height:calc(100vh - 140px)}html body.beta.beta #app .rgrid>.rb{min-height:0}}
+@media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta.beta #app .rb{min-height:calc(100vh - 140px)}}
 /* 피드백: 뒤로 버튼이 흰 판에 겹치지 않게 */
 
 /* 관리자 표식: 프로필 글자 위가 아니라 아이콘 오른쪽 위에 */
@@ -358,16 +336,6 @@ html body.beta #app .wd.wd-run{display:block;max-width:640px;margin:0 auto;paddi
  html body.beta #app :is(.hzw,.szb,.kb:not(:has(>.hz)),.rb,.qz>.card.qcd){clip-path:inset(0 0 -200vh round 26px 26px 0 0)!important}
 }}
 /* 가로 문제 풀이: 카드 배경이 없는데 이전/다음 줄만 카드색 상자로 남던 것을 책상색으로 */
-@media (min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1){html body.beta #app .qz.pz .qcd .row{background:var(--bg)}}
+
 /* 가로 문제 풀이: 문제와 선지를 각각 흰 박스로 묶는다(박스 안의 선지는 옅은 바탕, 선택·정오 표시는 그대로) */
-@media (min-width:860px) and (min-height:600px) and (min-aspect-ratio:1/1){
- html body.beta #app .qz.pz>.card.qcd{padding:0!important;column-gap:16px!important;align-items:stretch!important}
- html body.beta #app .qz.pz .qcd>.qR{display:block}
- html body.beta #app .qz.pz .qcd>:is(.qL,.qR){box-sizing:border-box;min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:22px;background:#fff}
- html body.beta #app .qz.pz:not(:has(.pad.pcl)) .qcd>.qL{margin-bottom:14px}
- html body.beta #app .qz.pz .qcd>.qL{position:relative}
- html body.beta #app .qz.pz .qcd>.qL .stb{top:12px;right:12px}
- html body.beta #app .qz.pz .qcd>.qR .opt:not(.sel):not(.right):not(.wrong){background:var(--flat)!important;box-shadow:none!important}
- html body.beta #app .qz.pz .qcd>.qR .row{background:#fff;margin-bottom:-12px}
-}
 
