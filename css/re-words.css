@@ -1,6 +1,6 @@
 /* 새 디자인: 단어 (바탕은 re.css). 새 클래스는 wo- */
 .n-pg [lang="zh-CN"]:is(h2,.wo-gz,.wo-hz,.wo-big,.wo-opt,.wo-pair,strong){font-family:'Noto Serif SC','Songti SC',serif}
-body.wdses #bk,body.wdses #xmw,body.wdses #wsk{display:none!important}
+body.wdses #bk,body.wdses #wsk{display:none!important}
 /* 도장 */
 .wo-seal{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;background:#c2382d;color:#fff;transform:rotate(-7deg);font:700 14px/1.12 'Noto Serif SC',serif;letter-spacing:0;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
 .wo-seal.no{background:#fff;box-shadow:inset 0 0 0 2px #e7b7b2;color:#a2534c}

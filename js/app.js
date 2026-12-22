@@ -185,8 +185,10 @@ let BDF=0,MGF=0,KNV=null;
 const TABF={home:()=>subjects(),noti:()=>board(),lb:()=>leader(),st:()=>allStats(),pf:()=>profile()};
 const KHTML={home:()=>homeHTML(),noti:()=>boardHTML(),lb:()=>leaderHTML(),st:()=>statsHTML(),pf:()=>pfHTML()};
 // 넘어갈 화면을 미리 그려 둠 (전환 중에도 다음 화면이 보이게)
-const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6']],thNow=()=>{const v=(NICK&&R._th)||ls('th');return THS.some(x=>x[0]==v)?v:'navy'};
-function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2]}
+const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6'],['xmas','크리스마스','#dfe9e8'],['ny','새해','#e1e2ef']],thNow=()=>{const v=(NICK&&R._th)||ls('th');return THS.some(x=>x[0]==v)?v:'navy'};
+function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2];if(window.snowUp)snowUp()}
+// 테마 고르기: 실제 홈 화면 그림을 보고 고른다. 누르면 바로 바뀜
+function themePage(){const n=thNow(),w=LS()?'l':'p';show(nSub('테마',`<div class="tm-g">${THS.map(([k,t])=>`<button class="${k==n?'on':''}" aria-pressed="${k==n}" onclick="thSet('${k}');themePage()"><span><img src="img/jn/${w}-th-${k}.webp" alt="" ${w=='l'?'width="1180" height="740"':'width="585" height="1266"'}>${k==n?`<i>${NI(NP.ck,20,3)}</i>`:''}</span><b>${t}</b></button>`).join('')}</div>${n=='xmas'?`<div class="tm-sn">${pfTog('눈 내리기',xsOn(),'xsToggle();themePage()')}</div>`:''}`,{cls:'tm-pg'}),'theme')}
 // 필기 보는 방식: 1 쭉 내려 읽기(기본) 2 한 장씩 넘기기 3 교과서와 나란히
 const NMS=[[1,'쭉 내려 읽기'],[2,'한 장씩 넘기기'],[3,'교과서와 나란히']],nmNow=()=>{const v=+R._nm;return v==2||v==3?v:1};
 function thSet(v){ls('th',v);if(NICK){R._th=v;save()}thApply(v)}
@@ -278,8 +280,9 @@ const SC={y:'#f2cf6b',b:'#8fb8ec',r:'#ee9a9a',t:'#93d3d8',j:'#c9b6ec',g:'#9bd3ae
 const HW_TITLE='<svg viewBox="-12 -8 484 116" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="translate(0 0)" d="M24 12H76 M38 13C37.5 20 37 26 36 33 M62 13C62.5 20 63 26 64 33 M18 33H82 M10 49H90 M50 49V62 M32 81 A18 13 0 1 0 68 81 A18 13 0 1 0 32 81Z"/><path transform="translate(108 0)" d="M36 8C36 26 26 40 12 50 M31 27C38 36 46 42 55 47 M74 4V62 M74 32H90 M22 64V80Q22 89 31 89H86"/><path transform="translate(246 0)" d="M28 5.5L40 8.5 M12 20H54 M19 40 A14 11 0 1 0 47 40 A14 11 0 1 0 19 40Z M74 2V60 M74 30H90 M16 70H70Q79 70 79 80C79 88 75 95 69 100"/><path transform="translate(354 0)" d="M50 4C50 18 38 30 22 37 M49 18C56 27 64 32 78 37 M6 50H94 M26 62V88Q26 95 33 95H67Q74 95 74 88V62 M26 77H74"/></svg>';
 // 홈: 내 과목(공통+선택) · 다른 과목 · 전체
 const FLP='M12 3.2C13.2 6.4 20 8.6 20 14.6A8 8 0 0 1 4 14.6C4 11.4 5.7 9.3 7.6 8.1 7.8 9.9 8.7 10.9 9.9 11 9.5 8.2 10.4 5.4 12 3.2z',FLI='M12 8.6C14.3 10.6 17.6 12 17.6 15.7A5.6 5.6 0 0 1 6.4 15.7C6.4 12.8 9 11 12 8.6z';
-function flameSVG(n,on){const t=n>99?'99+':String(n),L=t.length,fs=L>2?6.6:L>1?8.6:10,y=15.9+fs*.36,c=on?['#ef5a3c','#ff8a5c','#fff','']:['#d8d0c2','#e4ddd0','#fff',' stroke="#b3a896" stroke-width="1.3" paint-order="stroke" stroke-linejoin="round"'];
- return `<svg viewBox="2.6 2.2 18.8 21.4" aria-hidden="true"><path d="${FLP}" fill="${c[0]}" stroke="${c[0]}" stroke-width="1.4" stroke-linejoin="round"/><path d="${FLI}" fill="${c[1]}"/>${on?'<circle cx="18.8" cy="5.4" r="1" fill="#f9df99"/><circle cx="4.4" cy="7.2" r=".7" fill="#f9df99"/>':''}<text x="12" y="${y}" text-anchor="middle" font-size="${fs}" font-family="'Jua',sans-serif" fill="${c[2]}"${c[3]}>${t}</text></svg>`}
+// 연속 학습 불꽃: 오늘 공부했으면 타오르고, 아직이면 회색으로 꺼져 있음
+function flameSVG(n,on){const t=n>99?'99+':String(n),fs=t.length>2?9.5:t.length>1?12.5:14.5;
+ return `<svg class="flm${on?' on':''}" viewBox="0 0 32 37" aria-hidden="true"><defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa63f"/><stop offset=".55" stop-color="#fb6328"/><stop offset="1" stop-color="#e8391f"/></linearGradient><linearGradient id="fli" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd35c"/><stop offset="1" stop-color="#ff9a35"/></linearGradient></defs><path class="f1" fill="${on?'url(#flg)':'#b9bec9'}" d="M17.500 1C18.500 7 26 10.500 28.700 17.500C32 27 26 36 16 36C6 36 .5 27.500 3.300 19C4.400 15.700 6.800 13.800 7.600 10C10 11.400 11.200 13.200 11.600 15.500C15 12.500 17.600 7.500 17.500 1Z"/><path class="f2" fill="${on?'url(#fli)':'#d3d7df'}" d="M16.800 14.500C17.500 18.500 24.500 21 24.500 27.500C24.500 32.300 20.800 34.700 16 34.700C11.200 34.700 7.500 32.300 7.500 27.500C7.500 24 10 22.500 10.900 19.800C12.300 20.500 13 21.300 13.400 22.300C15.400 20.500 16.800 18 16.800 14.500Z"/><text x="16" y="${(26.500+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="900" letter-spacing="-.4" fill="#fff" stroke="${on?'#cf3414':'#7b8190'}" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${t}</text></svg>`}
 const dayOK=k=>((R._t||{})[k]||0)>=300||((R._lbq||{})[k]||0)>0;
 function streakN(){let n=0;const d=new Date();if(!dayOK(dkey(d)))d.setDate(d.getDate()-1);while(dayOK(dkey(d))){n++;d.setDate(d.getDate()-1);if(n>999)break}return n}
 function lastRun(){const d=new Date();let g=0;while(!dayOK(dkey(d))&&g<400){d.setDate(d.getDate()-1);g++}if(g>=400)return {n:0};const e=new Date(d);let n=0;while(dayOK(dkey(d))&&n<999){n++;d.setDate(d.getDate()-1)}return {n,e}}
@@ -302,7 +305,6 @@ const GTXT=(t,sw)=>{let x=0,out='';for(const c of t){const g=GLY[c];if(!g)contin
 
 const DD_EX='2026-12-07',DD_END='2026-12-11',DD_NAME='기말고사';
 // ===== 가로 화면 하단 장식 (가로 화면에서만 보여요) =====
-const XM_SLOT=[[50,38],[38,56],[62,54],[28,76],[50,74],[72,76],[20,98],[40,96],[60,98],[80,96],[30,118],[52,116],[74,118],[88,118]],XM_COL=['#e8493d','#f3cf5a','#5b8fcf','#fff','#e98ab0'];
 // ===== 풍산 공동 트리: 모두의 공부 시간이 장식이 돼요 (지금은 관리자 기기에서만 보여요) =====
 const TR_FROM='2026-11-29',TR_TO='2026-12-25',TR_UNIT=10800,TR_LV=[0,5,15,30,55,85,120,160],TR_NM=['씨앗 트리','새싹 트리','작은 트리','튼튼한 트리','반짝 트리','큰 트리','눈꽃 트리','풍산 트리'];
 // 트리 이벤트는 크리스마스 테마가 켜져 있고 TR_TO 날짜까지만 보임
@@ -355,15 +357,7 @@ function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),lo
  <h3>함께 키운 사람</h3>${top.length?`<ol class="tr-w">${top.map((x,i)=>`<li${x.nick==NICK?' class="me"':''}><em>${i+1}</em><b>${esc(x.nick)}</b><span class="n-bar"><i style="width:${Math.max(6,Math.round(x.n/mx*100))}%"></i></span><span>${fmtT(x.n)}</span></li>`).join('')}</ol>`:`<p class="tr-e">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 공부 기록이 없어요.'}</p>`}<p class="tr-f">모두의 공부가 3시간 쌓일 때마다 장식이 하나씩 달려요.</p>`;
  return nSub('풍산 트리',body,{cls:'tr-pg',left})}
 async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')show(treeHTML())}
-function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 3시간마다 장식이 하나씩 달려요.</p><span class="xtcd">트리 보러 가기</span></div>`}
-function trTree(){return `<div class="wonly wx"><button class="card xtr" onclick="treePage()">${trMini()}</button></div>`}
-function trTreeUp(){treeLoad().then(()=>{const b=document.querySelector('.wx .xtr');if(b)b.innerHTML=trMini()})}
 function trBtn(){const b=document.body;b.classList.toggle('beta',!!NICK);let t=document.getElementById('xtb');if(!NICK||!trOn()){if(t)t.remove();return}if(!t){t=document.createElement('button');t.id='xtb';t.setAttribute('aria-label','풍산 트리');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="4" fill="#2c7a55"/><ellipse cx="12" cy="12" rx="6.2" ry="3.8" fill="#3a9068"/><ellipse cx="12" cy="7.6" rx="4.2" ry="3.2" fill="#2c7a55"/><rect x="10.6" y="19.6" width="2.8" height="2.6" rx="1" fill="#8a5a3a"/><path d="M12 1.2l1 2 2.2.3-1.6 1.5.4 2.2L12 6.2 10 7.2l.4-2.2L8.8 3.5l2.2-.3z" fill="#f6c928"/><circle cx="9.5" cy="13" r="1" fill="#e8493d"/><circle cx="14.6" cy="16" r="1" fill="#f3cf5a"/><circle cx="8.6" cy="17.4" r="1" fill="#5b8fcf"/></svg>';t.onclick=()=>treePage();document.body.appendChild(t)}}
-const XM_RACE=n=>n;
-function xmRace(c,L){if(!L||!L.length)return '';const mx=L[0].n||1;return `<div class="wonly wl"><h3 class="sec">산타 썰매 레이스</h3><div class="card slr">${L.slice(0,5).map(x=>`<div class="ln${x.nick==NICK?' me':''}"><b>${esc(x.nick)}</b><s style="--p:${Math.round(x.n/mx*100)}"><u>🛷</u></s><i>🎁</i></div>`).join('')}</div></div>`}
-const XM_SAY=['오늘 한 문제가 내일의 선물이 돼요 🎁','눈이 쌓이듯, 공부도 조금씩 쌓여요 ❄️','따뜻한 차 한 잔 마시고 한 단원만 더!','산타도 하루에 한 집씩 돌았어요','지금 풀고 있는 문제가 시험에서 반가운 얼굴이 될 거예요','쉬는 시간도 공부의 일부예요 ☕','완벽하지 않아도 괜찮아요, 오늘도 한 걸음','반짝이는 전구처럼 꾸준히 켜 두기 ✨','틀린 문제는 가장 좋은 선물 포장지예요','오늘의 나에게 칭찬 한 번 🎄','한 번 더 보면 기억이 훨씬 단단해져요','시험 끝나면 눈사람부터 만들러 가요 ⛄'];
-function xmSay(){const d=new Date(),k=(d.getMonth()*31+d.getDate())%XM_SAY.length;return `<div class="wonly wc"><div class="card chr"><i>🎅</i><p>${XM_SAY[k]}</p></div></div>`}
-function wxHTML(){try{if(!trOn())return '';setTimeout(trTreeUp,0);return trTree()}catch(e){return ''}}
 const sNm=n=>esc(n.split('|').join(' '));
 // 학년별 홈: 기본은 내 학년(R._grade), 로고 옆 학년 버튼으로 다른 학년 홈 보기. 지금 과목이 있는 건 2학년뿐
 let VG=0;const myG=()=>+R._grade||2,vg=()=>VG||myG(),GSUB={1:['통합사회','통합과학'],3:[]};
@@ -379,15 +373,23 @@ const sjTile=n=>{const ok=hasC(n)||STAFF()&&CUR[n],p=ok?lhData(n).prog:0;return 
 const sjGrid=L=>`<div class="n-g">${L.map(sjTile).join('')}</div>`;
 function gradePH(G){const L=GSUB[G]||[];return `<div class="n-hero n-soon"><h2>${G}학년 과목은 준비하고 있어요</h2>${G==myG()?'<button class="n-go" onclick="gSet(2)">2학년 과목 둘러보기</button>':`<button class="n-go" onclick="gSet(${myG()})">내 학년으로 돌아가기</button>`}</div><section class="n-sh"><h3>${G}학년 과목</h3>${L.length?`<div class="n-g">${L.map(n=>`<div class="n-sj off"><span class="n-nc" aria-hidden="true">${esc(n)}</span><b>${esc(n)}</b><span class="n-pr"><em>준비 중</em></span></div>`).join('')}</div>`:''}</section>`}
 const homeTop=()=>{const D=dayOK(dkey()),n=streakN();let u=0;try{u=unread()+(POSTS||[]).filter(pNew).length}catch(e){}
- return `<header class="n-hd n-home"><h1 class="n-logo" aria-label="풍산 학습">${HW_TITLE}</h1>${gSelHTML()}<div class="n-r"><button class="n-fl${D?'':' off'}" aria-label="연속 학습 ${n}일" onclick="stkTog(this)">${NI(NP.fl,20)}<b>${n}</b></button><button class="n-ib mlb" aria-label="소식" onclick="board()">${NI(NP.bell)}<span class="mlc"${u?'':' hidden'}>${u>9?'9+':u}</span></button><button class="n-ib" aria-label="피드백 보내기" onclick="fbForm(0)">${NI(NP.chat)}</button></div></header>`};
+ return `<header class="n-hd n-home"><h1 class="n-logo" aria-label="풍산 학습">${HW_TITLE}</h1>${gSelHTML()}<div class="n-r"><button class="n-fl${D?'':' off'}" aria-label="연속 학습 ${n}일" onclick="stkTog(this)">${flameSVG(n,D)}</button><button class="n-ib mlb" aria-label="소식" onclick="board()">${NI(NP.bell)}<span class="mlc"${u?'':' hidden'}>${u>9?'9+':u}</span></button><button class="n-ib" aria-label="피드백 보내기" onclick="fbForm(0)">${NI(NP.chat)}</button></div></header>`};
 function mySubs(){const ALL=SUBJ.flat().map(x=>x[0]),SEL=myG()!==2?ALL.filter(x=>!COMMON.includes(x)):Array.isArray(R._sel)?R._sel:[];return [...ALL.filter(x=>COMMON.includes(x)),...ALL.filter(x=>SEL.includes(x))]}
 // 전체 과목: 따로 된 화면이라 뒤로가기로 홈에 돌아온다
 function allSubs(){show(nSub('전체 과목',SUBJ.map((r,i)=>`<div class="n-sec"><h3>${SECN[i]}</h3>${sjGrid(r.map(x=>x[0]))}</div>`).join(''),{cls:'n-all'}),'all');animBars()}
-function homeHTML(){const ALL=SUBJ.flat().map(x=>x[0]);
+// 큰 표지: 최근에 공부한 순서로 둥글게 이어짐. 옆 표지를 누르면 가운데로 오고, 가운데 표지를 누르면 그 과목으로 간다
+let FANN='',FANW=null,FANT=0;
+const fanL=()=>{const ALL=SUBJ.flat().map(x=>x[0]),r=[...new Set([R._lw,...Object.keys(R._ln||{}).reverse(),...mySubs()].filter(x=>x&&CUR[x]&&ALL.includes(x)&&(hasC(x)||STAFF())))];return r.length>2?[r[0],...r.slice(2),r[1]]:r};
+const fanC=L=>{if(FANW!==(NICK+R._lw)){FANW=NICK+R._lw;FANN=''}return Math.max(0,L.indexOf(FANN))};
+const fanK=(i,L)=>{const n=L.length,d=(i-fanC(L)+n)%n;return d==0?'n-cm':d==n-1?'n-cl':d==1?'n-cr':d<n/2?'n-cx r':'n-cx l'};
+const capHTML=n=>{const c=lhCta(n,lhData(n)),dd=dkey()<=DD_EX?Math.round((new Date(DD_EX)-new Date(dkey()))/864e5):-1;return `${dd>=0?`<small>${DD_NAME} ${dd?'D-'+dd:'D-DAY'}</small>`:''}<h2>${esc(c[1])}</h2><button class="n-go" onclick="${c[2]}">${c[0]}${NI(NP.ar,20,2.3)}</button>`};
+function fanTap(b,i){const L=fanL(),n=L[i];if(!n||Date.now()-FANT<320)return;if(b.classList.contains('n-cm'))return subj(n);
+ FANT=Date.now();FANN=n;KV++;b.parentNode.querySelectorAll('.n-cv').forEach((e,j)=>{e.className='n-cv '+fanK(j,L)});
+ const c=b.closest('.n-hero').querySelector('.n-cap');c.innerHTML=capHTML(n);c.classList.remove('nx');void c.offsetWidth;c.classList.add('nx')}
+function homeHTML(){
  if(vg()!==2)return kPage('home',homeTop(),gradePH(vg()));
- const my=mySubs(),ok=x=>x&&CUR[x]&&ALL.includes(x)&&(hasC(x)||STAFF()),rec=[...new Set([R._lw,...Object.keys(R._ln||{}).reverse(),...my].filter(ok))],n=rec[0],c=n&&lhCta(n,lhData(n)),dd=dkey()<=DD_EX?Math.round((new Date(DD_EX)-new Date(dkey()))/864e5):-1;
- const side=(x,k)=>x?`<button class="n-c${k}" onclick="${sjGo(x)}" aria-label="${sNm(x)}">${cvI(x)}</button>`:'';
- return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${side(rec[1],'l')}${side(rec[2],'r')}<button class="n-cm" onclick="${sjGo(n)}" aria-label="${sNm(n)}">${cvI(n)}</button></div>`:''}${c?`<div class="n-cap">${dd>=0?`<small>${DD_NAME} ${dd?'D-'+dd:'D-DAY'}</small>`:''}<h2>${esc(c[1])}</h2><button class="n-go" onclick="${c[2]}">${c[0]}${NI(NP.ar,20,2.3)}</button></div>`:''}</div><section class="n-sh"><h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>${sjGrid(my)}${wxHTML()}</section>`)}
+ const my=mySubs(),L=fanL(),n=L[fanC(L)];
+ return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${L.map((x,i)=>`<button class="n-cv ${fanK(i,L)}" onclick="fanTap(this,${i})" aria-label="${sNm(x)}">${cvI(x)}</button>`).join('')}</div><div class="n-cap">${capHTML(n)}</div>`:''}</div><section class="n-sh"><h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>${sjGrid(my)}</section>`)}
 // 연속 학습: 홈 위쪽 불꽃을 누르면 이번 주가 나옴
 function stkTog(b){const o=document.getElementById('stkp');if(o){o.remove();return}
  const now=new Date(),td=dayOK(dkey()),yd=new Date(now);yd.setDate(now.getDate()-1);const pend=!td&&dayOK(dkey(yd)),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -395,9 +397,9 @@ function stkTog(b){const o=document.getElementById('stkp');if(o){o.remove();retu
  const d=document.createElement('div');d.id='stkp';d.setAttribute('role','dialog');d.setAttribute('aria-label','이번 주 연속 학습');d.innerHTML=`<div class="h">${flameSVG(streakN(),td)}<b>${td?streakN()+'일 연속 학습':esc(stkMsg(pend?STK_KEEP:STK_GO))}</b></div><div class="w">${w}</div>`;document.body.appendChild(d);
  const r=b.getBoundingClientRect(),W=d.offsetWidth,L=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W*.6));d.style.left=L+'px';d.style.top=r.bottom+10+'px';d.style.setProperty('--ax',r.left+r.width/2-L+'px');
  const f=e=>{if(e.type=='pointerdown'&&e.target.closest('#stkp,.n-fl'))return;document.removeEventListener('pointerdown',f,true);removeEventListener('scroll',f);d.remove()};setTimeout(()=>{document.addEventListener('pointerdown',f,true);addEventListener('scroll',f,{passive:true})},0)}
-function stkSync(){const b=document.querySelector('#app:not(.kpv) .n-fl');if(b){b.classList.toggle('off',!dayOK(dkey()));b.querySelector('b').textContent=streakN()}}
+function stkSync(){const b=document.querySelector('#app:not(.kpv) .n-fl');if(b)b.innerHTML=flameSVG(streakN(),dayOK(dkey()))}
 // 홈 화면 모양 고르기: 처음 가입할 때 한 번, 그 뒤에는 프로필에서
-function subjects(){if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome();gradeGate()}
+function subjects(){if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;if(NICK&&window.xtOld&&xtOld())thSet('xmas');else thApply();show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome();gradeGate()}
 let FBF=0;
 let FBK='';
 function fbForm(f){FBF=f;FBK='';const on=DB&&CANW!==false;
@@ -1651,7 +1653,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v290';
+const APPV='v291';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1668,9 +1670,8 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  const sel=Array.isArray(R._sel)?R._sel:null;
  const bk=c=>`<section class="pf-bk ${c}"><h3>선택과목</h3><button class="n-bt" onclick="pickSel()">바꾸기</button>${sel&&sel.length?`<div>${sel.map(n=>COVER[n]?`<img src="${COVER[n]}" alt="${esc(sNm(n))}">`:`<span>${esc(sNm(n))}</span>`).join('')}</div>`:`<p>${sel?'없음':'아직 안 골랐어요'}</p>`}</section>`;
  const th=thNow(),nv=nmNow(),ns=notiState();
- const rows=`<div class="pf-gp"><div class="pf-rw"><span>앱 색</span><b>${THS.find(x=>x[0]==th)[1]}</b><div class="pf-sws">${THS.map(x=>`<button class="pf-c-${x[0]}${x[0]==th?' on':''}" aria-label="${x[1]}" aria-pressed="${x[0]==th}" onclick="thSet('${x[0]}');profile()">${x[0]==th?NI(NP.ck,20,3):''}</button>`).join('')}</div></div>
-<div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['쭉','한 장씩','나란히'][i]}</button>`).join('')}</div></div>
-${pfTog('크리스마스 테마',xtOn(),'xtToggle()')}${xtOn()?pfTog('눈 내리기',xsOn(),'xsToggle()'):''}</div>
+ const rows=`<div class="pf-gp"><div class="pf-rw"><span>테마</span><b>${THS.find(x=>x[0]==th)[1]}</b><button class="n-bt" onclick="themePage()">바꾸기</button></div>
+<div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['쭉','한 장씩','나란히'][i]}</button>`).join('')}</div></div></div>
 <div class="pf-gp"><div class="pf-rw"><span>닉네임</span><b>${esc(NICK)}</b>${fix?`<small>${SUBMODE?'':'관리자 '}고정</small>`:'<button class="n-bt" onclick="pfNick()">변경</button>'}</div>
 ${fix?'':`<div class="pf-rw"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="n-bt" onclick="pfSee()">보기</button><button class="n-bt" onclick="pfPin()">변경</button></div>
 <div class="pf-rw"><span>학교·학년</span><b>${esc((sc.replace('고등학교','고')+' '+gr).trim()||'안 정함')}</b><button class="n-bt" onclick="pfGrade()">변경</button></div>`}</div>
@@ -1708,7 +1709,7 @@ let CURR='',GUARD=false;
 const TBI={home:'<path d="M4 10.5 12 4l8 6.500V20h-5.500v-5.500h-5V20H4z"/>',noti:'<rect x="4" y="7" width="12.500" height="13" rx="2.500"/><path d="M8 4h9a3 3 0 0 1 3 3v9M7.500 12h5.500M7.500 15.500h3.500"/>',lb:'<path d="M8 4h8v5.500a4 4 0 0 1-8 0zM8 6H4.800c0 2.800 1.200 4.300 3.400 4.500M16 6h3.200c0 2.800-1.200 4.300-3.400 4.500M12 13.500V17M8.500 20h7"/>',st:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',pf:'<circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.6-3.900 3.500-6 7.200-6s6.600 2.100 7.200 6"/>'};
 const TBG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5c2.7-1 5.3-1 8 .8 2.7-1.8 5.3-1.8 8-.8V19c-2.7-1-5.3-1-8 .8-2.7-1.8-5.3-1.8-8-.8z"/><path d="M12 6.3v13.5"/></svg>';
 const TBR=['subjects','board','leader','stats','profile'];
-function tbKey(){const r=CURR||'';if(/^(board|inbox)/.test(r))return 'noti';if(/^leader/.test(r))return 'lb';if(/^stats/.test(r))return 'st';if(/^(profile|admin|fb)/.test(r))return 'pf';return 'home'}
+function tbKey(){const r=CURR||'';if(/^(board|inbox)/.test(r))return 'noti';if(/^leader/.test(r))return 'lb';if(/^stats/.test(r))return 'st';if(/^(profile|theme|admin|fb)/.test(r))return 'pf';return 'home'}
 const TBK=['home','noti','lb','st','pf'],TBL={home:'학습',noti:'소식',lb:'리더보드',st:'통계',pf:'프로필'};
 const RDM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 let TBDIR=0,TBDRAG=null,TBNOCLK=0;
@@ -1842,7 +1843,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(!r)return null;if(k=='subjects')return null;
  if(k=='tong')return 'subj/영어';if(k=='prob'||k=='notes')return 'subj/'+v;if(k=='note'){const ps=v.split('/');ps.pop();ps.pop();return 'subj/'+ps.join('/')}
  if(k=='sel')return Array.isArray(R._sel)?'subjects':null;
-  if(k=='pdf')return 'admin';
+  if(k=='theme')return 'profile';if(k=='pdf')return 'admin';
  if(k=='all'||k=='leader'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
@@ -1870,7 +1871,7 @@ function go2(r){
  if(k=='note'){const ps=v.split('/'),kk=ps.pop(),uu=ps.pop(),nn=ps.join('/');if(NEWS(nn))return noteView(nn,+uu,+kk)}
  if(k=='inbox')return v?msgOpen(+v):inbox();
  if(k=='board')return v?postView(+v):board();if(k=='leader')return leader();
- if(k=='pdf'&&STAFF())return pdfPage();
+ if(k=='theme')return themePage();if(k=='pdf'&&STAFF())return pdfPage();
  if(k=='admin'&&v=='m'&&OWNER)return admFriends();
  if(k=='admin'&&/^w(\/\d+)?$/.test(v)&&OWNER)return postForm(+v.split('/')[1]||0);
  if(k=='admin'&&v=='n'&&OWNER)return noticeForm();
@@ -1899,7 +1900,7 @@ window.addEventListener('popstate',e=>{if(location.hash=='#admin')return;const s
 const H=(f,mk)=>function(...a){setR(mk(...a));return f.apply(this,a)};
 home=H(home,()=>'');allSubs=H(allSubs,()=>'all');subjects=H(subjects,()=>'subjects');
 tongPage=H(tongPage,(k,id)=>'tong/'+k+'/'+id);subj=H(subj,n=>'subj/'+n);noteView=H(noteView,(n,u,k)=>'note/'+n+'/'+u+'/'+k);board=H(board,()=>'board');leader=H(leader,()=>'leader');postView=H(postView,id=>'board/'+id);postForm=H(postForm,id=>'admin/w'+(id?'/'+id:''));pickSel=H(pickSel,()=>'sel');msgOpen=H(msgOpen,id=>'inbox/'+id);noticeForm=H(noticeForm,()=>'admin/n');delPage=H(delPage,()=>'admin/d');allStats=H(allStats,()=>'stats');fbForm=H(fbForm,f=>'fb/'+(f||0));
-adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');selView=H(selView,()=>'admin/sel');anaPage=H(anaPage,()=>'admin/a');fbCopyShow=H(fbCopyShow,()=>'admin/c');treePage=H(treePage,()=>'tree');
+adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');themePage=H(themePage,()=>'theme');selView=H(selView,()=>'admin/sel');anaPage=H(anaPage,()=>'admin/a');fbCopyShow=H(fbCopyShow,()=>'admin/c');treePage=H(treePage,()=>'tree');
 admFriends=H(admFriends,()=>'admin/m');
 wrongPage=H(wrongPage,n=>'wrong/'+n);starPage=H(starPage,n=>'star/'+n);mockPage=H(mockPage,n=>'mock/'+n);vocabPage=H(vocabPage,(n,i)=>'voc/'+n+(i==null?'':'/'+i));profile=H(profile,()=>'profile');pfShow=H(pfShow,()=>'profile/pw');pfNick=H(pfNick,()=>'profile/nick');pfPin=H(pfPin,()=>'profile/pin');
 quiz=(f=>function(){setR('quiz');const x=f.apply(this,arguments);saveSS();return x})(quiz);

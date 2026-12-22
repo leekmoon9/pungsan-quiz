@@ -3,7 +3,6 @@ html:has(body.beta){scrollbar-width:none}
 html:has(body.beta)::-webkit-scrollbar,body.beta::-webkit-scrollbar{display:none;width:0;height:0}
 /* 태블릿 가로 · 노트북 전용 배치 (폭 900px 이상 · 가로 화면 · 높이 600px 이상) */
 
-.wonly{display:none}
 .ar{display:contents}
 
 .ppl>.pplx{grid-column:1/-1;justify-content:center;font-weight:800;color:var(--mut)}
@@ -36,10 +35,7 @@ body.beta.tbon #app .ar>h3.sec{margin:6px 0 10px!important}
 /* 프로필 탭의 관리자 배지가 글자를 가리지 않게 */
 
 /* 하단 여백: 탭마다 장식 위젯 */
-body.beta.tbon #app .wonly{display:block}
 body.beta.tbon #app .wx{margin-top:34px}
-body.beta.tbon #app .xtr{display:flex;align-items:center;gap:26px;padding:20px 30px;margin:0;max-width:600px;background:linear-gradient(135deg,#fffdf8,#eef5ef)}
-body.beta.tbon #app .xtr svg{flex:none;width:118px;height:177px;filter:drop-shadow(0 6px 8px rgba(40,90,60,.18))}
 body.beta.tbon #app .xtt h3{margin:0 0 4px;font-size:15px;color:var(--mut)}
 body.beta.tbon #app .xtt b{font-size:36px;line-height:1.1;color:#c8423b}
 body.beta.tbon #app .xtt b small{font-size:15px;color:var(--mut);font-weight:700}
@@ -48,17 +44,7 @@ body.beta.tbon #app .xtt p em{font-style:normal;font-weight:800;color:var(--tx)}
 body.beta.tbon #app .xtcd{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde4dc;border:1.5px solid #f0a798;color:#e8493d;font-weight:800;font-size:13.5px}
 body.beta.tbon #app .wl{margin-top:22px}
 body.beta.tbon #app .wl .sec{margin-top:0!important}
-body.beta.tbon #app .slr{padding:14px 18px;margin:0;display:grid;gap:10px}
-body.beta.tbon #app .slr .ln{display:grid;grid-template-columns:78px minmax(0,1fr) 24px;align-items:center;gap:10px}
-body.beta.tbon #app .slr .ln b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.beta.tbon #app .slr .ln.me b{color:#c8423b}
-body.beta.tbon #app .slr s{position:relative;display:block;height:30px;text-decoration:none;border-bottom:2.5px dashed #c9d6e6}
-body.beta.tbon #app .slr u{position:absolute;bottom:0;left:calc((100% - 26px)*var(--p)/100);font-size:22px;line-height:1;text-decoration:none;transition:left .6s cubic-bezier(.3,1.2,.4,1)}
-body.beta.tbon #app .slr i{font-style:normal;font-size:19px;line-height:1}
 body.beta.tbon #app .wc{margin-top:26px}
-body.beta.tbon #app .chr{display:flex;align-items:center;gap:16px;padding:18px 22px;margin:0;max-width:600px;background:linear-gradient(135deg,#fffdf8,#fbeee9)}
-body.beta.tbon #app .chr i{font-style:normal;font-size:36px;line-height:1}
-body.beta.tbon #app .chr p{margin:0;font-size:15px;font-weight:700;line-height:1.5}
 }
 
 /* ===== 풍산 공동 트리 (관리자 기기 전용) ===== */
@@ -98,9 +84,5 @@ body.beta main#app:has(.trg){max-width:1040px}
 body.beta .trg{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0 36px;align-items:start}
 body.beta .trg .trh{position:sticky;top:26px}
 body.beta .trg .trr{margin-top:0}
-body.beta #app .xtr{display:flex;align-items:center;gap:26px;padding:20px 30px;margin:0;max-width:640px;background:linear-gradient(135deg,#fffdf8,#eef5ef);text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit;border:0}
-body.beta #app .xtr .trm{flex:none;width:120px;filter:drop-shadow(0 6px 8px rgba(40,90,60,.18))}
-body.beta #app .xtr .trm svg{display:block;width:100%;height:auto}
 }
-body.beta.tbon #app .xtr .trm svg{width:100%;height:auto}
 @media (min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1){body.beta:has(.trg) .qback{left:14px}body.beta main#app:has(.trg){padding-top:30px;padding-left:72px}}

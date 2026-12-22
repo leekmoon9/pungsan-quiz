@@ -151,7 +151,7 @@ function noOver(w,n,u,k){const d=ndGet(n+'/'+u+'-'+k);w.querySelectorAll('figure
 
 // ---------- 펜 ----------
 const noPenIn=()=>{try{return localStorage.getItem('pungsan-padpen')==='1'}catch(e){return false}};let NPI=null;
-function noPen(on){if(!NO||NO.demo)return;NO.pen=on?1:0;if(on){if(NCZ)czTog();NO.un=NO.un||[];noTool(LS()?NO.tool:NO.tool=='r'?'h':NO.tool);if(!ls('nohint')){ls('nohint','1');soonMsg(LS()?'빨간펜과 형광펜으로 바로 쓸 수 있어요. 두 손가락으로 밀면 화면이 움직여요.':'글자를 옆으로 문지르면 형광펜이 칠해져요.')}}else ndCnt();
+function noPen(on){if(!NO||NO.demo)return;NO.pen=on?1:0;if(on){if(NCZ)czTog();NO.un=NO.un||[];noTool(LS()?NO.tool:NO.tool=='r'?'h':NO.tool);if(!ls('nohint2')){ls('nohint2','1');soonMsg(LS()?'한 손가락이나 펜으로 쓰고, 두 손가락으로 화면을 움직여요.':'한 손가락으로 칠하고, 두 손가락으로 화면을 움직여요.')}}else ndCnt();
  NO.r.classList.toggle('pen',!!on);noTool(NO.tool)}
 function noTool(t){if(!NO||!NO.r)return;NO.tool=t;NO.r.querySelectorAll('.no-d [data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t==t);b.setAttribute('aria-pressed',b.dataset.t==t)});['r','h','e'].forEach(x=>NO.r.classList.toggle('t'+x,NO.pen&&x==t));noUnB()}
 const noSnap=()=>JSON.stringify([NO.d.h,NO.d.i,NO.d.g,NO.d.m]);
@@ -163,7 +163,8 @@ function noChars(b){const C=NO.g.ch;if(C[b])return C[b];const o=[],w=document.cr
 function noNear(b,x,y){let m=1e9,k=-1;for(const c of noChars(b)){const dx=x<c[1]?c[1]-x:x>c[3]?x-c[3]:0,dy=y<c[2]?c[2]-y:y>c[4]?y-c[4]:0,d=dx+dy*6;if(d<m){m=d;k=c[0]}}return k}
 const noVis=r=>[...r.querySelectorAll('.no-bk')].filter(e=>e.offsetParent&&!e.closest('[hidden]'));
 function noBlk(x,y,sf){let m=1e9,k=null;for(const e of noVis(sf)){const r=e.getBoundingClientRect(),dy=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0,dx=x<r.left?r.left-x:x>r.right?x-r.right:0,d=dy*3+dx;if(d<m){m=d;k=e}}return k}
-function noBind(r){let P=new Map(),pan=null,raf=0;const live=()=>NO&&NO.r===r&&NO.pen;
+// 쓰는 동안: 한 손가락과 펜은 쓰기, 두 손가락만 스크롤. 펜을 대고 있을 때 닿은 손(손바닥)과, 한창 쓰는 중에 늦게 닿은 손가락은 무시함
+function noBind(r){let P=new Map(),pan=null,raf=0,penT=0;const live=()=>NO&&NO.r===r&&NO.pen;
  const surf=t=>t.closest&&!t.closest('button,a,.no-ft,.no-d,.no-pv,.no-pm')&&t.closest('.no-ts,.n-sh,.no-pg');
  const scr=sf=>{const e=sf.closest('.no-ts,.n-sh,.no-pg');return e&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)?e:null};
  const cancel=()=>{const g=NO.g;if(!g)return;NO.g=null;if(g.p)g.p.remove();if(g.t=='h'&&!g.f)g.bs.forEach(b=>noHl(b));if(g.t=='e'&&g.c){[NO.d.h,NO.d.i,NO.d.g,NO.d.m]=JSON.parse(g.sn);noDraw()}};
@@ -183,16 +184,17 @@ function noBind(r){let P=new Map(),pan=null,raf=0;const live=()=>NO&&NO.r===r&&N
   if(ch){g.c=1;noInk()}};
  r.addEventListener('pointerdown',e=>{if(!live()||e.button>0)return;const sf=surf(e.target);if(!sf)return;const W=LS();
   if(e.pointerType=='pen'){if(!noPenIn()){try{localStorage.setItem('pungsan-padpen','1')}catch(x){}}}
-  if(e.pointerType=='touch'){P.set(e.pointerId,[e.clientX,e.clientY]);
-   if(P.size==2){cancel();pan={el:scr(sf),sf};return}if(P.size>2)return;
-   if(noPenIn()&&W){pan={el:scr(sf),sf,one:1};return}}
-  if(NO.g)return;const t=NO.tool,f=e.target.closest('.no-pgi'),x=e.clientX,y=e.clientY,g={id:e.pointerId,t,f,sf,x,y,mv:0,a:[],ch:{},bs:new Set(),sn:noSnap(),tp:e.pointerType};
+  if(e.pointerType=='touch'){const g=NO.g;if(g&&(g.tp!='touch'||g.mv>14&&Date.now()-g.at>200))return;
+   if(!P.size&&Date.now()-penT<350)return;P.set(e.pointerId,[e.clientX,e.clientY]);
+   if(P.size==2){cancel();pan={el:scr(sf),sf};return}if(P.size>2)return}
+  else if(e.pointerType=='pen'){P.clear();pan=null;if(NO.g&&NO.g.tp=='touch')cancel()}
+  if(NO.g)return;const t=NO.tool,f=e.target.closest('.no-pgi'),x=e.clientX,y=e.clientY,g={id:e.pointerId,t,f,sf,x,y,mv:0,a:[],ch:{},bs:new Set(),sn:noSnap(),tp:e.pointerType,at:Date.now()};
   if(t!='e'){if(f)g.el=f;else{g.el=noBlk(x,y,sf);if(!g.el)return}if(t=='r'&&!W)return}
   NO.g=g;if(t=='h'&&!f){g.b0=+g.el.dataset.b;g.c0=noNear(g.b0,x,y);g.lx=x;g.ly=y}else if(t!='e'){g.w=t=='r'?(f?4:2.4):27;g.p=noPth(noSvg(g.el,f),t=='r',g.w,'')}
-  add(x,y);if(e.pointerType!='touch'||t=='r'||t=='e'){try{r.setPointerCapture(e.pointerId)}catch(x){}}if(e.pointerType=='mouse')e.preventDefault()});
- r.addEventListener('pointermove',e=>{if(!live())return;if(e.pointerType=='touch'&&P.has(e.pointerId)){const o=P.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(pan){const k=pan.one?1:.5,s=pan.el;if(s)s.scrollBy(-dx*k,-dy*k);else if(!LS()&&NO.mode==1)scrollBy(0,-dy*k);return}}
+  add(x,y);try{r.setPointerCapture(e.pointerId)}catch(x){}if(e.pointerType=='mouse')e.preventDefault()});
+ r.addEventListener('pointermove',e=>{if(!live())return;if(e.pointerType=='touch'&&P.has(e.pointerId)){const o=P.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(pan){const k=.5,s=pan.el;if(s)s.scrollBy(-dx*k,-dy*k);else if(!LS()&&NO.mode==1)scrollBy(0,-dy*k);return}}
   const g=NO.g;if(!g||g.id!==e.pointerId)return;(e.getCoalescedEvents?e.getCoalescedEvents():[]).concat([e]).forEach(v=>add(v.clientX,v.clientY));if(!raf)raf=requestAnimationFrame(paint)});
- const up=e=>{if(e.pointerType=='touch'){P.delete(e.pointerId);if(pan){if(!P.size)pan=null;return}}const g=NO&&NO.r===r&&NO.g;if(!g||g.id!==e.pointerId)return;if(e.type=='pointercancel')return cancel();
+ const up=e=>{if(e.pointerType=='pen')penT=Date.now();if(e.pointerType=='touch'){const h=P.delete(e.pointerId);if(pan&&h){if(!P.size)pan=null;return}}const g=NO&&NO.r===r&&NO.g;if(!g||g.id!==e.pointerId)return;if(e.type=='pointercancel'&&g.mv<8)return cancel();
   if(raf){cancelAnimationFrame(raf)}paint();NO.g=null;const D=NO.d;
   if(g.t=='e'){if(g.c){noPushU(g.sn);ndPut(NO.key)}return}
   if(g.t=='h'&&!g.f){if(!g.R)return;for(const b in g.R){let [s,z]=g.R[b];D.h=D.h.filter(v=>{if(v[0]!=b||v[2]<s||v[1]>z)return true;s=Math.min(s,v[1]);z=Math.max(z,v[2]);return false});D.h.push([+b,s,z,NO.by[b].textContent.slice(s,z).slice(0,60)]);noHl(+b)}noPushU(g.sn);ndPut(NO.key);return}
@@ -200,8 +202,8 @@ function noBind(r){let P=new Map(),pan=null,raf=0;const live=()=>NO&&NO.r===r&&N
   const L=g.f?D.g[g.f.dataset.p]:D.i;noPth(noSvg(g.el,g.f),s[0],g.w,noPath(noDec(s[2])),L.length-1);noPushU(g.sn);ndPut(NO.key)};
  r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
  r.addEventListener('selectstart',e=>{if(live())e.preventDefault()});r.addEventListener('dragstart',e=>e.preventDefault());r.addEventListener('contextmenu',e=>{if(live()||e.target.closest('.no-tb'))e.preventDefault()});
- // 펜(애플펜슬)이 화면을 미는 것 막기
- const st=e=>{if(live()&&[...e.changedTouches].some(t=>t.touchType==='stylus')&&surf(e.target)&&e.cancelable)e.preventDefault()};r.addEventListener('touchstart',st,{passive:false});r.addEventListener('touchmove',st,{passive:false});
+ // 쓰는 동안에는 브라우저 스크롤과 왼쪽 가장자리 뒤로가기가 끼어들지 않게 막음
+ const st=e=>{if(!live()||!surf(e.target))return;if(e.cancelable)e.preventDefault();e.stopPropagation()};r.addEventListener('touchstart',st,{passive:false});r.addEventListener('touchmove',st,{passive:false});
  // 2번: 옆으로 밀어 넘기기
  let s0=null;r.addEventListener('touchstart',e=>{const t=e.touches[0];s0=NO.mode==2&&!NO.pen&&e.touches.length==1&&t.clientX>28&&e.target.closest('.no-book')&&!e.target.closest('.ntw')&&!(window.visualViewport&&visualViewport.scale>1.05)?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
  r.addEventListener('touchend',e=>{if(!s0||NO.mode!=2)return;const t=e.changedTouches[0],dx=t.clientX-s0[0],dy=t.clientY-s0[1];if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-s0[2]<900)noTurn(dx<0?1:-1);s0=null},{passive:true});

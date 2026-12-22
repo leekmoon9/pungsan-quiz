@@ -289,7 +289,6 @@ html body.beta #app .fbk button>i{flex:none!important;display:grid!important;pla
 /* 시작 화면: 흰 카드 안에 로고·제목이 들어가게 정렬 */
 html body #app .spl .hc{padding:36px 24px 28px!important;box-sizing:border-box}
 html body #app .spl .hlogo{margin:0 0 20px!important}
-body.xm .spl .hlogo{margin-top:0!important}
 /* 책장 모드(폰): 책끼리·제목과 책 사이를 조금 띄움 */
 
 /* 리더보드(가로 화면): 흰 박스를 화면에 고정, 안에서만 스크롤. 왼쪽은 고정, 오른쪽 순위표만 스크롤 */
