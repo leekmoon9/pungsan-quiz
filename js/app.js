@@ -53,7 +53,8 @@ async function subLoad(){if(!DB)return 'off';try{const {data,error}=await DB.rpc
   if(data.need_nick)return 'nick';
   SUBOK=true;NICK=data.nick;ls('subnick',NICK);ls('last',NICK);const srv=okDV(data.data||{});R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();return 'ok'}catch(e){return 'off'}}
 const subNickChk=()=>{const g=document.getElementById('sgo'),a=document.getElementById('snk'),b=document.getElementById('srn');if(g&&a&&b)g.disabled=!(a.value.trim()&&b.value.trim())};
-function subNickPage(){show(`<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">처음 한 번만 닉네임을 정하면<br>다음부터는 바로 들어와요.</p><div class="card" style="max-width:340px;margin:10px auto"><input type="text" id="snk" maxlength="12" placeholder="닉네임 (최대 12자)" style="text-align:center" oninput="subNickChk()"><input type="text" id="srn" maxlength="10" placeholder="실명" style="text-align:center;margin-top:8px" oninput="subNickChk()"><p class="mut" style="margin:8px 0 0;font-size:12.5px">실명은 관리자 화면에서만 보여요.</p></div><div class="row" style="max-width:340px;margin:0 auto"><button class="b" id="sgo" disabled onclick="subSetNick()">시작하기</button></div><p class="mut" id="sst" style="text-align:center;min-height:20px"></p></div>`)}
+const adGate=(t,b)=>`<div class="n-pg ad-gate"><section class="ad-gbox"><h1>${t}</h1>${b}</section></div>`;
+function subNickPage(){show(adGate('보조 관리자',`<input type="text" id="snk" class="ad-in" maxlength="12" placeholder="닉네임 (최대 12자)" aria-label="닉네임" oninput="subNickChk()"><input type="text" id="srn" class="ad-in" maxlength="10" placeholder="실명" aria-label="실명" oninput="subNickChk()"><p class="ad-note">처음 한 번만 정하면 다음부터는 바로 들어와요.<br>실명은 관리자 화면에서만 보여요.</p><button class="n-go" id="sgo" disabled onclick="subSetNick()">시작하기</button><p class="ad-note" id="sst" role="status"></p>`))}
 async function subSetNick(){const v=document.getElementById('snk').value.trim(),rn=document.getElementById('srn').value.trim(),b=document.getElementById('sgo'),st=document.getElementById('sst');if(!v||!rn)return;b.disabled=true;b.textContent='확인 중…';
  try{const {data,error}=await DB.rpc('sub_setnick',{p_key:SK(),p_nick:v});if(error)throw 0;
   if(data=='ok'||data=='already'){R={_dv:DV};await subLoad();if(rn){R._rn=rn;save()}REPL=true;soonMsg(`${NICK}님, 보조 관리자로 들어왔어요.`);return subjects()}
@@ -62,7 +63,7 @@ async function subSetNick(){const v=document.getElementById('snk').value.trim(),
 // 보조 관리자 실명: 아직 안 적은 계정은 앱에 들어오면 한 번만 물어봄 (서버에서 불러온 뒤에도 없을 때)
 function rnAsk(){if(!SUBMODE||!NICK||R._rn||document.querySelector('.mdw'))return;
  const w=document.createElement('div');w.id='rnm';w.className='mdw';
- w.innerHTML=`<div class="mdc"><h3>실명을 알려 주세요</h3><p>보조 관리자는 처음 한 번만 적으면 돼요.<br>관리자 화면에서만 보여요.</p><input type="text" id="rnv" maxlength="10" placeholder="실명" style="text-align:center"><div class="row" style="margin:12px 0 0"><button class="b" data-a="ok" disabled>저장하기</button></div></div>`;
+ w.innerHTML=`<div class="mdc ad-rn"><h3>실명을 알려 주세요</h3><p>보조 관리자는 처음 한 번만 적으면 돼요.<br>관리자 화면에서만 보여요.</p><input type="text" id="rnv" class="ad-in" maxlength="10" placeholder="실명" aria-label="실명"><button class="ad-ok" data-a="ok" disabled>저장하기</button></div>`;
  const i=w.querySelector('#rnv'),b=w.querySelector('[data-a=ok]');i.oninput=()=>{b.disabled=!i.value.trim()};
  w.onclick=e=>{if(e.target.dataset.a!=='ok')return;const v=i.value.trim();if(!v)return;R._rn=v;save();w.remove();soonMsg('실명을 저장했어요.')};
  document.body.appendChild(w)}
@@ -70,7 +71,7 @@ function rnGate(){if(!SUBMODE||!SUBOK||!NICK||R._rn||document.hidden)return;if(d
 setInterval(rnGate,2000);
 async function subBoot(FRESH){SUBMODE=true;PIN='';NICK=ls('subnick')||'';
  if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(selRe);return}
- const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show('<div class="fbw"><h2>보조 관리자</h2><p class="tag fbd">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p></div>')}}
+ const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show(adGate('보조 관리자','<p class="ad-note">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p><button class="n-go" onclick="location.reload()">다시 시도</button>'))}}
 async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();selRe()}catch(e){};sendReplies()}
 function adminOn(){ADMINMODE=true;NICK=ADM_NICK;PIN='';ls('last',ADM_NICK);ls('pin',null);try{R=JSON.parse(ls('rec:'+NICK))||{}}catch(e){R={}}if(R._dv!==DV)R={}}
 async function enter(){if(SUBMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await subLoad();REPL=true;return subjects()}if(ADMINMODE){const go=document.getElementById('go');if(go){go.disabled=true;go.textContent='확인 중…'}await adminLoad();REPL=true;return subjects()}const lk=lastNick(),el=document.getElementById('nk'),pe=document.getElementById('pn');
@@ -242,7 +243,6 @@ function webSt(){tbSetIcons('st');tbPill();lockMsg().then(()=>{tbSetIcons(tbKey(
 const SKL=(w,h,m)=>`<span class="skl" style="width:${w};height:${h}px;${m||''}"></span>`;
 const skMsgs=(n=5)=>Array.from({length:n},(_,i)=>`<div class="mgc skc" aria-hidden="true"><span class="skl" style="width:10px;height:10px;border-radius:50%;flex:none"></span><span style="flex:1">${SKL(['72%','58%','80%','64%','50%'][i%5],15)}${SKL('34%',11,'margin-top:9px')}</span></div>`).join('');
 const skPosts=()=>Array.from({length:3},(_,i)=>`<div class="pst skc" aria-hidden="true">${SKL('26%',11)}${SKL(['76%','62%','70%'][i],17,'margin-top:4px')}</div>`).join('');
-const skAdmin=t=>`${t===0?'':`<h2>${t||'관리자'}</h2>`}<div aria-label="불러오는 중"><div class="skr" style="margin:6px 0 14px">${[0,1,2].map(()=>`<div class="skt skc">${SKL('46%',24)}${SKL('64%',11)}</div>`).join('')}</div>${SKL('30%',18,'margin:18px 2px 10px')}${Array.from({length:3},()=>`<div class="mgc skc"><span style="flex:1">${SKL('40%',14)}${SKL('86%',12,'margin-top:9px')}</span></div>`).join('')}${SKL('30%',18,'margin:18px 2px 10px')}<div class="skr">${[0,1].map(()=>`<div class="skt skc" style="height:64px"></div>`).join('')}</div></div>`;
 function splash(go){show(`<div class="hero spl"><div class="sa"></div><div class="hc"><img class="hlogo" src="logo-192.png" alt=""><h1 class="htit" aria-label="풍산 학습">${HW_TITLE}</h1></div><div class="sa"></div></div>`);{const o=document.createElement('div');o.id='sporb';o.className='orb';document.body.appendChild(o)}
  requestAnimationFrame(splOrb);
  setTimeout(()=>{if(!document.querySelector('.spl'))return;REPL=true;TBSW=Date.now();(go||subjects)();const a=document.getElementById('app');if(a&&!RDM())a.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},1100)}
@@ -898,25 +898,41 @@ async function noticeSend(){const t=document.getElementById('ntt').value.trim(),
  try{let r=await DB.rpc('admin_notice_to',Object.assign({p_key:AK(),p_title:t,p_body:b,p_to:NTO,p_nicks:NTO=='some'?[...NTS]:null}));
   if(r.error&&NTO=='all')r=await DB.rpc('admin_notice',{p_key:AK(),p_title:t,p_body:b});
   if(r.error||r.data<0)throw 0;soonMsg(`${r.data}명에게 보냈어요.`);goUp()}catch(e){if(sb)ntBtn();soonMsg('보내지 못했어요. 서버 설정을 확인해 주세요.')}}
-function wrongAna(){let h='';
- // ---- 오답 분석 ----
- const Q=allQ(),tg={};Q.forEach(q=>ADM.forEach(r=>{const x=(r.R||{})[q.id];if(x){const t=tg[q.g]=tg[q.g]||{n:0,w:0};t.n++;if(!x.ok)t.w++}}));
- const ar=Object.keys(tg).filter(k=>tg[k].w).sort((a,b)=>tg[b].w/tg[b].n-tg[a].w/tg[a].n||tg[b].w-tg[a].w).slice(0,4);
- h+=`<div class="sbt">많이 틀리는 영역</div>`;
- h+=ar.length?`<div class="card">${ar.map(k=>{const r=Math.round(tg[k].w/tg[k].n*100);return `<div class="arw"><div class="al"><span>${esc(k)}</span><b class="no-t">${r}%</b></div><div class="bar"><i data-w="${r}" style="width:0;background:#e9978f"></i></div><div class="mut" style="font-size:12px">${tg[k].w}/${tg[k].n}번 틀림</div></div>`}).join('')}</div>`:'<div class="card mut">아직 틀린 기록이 없어요.</div>';
- const ms=Q.map(q=>{let n=0,w=0;ADM.forEach(r=>{const x=(r.R||{})[q.id];if(x){n++;if(!x.ok)w++}});return{q,n,w}}).filter(x=>x.w).sort((a,b)=>b.w/b.n-a.w/a.n||b.w-a.w).slice(0,4);
- if(ms.length){h+=`<div class="sbt">많이 틀린 문제</div>`;ms.forEach(x=>{h+=`<div class="card"><div class="tag">${esc(x.q.g||'')}</div><div style="white-space:pre-line;font-size:15px">${esc(x.q.q.slice(0,90))}${x.q.q.length>90?'…':''}</div><div class="no-t" style="margin-top:4px">오답률 ${Math.round(x.w/x.n*100)}% <span class="mut">(${x.w}/${x.n}명)</span></div></div>`})}
- return h}
-function subAdminBody(){return `<h3 class="sec">피드백 보기</h3><div class="hub">${hbBtn('#c9a7e8',ICN_GRID,'유형별 보기','','fbTypes()')}${hbBtn('#9bd3ae',ICN_PPL,'개인별 보기','','fbPeople()')}</div><h3 class="sec">학생 현황</h3><div class="hub hub1">${hbBtn('#e9978f',ICN_WR,'오답 분석','','anaPage()')}</div>`}
+// ---- 관리자 화면 공통 ----
+const adQ=n=>encodeURIComponent(n).replace(/'/g,'%27'),adNm=n=>`decodeURIComponent('${adQ(n)}')`;
+const adSkel=(n=4)=>`<div class="ad-skel" aria-label="불러오는 중">${Array.from({length:n},(_,i)=>`<div aria-hidden="true">${SKL(['34%','28%','40%','30%'][i%4],17)}${SKL(['86%','72%','90%','64%'][i%4],14,'margin-top:10px')}</div>`).join('')}</div>`;
+const adFail=again=>`<div class="ad-empty" role="alert"><p>불러오지 못했어요.</p><button class="n-bt" onclick="${again}">다시 시도</button></div>`;
+const adNone=t=>`<p class="ad-none">${t}</p>`;
+// 뒤로가기 화면에서 회원·피드백을 불러옴: 기다리는 동안 뼈대, 그 사이 다른 화면으로 갔으면 그만둠
+async function adWait(title,again){if(admLoad.ok&&ADM.length+FB.length)return true;const r=CURR;show(nSub(title,adSkel(),{cls:'ad-sub'}));const ok=await admLoad();if(CURR!==r)return false;if(!ok)show(nSub(title,adFail(again),{cls:'ad-sub'}));return ok}
+const adBar=(pc,red)=>`<span class="n-bar${red?' ad-red':''}"><i data-w="${pc}" style="width:0"></i></span>`;
 // 오답 분석: 많이 틀리는 영역 + 많이 틀린 문제를 한 화면에
-async function anaPage(){if(!STAFF())return admin();if(!(await admLoad()))return admin();show(ADMX+'<h2>오답 분석</h2>'+wrongAna());animBars()}
-// 프로필 「관리자」 칩 화면: 처음엔 스켈레톤, 불러오면 다시 그림
-// 관리자 화면 전체(회원·피드백·초기화를 한 화면에). pfHTML의 관리자 칩에서 부른다
-function admPage(ch,pend){return kPage('pf',kHead('관리자','','pf',ch.map(x=>x=='관리자'?pend:0)),admBody()+(OWNER?rsList():''))}
-function admBody(){if(!DB)return '<div class="card kmt">서버에 연결되지 않았어요.</div>';
- if(!admLoad.ok){if(!admBody.ld){admBody.ld=1;admLoad(admBody.f).then(ok=>{admBody.f=0;if(!ok)admBody.ld=2;if(CURR=='profile'&&!KNV&&kChips('pf')[KCH.pf]=='관리자'){show(pfHTML(),kKey('pf'));animBars()}})}
-  return admBody.ld==2?'<div class="card kmt">불러오지 못했어요.</div>':skAdmin(0)}
- return ADMX+(SUBMODE?subAdminBody():ownAdminBody())}
+async function anaPage(){if(!STAFF())return admin();if(!(await adWait('오답 분석','anaPage()')))return;
+ const Q=allQ(),tg={},ms=[];Q.forEach(q=>{let n=0,w=0;ADM.forEach(r=>{const x=(r.R||{})[q.id];if(x){n++;if(!x.ok)w++}});if(!n)return;const t=tg[q.g]=tg[q.g]||{n:0,w:0};t.n+=n;t.w+=w;if(w)ms.push({q,n,w})});
+ const ar=Object.keys(tg).filter(k=>tg[k].w).sort((a,b)=>tg[b].w/tg[b].n-tg[a].w/tg[a].n||tg[b].w-tg[a].w).slice(0,4);ms.sort((a,b)=>b.w/b.n-a.w/a.n||b.w-a.w);
+ const left=`<div class="n-l ad-side"><h3>많이 틀리는 영역</h3>${ar.length?ar.map(k=>{const r=Math.round(tg[k].w/tg[k].n*100);return `<div class="ad-meter"><div><span>${esc(k)}</span><b class="ad-redtx">${r}%</b></div>${adBar(r,1)}<small>${tg[k].w}/${tg[k].n}번 틀림</small></div>`}).join(''):adNone('아직 틀린 기록이 없어요.')}</div>`;
+ const body=`<h3>많이 틀린 문제</h3>${ms.length?ms.slice(0,4).map(x=>`<article class="ad-qi"><small>${esc(x.q.g||'')}</small><p>${esc(x.q.q.slice(0,90))}${x.q.q.length>90?'…':''}</p><b class="ad-redtx">오답률 ${Math.round(x.w/x.n*100)}% <i>(${x.w}/${x.n}명)</i></b></article>`).join(''):adNone('아직 틀린 문제가 없어요.')}`;
+ show(nSub('오답 분석',body,{cls:'ad-sub ad-two',left}));animBars()}
+// 프로필 「관리자」 칩 화면: 관리자와 초기화를 한 화면에. pfHTML의 관리자 칩에서 부른다
+const AD_IC={meg:'<path d="M4 10v4.500l3 .5 9 4V5L7 9.500zM19 9.500a4 4 0 0 1 0 5M8 15.200l1.300 4.300"/>',dn:'<path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>',eye:'<rect x="4" y="7" width="12.500" height="13" rx="2.500"/><path d="M8 4h9a3 3 0 0 1 3 3v9M7.500 12h5.500M7.500 15.500h3.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/>',bars:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',warn:'<path d="M12 4.500 3 19.500h18zM12 10.500v4M12 17v.1"/>',ppl:'<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19c.6-3.200 2.800-5 5.500-5s4.900 1.800 5.500 5"/><circle cx="17" cy="9.500" r="2.500"/><path d="M15.800 14.300c2.400-.2 4.200 1.400 4.700 4.200"/>',grid:'<path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/>',pdf:'<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 13h6M9 16.500h4"/>'};
+const AD_KS={bug:'사이트 오류',qerr:'정답 오류',ui:'디자인',req:'추가 요청',good:'칭찬',etc:'기타'};
+const adAct=(t,ic,on,w)=>`<button class="ad-act${w?' ad-wide':''}" onclick="${on}">${NI(AD_IC[ic]||NP[ic],22,1.9)}<span>${t}</span></button>`;
+const adSec=(t,b,x)=>`<section class="ad-sec"><h3>${t}</h3>${x||''}${b}</section>`;
+const adMore=(t,on)=>`<button class="ad-more" onclick="${on}">${t}${NI(NP.ch,16,2.3)}</button>`;
+const adWhen=t=>{if(!t)return '';const d=new Date(t),k=dkey(d);return k==dkey()?d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):k==dAdd(dkey(),-1)?'어제':`${d.getMonth()+1}월 ${d.getDate()}일`};
+const adAgo=t=>{if(!t)return '기록 없음';const m=Math.floor((Date.now()-t)/6e4);if(m<2)return '방금';if(m<60)return m+'분 전';if(m<1440)return Math.floor(m/60)+'시간 전';if(m<43200)return Math.floor(m/1440)+'일 전';const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+// 초기화: 되돌릴 수 없는 것은 붉은 글자
+function adZone(){if(!OWNER)return '';return `<section class="ad-dz"><h3>초기화</h3><div class="ad-zl"><h4>내 계정</h4><button onclick="myFill()">모두 완료로 채우기</button><button class="ad-redtx" onclick="myReset()">내 기록 초기화</button></div>${DB?`<div class="ad-zl ad-zall"><h4>${NI(AD_IC.warn,19,2)}모든 사람에게 적용</h4><button onclick="rsDo('nt')">알림 모두 지우기</button><button onclick="rsDo('fb')">피드백 모두 지우기</button><button onclick="rsDo('del')">계정 골라서 삭제</button></div>`:''}</section>`}
+const adFrame=(left,body)=>`<div class="n-l ad-l">${left}</div><section class="n-sh ad-sh">${body}</section>`;
+function admPage(ch,pend){return kPage('pf',kHead('관리자','','pf',ch.map(x=>x=='관리자'?pend:0)),admBody())}
+function admBody(){const state=(l,c)=>adFrame(l,`<div class="ad-col">${c}</div>${OWNER?`<div class="ad-col">${adZone()}</div>`:''}`);
+ if(!DB)return state('',adNone('서버에 연결되지 않았어요.'));
+ if(!admLoad.ok){if(!admBody.ld){admBody.ld=1;admLoad(admBody.f).then(ok=>{admBody.f=0;admBody.ld=ok?0:2;if(CURR=='profile'&&!KNV&&kChips('pf')[KCH.pf]=='관리자'){show(pfHTML(),kKey('pf'));animBars()}})}
+  return admBody.ld==2?state('',adFail('admin(1)')):state(`<div class="ad-wt" aria-hidden="true">${SKL('90px',18)}${SKL('120px',58,'margin-top:10px')}</div>`,adSkel())}
+ return SUBMODE?subAdminBody():ownAdminBody()}
+// 보조 관리자: 피드백 보기, 오답 분석, 필기 PDF
+function subAdminBody(){return adFrame(`<div class="ad-wt"><h2>받은 피드백</h2><strong>${FB.length}<i>개</i></strong></div>`,
+ `<div class="ad-col">${adSec('피드백 보기',`<div class="ad-acts">${adAct('유형별 보기','grid','fbTypes()')}${adAct('개인별 보기','ppl','fbPeople()')}</div>`)}</div><div class="ad-col">${adSec('학생 현황',`<div class="ad-acts">${adAct('오답 분석','bars','anaPage()',1)}${adAct('필기 PDF 받기','pdf','pdfPage()',1)}</div>`)}</div>`)}
 const ICN_GRID='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
  ICN_PPL='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.4-.2 4.2 1.4 4.7 4.2"/></svg>',
  ICN_CLIP='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 3.5h5v3h-5z"/><path d="M9 11h6M9 14.5h4"/></svg>';
@@ -924,8 +940,7 @@ const AVC=['#8fb8ec','#9bd3ae','#f3c969','#f0a35e','#c9a7e8','#e9978f','#7fcfc6'
 const avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 // 필기 PDF 받기 (관리자·보조 관리자 전용): 파일은 암호화되어 있고, 열쇠는 서버가 관리자/보조 관리자 키를 확인한 뒤에만 줌
 const PDFL=[[0,'한국지리탐구',5979496],[1,'현대사회와윤리',5554253],[2,'경제',4311956],[3,'정치',3791350],[4,'미적분',1984962],[5,'동아시아역사기행',5788007],[6,'역학과에너지',6111752],[7,'물질과에너지',4716697],[8,'세포와물질대사',3928022],[9,'행성우주과학',6061609]];
-const pdfSec=()=>STAFF()?`<div class="hub pdh">${hbBtn('#e58f8f',ICN_BK,'필기 PDF 받기','관리자 전용 · 과목별 파일','pdfPage()')}</div>`:'';
-function pdfPage(){if(!STAFF())return;show(ADMX+`<h2>필기 PDF 받기</h2><p class="tag">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`+PDFL.map(([i,n,z])=>`<div class="card pdr"><div><b>${esc(n)}</b><span class="mut">${(z/1048576).toFixed(1)}MB</span></div><button class="b" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join(''))}
+function pdfPage(){if(!STAFF())return;show(nSub('필기 PDF 받기',`${PDFL.map(([i,n,z])=>`<div class="ad-pdf"><div><b>${esc(n)}</b><small>${(z/1048576).toFixed(1)}MB</small></div><button class="n-bt" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join('')}<p class="ad-note">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`,{cls:'ad-sub'}))}
 let PDK=null;
 async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x=>x[0]==i);if(!b||!it||b.disabled||!STAFF())return;b.disabled=true;b.textContent='받는 중…';
  try{if(!PDK){const {data,error}=await DB.rpc('staff_pdf_key',{p_key:SUBMODE?SK():AK()});if(error||!data)throw 1;PDK=Uint8Array.from(atob(data),c=>c.charCodeAt(0))}
@@ -937,26 +952,36 @@ async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x
  b.disabled=false}
 const hbBtn=(c,ic,t,sm,on)=>`<button class="hb" style="--hc:${c}" onclick="${on}"><i class="hbi">${ic}</i><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span><span class="chev">›</span></button>`;
 let SUBS=null;
-async function subList(){let ok=true;try{const {data,error}=await DB.rpc('admin_subs',{p_key:AK()});if(error||!Array.isArray(data))throw 0;const m={};data.forEach(x=>{if(x.nick)m[x.nick]=x.slot});SUBS=m}catch(e){ok=false}const w=document.getElementById('ppl');if(w){w.innerHTML=pplHTML();}}
-let PPLX=false;
-function pplMore(){PPLX=!PPLX;const e=document.getElementById('ppl');if(e)e.innerHTML=pplHTML()}
-function pplHTML(){const sb=SUBS||{},A=ADM.filter(r=>r.nick!==ADM_NICK).sort((a,b)=>((b.nick in sb)-(a.nick in sb))||(b.t-a.t)),V=PPLX?A:A.slice(0,10);return V.map(r=>`<button onclick="adminOne(decodeURIComponent('${encodeURIComponent(r.nick)}'))"><i class="av" style="--avc:${avc(r.nick)}">${esc([...r.nick][0]||'?')}</i><span><b><u class="pnm">${esc(r.nick)}</u>${r.nick in sb?`<em class="rol">관리자·${sb[r.nick]}</em>`:''}</b>${r.R&&r.R._rn?`<small class="rnx">실명 ${esc(r.R._rn)}</small>`:''}${OWNER&&r.R&&r.R._sid?`<small class="rnx">학번 ${esc(r.R._sid)}</small>`:''}<small>${r.t?fd(r.t):'기록 없음'}</small></span></button>`).join('')+(A.length>10?`<button class="pplx" onclick="pplMore()">${PPLX?'접기':`펼쳐보기 · 나머지 ${A.length-10}명`}</button>`:'')}
+async function subList(){try{const {data,error}=await DB.rpc('admin_subs',{p_key:AK()});if(error||!Array.isArray(data))throw 0;const m={};data.forEach(x=>{if(x.nick)m[x.nick]=x.slot});SUBS=m}catch(e){return}const w=document.getElementById('ppl');if(w)w.innerHTML=pplHTML();adFrList()}
+const adPeople=()=>ADM.filter(r=>r.nick!==ADM_NICK);
+const adRow=r=>{const sb=SUBS||{},rn=r.R&&r.R._rn,td=((r.R||{})._t||{})[dkey()]||0;return `<button class="ad-pp" onclick="adminOne(${adNm(r.nick)})"><span><b>${esc(r.nick)}</b>${r.nick in sb?`<em>관리자·${esc(sb[r.nick])}</em>`:''}<small>${rn?'실명 '+esc(rn)+' · ':''}${adAgo(r.t)}</small></span><i>${td>=60?'오늘 '+fmtT(td):''}</i>${NI(NP.ch,18,2.2)}</button>`};
+// 관리자 첫 화면: 최근에 들어온 4명
+function pplHTML(){return adPeople().sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,4).map(adRow).join('')}
+// 회원 전체: 검색 + 정렬
+let ADSORT=0,ADQ='';
+function adFrList(){const w=document.getElementById('ad-all');if(!w)return;const sb=SUBS||{},q=ADQ.trim().toLowerCase(),td=r=>((r.R||{})._t||{})[dkey()]||0;
+ const L=adPeople().filter(r=>!q||(r.nick+' '+((r.R||{})._rn||'')).toLowerCase().includes(q)).sort(ADSORT==1?(a,b)=>td(b)-td(a)||(b.t||0)-(a.t||0):ADSORT==2?(a,b)=>a.nick.localeCompare(b.nick,'ko'):(a,b)=>((b.nick in sb)-(a.nick in sb))||((b.t||0)-(a.t||0)));
+ w.innerHTML=L.length?L.map(adRow).join(''):adNone(adPeople().length?'찾는 사람이 없어요.':'아직 참여한 사람이 없어요.');const c=document.getElementById('ad-cnt');if(c)c.textContent=L.length+'명'}
+function adSort(i){ADSORT=i;document.querySelectorAll('.ad-sort button').forEach((b,k)=>{b.classList.toggle('on',k==i);b.setAttribute('aria-pressed',k==i)});adFrList()}
+async function admFriends(){if(!OWNER)return admin();if(!(await adWait('친구들','admFriends()')))return;
+ const left=`<div class="n-l ad-side"><input type="search" class="ad-in" id="ad-q" value="${esc(ADQ)}" placeholder="닉네임·실명 검색" aria-label="닉네임·실명 검색" oninput="ADQ=this.value;adFrList()"><div class="ad-sort">${['최근 활동','오늘 공부','이름'].map((t,i)=>`<button class="${ADSORT==i?'on':''}" aria-pressed="${ADSORT==i}" onclick="adSort(${i})">${t}</button>`).join('')}</div><div class="ad-acts">${adAct('선택과목 현황','book','selView()',1)}${adAct('오답 분석','bars','anaPage()',1)}</div></div>`;
+ show(nSub('친구들','<div id="ad-all"></div>',{cls:'ad-sub ad-two',left,right:'<b class="ad-cnt" id="ad-cnt"></b>'}));adFrList();if(!SUBS)subList()}
 function admin(force){const i=kIdx('pf','관리자');if(i>=0)KCH.pf=i;if(force){admLoad.ok=false;admBody.ld=0;admBody.f=1}return profile()}
 function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad()}
- const pend=FB.filter(x=>x.st!='done').length,AP=ADM.filter(r=>r.nick!==ADM_NICK),act=AP.filter(r=>Date.now()-r.t<7*864e5).length;
- let h=`<div class="ast"><div><b>${AP.length}</b><span>참여자</span></div><div><b>${act}</b><span>이번 주 활동</span></div><div class="${pend?'hot':''}"><b>${pend}</b><span>답장 대기</span></div></div>`;
- h+=`<div class="adg"><div class="adl"><h3 class="sec">소식 전하기</h3><div class="hub">${hbBtn('#8fb8ec',ICN_BELL2,'알림 보내기','','noticeForm()')}${hbBtn('#e3b55a',ICN_MEGA,'공지 올리기','','postForm()')}${hbBtn('#7fbf9a',ICN_BELL2,'설문 결과 받기','엑셀','svExport()')}${hbBtn('#c9a7e3',ICN_MEGA,'설문 미리보기','저장 안 됨','svPreview()')}</div>`;
- const now=Date.now(),rec=FB.filter(x=>now-x.t<14*864e5),base=rec.length?rec:FB,cnt={};FBT.forEach(t=>cnt[t[0]]=0);base.forEach(x=>cnt[x.k]++);
- const urg=cnt.bug+cnt.qerr,imp=cnt.ui+cnt.req;
- const [sl,sc]=!base.length?['의견 없음','#c9c2b3']:urg>=3?['수정 시급','#e05a4f']:urg>=1?['수정 의견 있음','#f0a35e']:imp>=3?['개선 요청 많음','#e6b93f']:['양호','#5fb27c'];
- h+=`<h3 class="sec">피드백 보기</h3><div class="card"><div class="evh"><span class="evd" style="background:${sc}"></span><b style="color:${sc}">${sl}</b><span class="mut" style="margin-left:auto;font-size:13px">${rec.length?'최근 2주':'전체'} ${base.length}건</span></div>
-  <div class="seg" style="margin-top:10px">${base.length?FBT.filter(t=>cnt[t[0]]).map(t=>`<i style="flex:${cnt[t[0]]};background:${t[2]}"></i>`).join(''):'<i style="flex:1;background:var(--bd)"></i>'}</div>
-  <div class="lgd">${FBT.filter(t=>cnt[t[0]]).map(t=>`<span><i style="background:${t[2]}"></i>${t[1]} ${cnt[t[0]]}</span>`).join('')}</div></div>`;
+ if(!SUBS&&!ownAdminBody.sl){ownAdminBody.sl=1;setTimeout(subList)}
+ const now=Date.now(),AP=adPeople(),act=AP.filter(r=>now-r.t<7*864e5).length,pend=FB.filter(x=>x.st!='done').length,wk=FB.filter(x=>now-x.t<7*864e5).length;
+ const rec=FB.filter(x=>now-x.t<14*864e5),base=rec.length?rec:FB,cnt={};FBT.forEach(t=>cnt[t[0]]=0);base.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
+ const urg=cnt.bug+cnt.qerr,imp=cnt.ui+cnt.req,sl=!base.length?'의견 없음':urg>=3?'수정 시급':urg>=1?'수정 의견 있음':imp>=3?'개선 요청 많음':'양호';
+ const bars=`<div class="ad-fb6">${FBT.map(t=>`<button onclick="fbType('${t[0]}')"><span>${t[1]}</span>${adBar(Math.round(cnt[t[0]]/mx*100),t[3]>=3)}<b>${cnt[t[0]]}</b></button>`).join('')}</div>`;
+ const when=`<p class="ad-st${urg?' ad-redtx':''}">${sl} · ${rec.length?'최근 2주':'전체'} ${base.length}건</p>`;
  const top=FB.filter(x=>x.st!='done'&&FT(x.k)[3]>=2).sort((a,b)=>FT(b.k)[3]-FT(a.k)[3]||b.t-a.t).slice(0,3);
- h+=`<div class="sbt">가장 시급한 것</div>`+(top.length?top.map(fbCard).join(''):'<div class="card mut">지금 급하게 고칠 의견은 없어요.</div>');
- h+=`<div class="hub">${hbBtn('#c9a7e8',ICN_GRID,'유형별 보기','','fbTypes()')}${hbBtn('#9bd3ae',ICN_PPL,'개인별 보기','','fbPeople()')}</div><div class="hub hub1">${hbBtn('#f0a35e',ICN_CLIP,'클로드에게 보낼 피드백 복사','','fbCopy()')}</div><h3 class="sec">학생 현황</h3><div class="hub">${hbBtn('#8fb8ec',ICN_PPL,'친구들 선택과목 보기','','selView()')}${hbBtn('#e9978f',ICN_WR,'오답 분석','','anaPage()')}</div>`;
- h+=`</div><div class="adr"><h3 class="sec">개인별 관리</h3>`+(ADM.length?`<div class="ppl" id="ppl">${pplHTML()}</div>`:'<div class="card mut">아직 참여한 사람이 없어요.</div>');if(!SUBS&&!ownAdminBody.sl){ownAdminBody.sl=1;setTimeout(subList)}
- return h+'</div></div>'}
+ const urgent=top.length?top.map(x=>`<button class="ad-fbr" onclick="${x.id?`fbReply(${+x.id})`:`fbPerson(${adNm(x.nick)})`}"><span><b>${esc(x.nick)}</b><em class="${FT(x.k)[3]>=3?'ad-redtx':''}">${AD_KS[x.k]}</em><small>${adWhen(x.t)}</small></span><p>${esc(x.text||'')}</p>${NI(NP.ch,18,2.2)}</button>`).join(''):adNone('지금 급하게 고칠 의견은 없어요.');
+ const left=`<div class="ad-wt"><h2>답장 대기</h2><strong>${pend}<i>건</i></strong></div><dl class="ad-nums"><div><dt>가입한 친구</dt><dd>${AP.length}<i>명</i></dd></div><div><dt>이번 주 활동</dt><dd>${act}<i>명</i></dd></div><div><dt>이번 주 피드백</dt><dd>${wk}<i>건</i></dd></div></dl><div class="ad-lbars">${bars}${when}<div class="ad-links">${adMore('개인별 보기','fbPeople()')}${adMore('클로드용 복사','fbCopy()')}</div></div>`;
+ const col1=adSec('급한 피드백',urgent,adMore('모두 보기','fbTypes()'))
+  +`<div class="ad-kinds">${adSec('피드백 종류',bars+when+`<div class="ad-acts">${adAct('개인별 보기','ppl','fbPeople()',1)}</div>`,adMore('클로드용 복사','fbCopy()'))}</div>`
+  +adSec('소식',`<div class="ad-acts">${adAct('소식 올리기','meg','postForm()')}${adAct('알림 보내기','bell','noticeForm()')}${adAct('설문 결과 받기','dn','svExport()')}${adAct('설문 미리보기','eye','svPreview()')}</div>`);
+ const col2=adSec('친구들',(AP.length?`<div id="ppl">${pplHTML()}</div>`:adNone('아직 참여한 사람이 없어요.'))+`<div class="ad-acts">${adAct('선택과목 현황','book','selView()')}${adAct('오답 분석','bars','anaPage()')}${adAct('필기 PDF 받기','pdf','pdfPage()',1)}</div>`,adMore(AP.length+'명','admFriends()'))+adZone();
+ return adFrame(left,`<div class="ad-col">${col1}</div><div class="ad-col">${col2}</div>`)}
 async function fbTypes(){if(!(await admLoad()))return admin();const cnt={};FBT.forEach(t=>cnt[t[0]]=0);FB.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
  let h=`<h2>유형별 의견</h2><p class="tag">전체 ${FB.length}개</p>`;
  FBT.forEach(t=>{h+=`<div class="card pc tyc" onclick="fbType('${t[0]}')"><div class="al"><span>${chip(t[0])}</span><b>${cnt[t[0]]}개</b></div><div class="bar"><i data-w="${Math.round(cnt[t[0]]/mx*100)}" style="width:0;background:${t[2]}"></i></div></div>`});
@@ -967,24 +992,20 @@ async function fbPeople(){if(!(await admLoad()))return admin();const g={};FB.for
  let h=`<h2>개인별 의견</h2><p class="tag">${ns.length}명이 의견을 남겼어요.</p>`;
  h+=ns.length?ns.map(n=>`<div class="card pc" onclick="fbPerson(decodeURIComponent('${encodeURIComponent(n)}'))"><div class="al"><b>${esc(n)}</b><span class="mut">${g[n].length}개 · 최근 ${fd(g[n][0].t)}</span></div><div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${[...new Set(g[n].map(x=>x.k))].map(chip).join('')}</div></div>`).join(''):'<div class="card mut">아직 의견이 없어요.</div>';
  h+=``;show(ADMX+h)}
-async function selView(){if(!OWNER)return admin();if(!(await admLoad()))return admin();const AP=ADM.filter(r=>r.nick&&r.nick!==ADM_NICK),has=AP.filter(r=>Array.isArray((r.R||{})._sel)),no=AP.filter(r=>!Array.isArray((r.R||{})._sel)),nm=n=>n.split('|').join(' ');
- let h=`<h2>선택과목 현황</h2><p class="tag">${has.length}명이 골랐고, ${no.length}명은 아직이에요.</p>`;
- SUBJ.flat().filter(x=>!COMMON.includes(x[0])).map(x=>({n:x[0],L:has.filter(r=>r.R._sel.includes(x[0]))})).sort((a,b)=>b.L.length-a.L.length).forEach(o=>{h+=`<div class="card"><div class="al"><b>${esc(nm(o.n))}</b><span class="mut">${o.L.length}명</span></div>${o.L.length?`<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${o.L.map(r=>`<span class="chp" style="background:#e8e1d3;color:#444">${esc(r.nick)}</span>`).join('')}</div>`:''}</div>`});
- h+=`<h3 class="sec">사람별</h3>`+has.sort((a,b)=>a.nick.localeCompare(b.nick,'ko')).map(r=>{const L=r.R._sel.filter(n=>!COMMON.includes(n));return `<div class="card"><div class="al"><b>${esc(r.nick)}</b><span class="mut">${L.length}개</span></div><div class="mut" style="margin-top:6px;font-size:14px">${L.map(n=>esc(nm(n))).join(' · ')||'없음'}</div></div>`}).join('');
- if(no.length)h+=`<div class="card mut">아직 안 골랐어요: ${no.map(r=>esc(r.nick)).join(', ')}</div>`;
- show(ADMX+h)}
+async function selView(){if(!OWNER)return admin();if(!(await adWait('선택과목 현황','selView()')))return;const AP=ADM.filter(r=>r.nick&&r.nick!==ADM_NICK),has=AP.filter(r=>Array.isArray((r.R||{})._sel)),no=AP.filter(r=>!Array.isArray((r.R||{})._sel)),nm=n=>n.split('|').join(' ');
+ const left=`<div class="n-l ad-side"><dl class="ad-nums ad-flat"><div><dt>골랐어요</dt><dd>${has.length}<i>명</i></dd></div><div><dt>아직이에요</dt><dd>${no.length}<i>명</i></dd></div></dl>${no.length?`<h4>아직 안 고른 친구</h4><p class="ad-names">${no.map(r=>esc(r.nick)).join(', ')}</p>`:''}</div>`;
+ const bySub=SUBJ.flat().filter(x=>!COMMON.includes(x[0])).map(x=>({n:x[0],L:has.filter(r=>r.R._sel.includes(x[0]))})).sort((a,b)=>b.L.length-a.L.length);
+ const body=`<h3>과목별</h3>${bySub.map(o=>`<div class="ad-meter"><div><span>${esc(nm(o.n))}</span><b>${o.L.length}명</b></div>${adBar(has.length?Math.round(o.L.length/has.length*100):0)}${o.L.length?`<p class="ad-names">${o.L.map(r=>esc(r.nick)).join(', ')}</p>`:''}</div>`).join('')}<h3 class="ad-gap">사람별</h3>${has.length?has.sort((a,b)=>a.nick.localeCompare(b.nick,'ko')).map(r=>{const L=r.R._sel.filter(n=>!COMMON.includes(n));return `<div class="ad-who"><div><b>${esc(r.nick)}</b><small>${L.length}개</small></div><p>${L.map(n=>esc(nm(n))).join(' · ')||'없음'}</p></div>`}).join(''):adNone('아직 고른 친구가 없어요.')}`;
+ show(nSub('선택과목 현황',body,{cls:'ad-sub ad-two',left}));animBars()}
 async function fbPerson(n){if(!(await admLoad()))return admin();const L=FB.filter(x=>x.nick==n);
  show(ADMX+`<h2>${esc(n)}</h2><p class="tag">의견 ${L.length}개 · 최신순</p>`+L.map(fbCard).join('')+``)}
-async function adminOne(n){if(!(await admLoad()))return admin();const r=ADM.find(x=>x.nick==n);if(!r)return admin();const X=r.R||{},TT=X._t||{},TD=Object.keys(TT).filter(k=>TT[k]>=1),tot=TD.reduce((a,k)=>a+TT[k],0);
- let h=`<h2>${esc(r.nick)}</h2><p class="tag">${r.R&&r.R._rn?'실명 '+esc(r.R._rn)+' · ':''}${OWNER&&r.R&&r.R._sid?'학번 '+esc(r.R._sid)+' · ':''}최근 활동 ${fd(r.t)}</p>${OWNER&&Array.isArray(X._sel)?`<div class="card mut" style="margin:0 0 12px;font-size:14px">선택과목 · ${X._sel.filter(n=>!COMMON.includes(n)).map(n=>esc(n.split('|').join(' '))).join(' · ')||'없음'}</div>`:''}${SUBMODE?'':`<div class="row" style="margin:0 0 12px"><button class="b" onclick="noticeForm(decodeURIComponent('${encodeURIComponent(r.nick)}'))">${esc(r.nick)} 님에게 알림 보내기</button></div>`}`;
- h+=`<div class="pg2"><div class="card st2"><span>총 공부 시간</span><b>${fmtT(tot)}</b><small>오늘 ${fmtT(TT[dkey()]||0)}</small></div><div class="card st2"><span>공부한 날</span><b>${TD.length}일</b><small>${TD.length?'마지막 '+TD.sort().slice(-1)[0].slice(5).replace('-','/'):'기록 없음'}</small></div></div>`;
- let strip='';for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5),k=dkey(d),v=TT[k]||0,a=v>=1?Math.min(1,.25+v/3600):0;strip+=`<div class="sd2" title="${k}"><i style="background:${v>=1?`rgba(91,127,168,${a})`:'var(--bd)'}"></i><small>${d.getDate()}</small></div>`}
- h+=`<div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">최근 2주 공부</div><div class="strip">${strip}</div></div>`;
- const PZ=SUBJ.flat().filter(([n])=>!achX(n,X)).length;h+=`<h3 class="sec">과목별 진행도</h3><div class="card">${SUBJ.flat().filter(([n])=>achX(n,X)).map(([n,c,o])=>{const a=achX(n,X);return `<div class="arw"><div class="al"><span>${n.split('|').join(' ')}</span><b>${a}%</b></div><div class="bar"><i data-w="${a}" style="width:0;background:${SC[c]}"></i></div></div>`}).join('')}${PZ?`<div class="mut zn">${PZ==SUBJ.flat().length?'아직 시작한 과목이 없어요.':`시작 안 한 과목 ${PZ}개는 접어 뒀어요.`}</div>`:''}</div>`;
+async function adminOne(n){if(!(await adWait(esc(n),`adminOne(${adNm(n)})`)))return;const r=ADM.find(x=>x.nick==n);if(!r)return admin();const X=r.R||{},TT=X._t||{},TD=Object.keys(TT).filter(k=>TT[k]>=1).sort(),tot=TD.reduce((a,k)=>a+TT[k],0);
+ let strip='';for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5),k=dkey(d),v=TT[k]||0;strip+=`<div title="${k} ${fmtT(v)}"><i${v>=1?` class="on" style="opacity:${Math.min(1,.3+v/3600).toFixed(2)}"`:''}></i><small>${d.getDate()}</small></div>`}
+ const left=`<div class="n-l ad-side"><p class="ad-meta">${X._rn?'실명 '+esc(X._rn)+' · ':''}최근 활동 ${r.t?fd(r.t):'기록 없음'}</p><div class="ad-wt ad-flat"><h2>총 공부 시간</h2><strong>${fmtT(tot)}</strong></div><dl class="ad-nums ad-flat"><div><dt>오늘</dt><dd>${fmtT(TT[dkey()]||0)}</dd></div><div><dt>공부한 날</dt><dd>${TD.length}<i>일</i></dd></div><div><dt>마지막</dt><dd>${TD.length?TD[TD.length-1].slice(5).replace('-','/'):'없음'}</dd></div></dl><h4>최근 2주 공부</h4><div class="ad-strip">${strip}</div>${SUBMODE?'':`<button class="n-go" onclick="noticeForm(${adNm(r.nick)})">${esc(r.nick)} 님에게 알림 보내기</button>`}</div>`;
+ const PR=SUBJ.flat().map(([n])=>[n,achX(n,X)]),on=PR.filter(x=>x[1]),PZ=PR.length-on.length;
  const tg={};allQ().forEach(q=>{const x=X[q.id];if(x){const t=tg[q.g]=tg[q.g]||{n:0,w:0};t.n++;if(!x.ok)t.w++}});const wk=Object.keys(tg).filter(k=>tg[k].w).sort((a,b)=>tg[b].w/tg[b].n-tg[a].w/tg[a].n);
- h+=`<h3 class="sec">오답 유형 분석</h3>`+(wk.length?wk.map(k=>{const rr=Math.round(tg[k].w/tg[k].n*100);return `<div class="card"><div class="al"><b>${esc(k)}</b><span class="no-t">${tg[k].w}/${tg[k].n} 틀림</span></div><div class="bar"><i data-w="${rr}" style="width:0;background:#e9978f"></i></div>${TIPS[k]?`<div class="mut" style="font-size:13px;margin-top:6px">${MX(esc(TIPS[k]))}</div>`:''}</div>`}).join(''):`<div class="card mut">${Object.keys(tg).length?'틀린 영역이 없어요.':'아직 푼 문제가 없어요.'}</div>`);
- h+=``;show(ADMX+h);animBars()}
-
+ const body=`${OWNER&&Array.isArray(X._sel)?`<h3>선택과목</h3><p class="ad-sel">${X._sel.filter(n=>!COMMON.includes(n)).map(n=>esc(n.split('|').join(' '))).join(' · ')||'없음'}</p>`:''}<h3 class="ad-gap">과목별 진행도</h3>${on.map(([n,a])=>`<div class="ad-meter"><div><span>${n.split('|').join(' ')}</span><b>${a}%</b></div>${adBar(a)}</div>`).join('')}${PZ?adNone(PZ==PR.length?'아직 시작한 과목이 없어요.':`시작 안 한 과목 ${PZ}개는 접어 뒀어요.`):''}<h3 class="ad-gap">오답 유형 분석</h3>${wk.length?wk.map(k=>`<div class="ad-meter"><div><span>${esc(k)}</span><b class="ad-redtx">${tg[k].w}/${tg[k].n} 틀림</b></div>${adBar(Math.round(tg[k].w/tg[k].n*100),1)}${TIPS[k]?`<p class="ad-names">${MX(esc(TIPS[k]))}</p>`:''}</div>`).join(''):adNone(Object.keys(tg).length?'틀린 영역이 없어요.':'아직 푼 문제가 없어요.')}`;
+ show(nSub(esc(r.nick),body,{cls:'ad-sub ad-two',left}));animBars()}
 const SOCN=['정치','경제','동아시아|역사기행','현대사회와|윤리','한국지리|탐구'];
 const isSoc=n=>!!CUR[n];
 // 단원 구성: 이름을 받으면 여기만 바꾸면 됨. q: 문제 배열
@@ -1305,24 +1326,20 @@ function starPage(n){const nm=n.split('|').join(' '),c=SUBJ.flat().find(x=>x[0]=
  show(h)}
 function startWrong(n,segs,extra){const ws=segs.map(x=>({label:x.label,qs:x.qs.filter(isUnf)})).filter(x=>x.qs.length);if(!ws.length){soonMsg('고칠 오답이 없어요.');return}
  startRun(n,ws,Object.assign({title:n.split('|').join(' ')+' 오답노트',mode:'wrong',practice:true},extra||{}))}
-function RSP(){const it=[['nt','알림 정보 초기화','모든 사람의 메시지함 속 알림'],['fb','피드백 정보 초기화','받은 피드백과 답장 기록'],['del','개인별 계정 삭제','계정을 골라서 삭제']];
- return `<div class="rsm" id="rsp" role="menu" aria-hidden="true">${it.map(([k,t,d],i)=>`${k=='del'?'<hr>':''}<button class="rso${k=='del'?' rsd':''}" role="menuitem" onclick="rsDo('${k}')"><span><b>${t}</b></span>${k=='del'?'<i>›</i>':''}</button>`).join('')}</div>`}
-function rsToggle(f){const p=document.getElementById('rsp'),b=document.getElementById('rsbt');if(!p)return;const o=f===undefined?!p.classList.contains('on'):f;p.classList.toggle('on',o);p.setAttribute('aria-hidden',!o);if(b){b.setAttribute('aria-expanded',o);b.classList.toggle('on',o)}
- document.removeEventListener('pointerdown',rsOut,true);if(o)setTimeout(()=>document.addEventListener('pointerdown',rsOut,true),0)}
-function rsOut(e){if(e.target.closest&&e.target.closest('.rsw'))return;rsToggle(false)}
-async function rsDo(k){if(!OWNER)return;rsToggle(false);
+async function rsDo(k){if(!OWNER)return;
  if(k=='me')return myReset();
  if(k=='all')return myFill();
  if(k=='del')return delPage();
  const [t,m,f]=k=='nt'?['알림 정보를 초기화할까요?','모든 사람의 메시지함에서 <b>보낸 알림</b>이 지워져요. 공지 탭의 글은 그대로예요. 되돌릴 수 없어요.','admin_clear_notices']:['피드백 정보를 초기화할까요?','받은 <b>피드백</b>과 답장 기록이 모두 지워져요. 되돌릴 수 없어요.','admin_clear_feedback'];
  if(!(await askBox(t,m,'초기화')))return;
- try{const r=await DB.rpc(f,{p_key:AK()});if(r.error||r.data<0)throw 0;if(k=='fb'){FB=[];admLoad.ok=false}soonMsg(`${r.data}개를 지웠어요.`);rsToggle(false)}catch(e){soonMsg('초기화하지 못했어요. 서버 설정을 확인해 주세요.')}}
+ try{const r=await DB.rpc(f,{p_key:AK()});if(r.error||r.data<0)throw 0;soonMsg(`${r.data}개를 지웠어요.`);if(k=='fb'){FB=[];admLoad.ok=false;admBody.ld=0;admBody.f=1;if(CURR=='profile')profile()}}catch(e){soonMsg('초기화하지 못했어요. 서버 설정을 확인해 주세요.')}}
 let DLS=new Set();
-async function delPage(){if(!OWNER)return;show('<h2>개인별 계정 삭제</h2>'+skMsgs(6));if(!(await admLoad(true)))return show('<h2>개인별 계정 삭제</h2><p>불러오지 못했어요.</p>');DLS=new Set();
- show(`<h2>개인별 계정 삭제</h2><div class="card ntp"><input type="search" id="dlq" placeholder="닉네임 검색" oninput="delList()"><div class="dlt"><span id="dln">0명 선택</span><button onclick="delAll()" id="dla">보이는 계정 모두 선택</button></div><div class="dll" id="dll"></div></div><div class="row dlr"><button class="b g" onclick="goBack()">취소</button><button class="b dlb" id="dlb" disabled onclick="delGo()">계정을 골라 주세요</button></div>`);delList()}
+async function delPage(){if(!OWNER)return;const t='개인별 계정 삭제';show(nSub(t,adSkel(),{cls:'ad-sub'}));const ok=await admLoad(true);if(CURR!='admin/d')return;if(!ok)return show(nSub(t,adFail('delPage()'),{cls:'ad-sub'}));DLS=new Set();
+ const left=`<div class="n-l ad-side"><input type="search" class="ad-in" id="dlq" placeholder="닉네임 검색" aria-label="닉네임 검색" oninput="delList()"><div class="ad-dlt"><b id="dln">0명 선택</b><button class="ad-more" onclick="delAll()" id="dla">보이는 계정 모두 선택</button></div><div class="ad-dlr"><button class="n-bt" onclick="goUp()">취소</button><button class="n-go ad-danger" id="dlb" disabled onclick="delGo()">계정을 골라 주세요</button></div></div>`;
+ show(nSub(t,'<div id="dll"></div>',{cls:'ad-sub ad-two ad-del',left}));delList()}
 function delVis(){const q=((document.getElementById('dlq')||{}).value||'').trim();return ADM.filter(r=>r.nick&&r.nick!=ADM_NICK&&r.nick.includes(q)).sort((a,b)=>b.t-a.t)}
 function delList(){const L=delVis();
- document.getElementById('dll').innerHTML=L.length?L.map(r=>`<button class="${DLS.has(r.nick)?'on':''}" aria-pressed="${DLS.has(r.nick)}" onclick="delPick(decodeURIComponent('${encodeURIComponent(r.nick)}'))"><i class="dck"></i><b>${esc(r.nick)}</b><small>최근 활동 ${r.t?fd(r.t):'-'}</small></button>`).join(''):'<p class="mut" style="font-size:14px;margin:8px 2px">계정이 없어요.</p>';
+ document.getElementById('dll').innerHTML=L.length?L.map(r=>`<button class="ad-dl${DLS.has(r.nick)?' on':''}" aria-pressed="${DLS.has(r.nick)}" onclick="delPick(${adNm(r.nick)})"><i>${NI(NP.ck,16,3)}</i><b>${esc(r.nick)}</b><small>최근 활동 ${r.t?fd(r.t):'-'}</small></button>`).join(''):adNone('계정이 없어요.');
  const n=DLS.size,b=document.getElementById('dlb');b.disabled=!n;b.textContent=n?`${n}명 계정 삭제`:'계정을 골라 주세요';document.getElementById('dln').textContent=`${n}명 선택`;
  const a=document.getElementById('dla');const all=L.length&&L.every(r=>DLS.has(r.nick));a.textContent=all?'모두 선택 해제':'보이는 계정 모두 선택';a.disabled=!L.length}
 function delPick(n){DLS.has(n)?DLS.delete(n):DLS.add(n);delList()}
@@ -1332,7 +1349,7 @@ async function delGo(){const L=[...DLS];if(!L.length)return;const nm=L.length==1
  const b=document.getElementById('dlb');if(b){b.disabled=true;b.textContent='삭제하는 중…'}let ok=0,fail=0;
  for(const n of L){try{const r=await DB.rpc('admin_delete_player',{p_key:AK(),p_nick:n});if(r.error||r.data<0)throw 0;ok++;ADM=ADM.filter(x=>x.nick!=n);DLS.delete(n);accForget(n)}catch(e){fail++}}
  soonMsg(fail?(ok?`${ok}명은 삭제했고 ${fail}명은 실패했어요.`:'삭제하지 못했어요. 서버 설정을 확인해 주세요.'):`${ok}명의 계정을 삭제했어요.`);if(document.getElementById('dll'))delList()}
-async function myFill(){if(!OWNER)return;if(!(await askBox('내 진행도를 모두 완료할까요?','모든 과목의 <b>필기 읽음, 문제, 모의고사</b>가 전부 맞힌 것으로 처리돼요.<br>공부 시간은 그대로예요. 되돌리려면 「내 계정 전체 초기화」를 쓰세요.','완료 처리')))return;
+async function myFill(){if(!OWNER)return;if(!(await askBox('내 진행도를 모두 완료할까요?','모든 과목의 <b>필기 읽음, 문제, 모의고사</b>가 전부 맞힌 것으로 처리돼요.<br>공부 시간은 그대로예요. 되돌리려면 「내 기록 초기화」를 쓰세요.','완료 처리')))return;
  let c=0;R._nv=R._nv||{};R._nd=R._nd||{};SUBJ.flat().forEach(([n])=>{if(!CUR[n])return;socQ(n).concat(mkAll(n)).forEach(q=>{R[q.id]={ok:1};c++});R._nv[n]=R._nv[n]||{};CUR[n].forEach((U,u)=>{R._nd[n+'|'+u]=1;U.m.forEach((_,k)=>{R._nv[n][u+'-'+k]=1})})});
  R._fx={};try{sessionStorage.removeItem(KEY+'ss')}catch(e){}save();await sync();soonMsg(`${c}문제를 완료 처리했어요.`);profile()}
 async function myReset(){if(!OWNER)return;if(!(await askBox('내 기록을 초기화할까요?','풀이 기록, 오답노트, 공부 시간이 모두 지워집니다.','초기화')))return;
@@ -1758,14 +1775,6 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
 function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;show(pfHTML(),kKey('pf'));animBars()}
 const ICN_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>';
-const RSI={chk:'<path d="M5 12.5 10 17l9-10"/>',re:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',msg:'<path d="M4 5.5h16v10.5H9l-5 3.5z"/>',usr:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.4-5.3 6.5-5.3 1.6 0 3 .5 4.1 1.3"/><path d="m16 15 5 5m0-5-5 5"/>'};
-// 프로필 아래 초기화 모음 (관리자만)
-function rsList(){const r=(ic,t,d,on,ch)=>`<button class="rsr" onclick="${on}"><span class="rsi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RSI[ic]}</svg></span><span class="rst"><b>${t}</b></span>${ch?'<span class="chev">›</span>':''}</button>`;
- let h=`<div class="rsh">내 기록</div><div class="rsl">${r('chk','모두 완료로 채우기','테스트용 · 모든 과목을 맞힌 것으로','myFill()')}${r('re','내 기록 초기화','풀이·오답·공부 시간 삭제 후 선택과목부터 다시','myReset()')}</div>`;
- if(DB)h+=`<div class="rsh dz"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.1"/></svg>모든 사람에게 적용</div><div class="rsl dz">${r('bell','알림 정보 초기화','모든 사람의 메시지함 속 알림',"rsDo('nt')")}${r('msg','피드백 정보 초기화','받은 피드백과 답장 기록',"rsDo('fb')")}${r('usr','개인별 계정 삭제','계정을 골라서 삭제',"rsDo('del')",1)}</div>`;
- return h}
-function myProg(){const L=SUBJ.flat().filter(([n])=>CUR[n]&&socQ(n).length),qs=[].concat(...L.map(([n])=>socQ(n).concat(mkAll(n)))),d=qs.filter(q=>R[q.id]).length,pc=qs.length?Math.round(d/qs.length*100):0;
- return `<h3 class="sec">내 진행도</h3><div class="card"><div class="al"><span>열린 과목 ${L.length}개 · ${d} / ${qs.length}문제</span><b>${pc}%</b></div><div class="bar" style="height:9px;margin:6px 0 4px"><i style="width:${pc}%"></i></div></div>${rsList()}`}
 function calGo(d){const [y,mo]=CALM;let ny=y,nm=mo+d;if(nm<0){nm=11;ny--}if(nm>11){nm=0;ny++}cal([ny,nm],d)}
 function cal(m,dir){if(m)CALM=m;KCH.st=kIdx('st','달력');return allStats(dir)}
 let NKT=null,NKOK=false;
@@ -1919,6 +1928,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(!r)return null;if(k=='subjects')return null;
  if(k=='tong')return 'subj/영어';if(k=='prob'||k=='notes')return 'subj/'+v;if(k=='note'){const ps=v.split('/');ps.pop();ps.pop();return 'subj/'+ps.join('/')}
  if(k=='sel')return Array.isArray(R._sel)?'subjects':null;
+ if(k=='pdf')return 'admin';
  if(k=='all'||k=='leader'||k=='pdf'||k=='tree')return 'subjects';if(k=='inbox')return 'board';if(k=='board')return v?'board':'subjects';if(k=='guide')return 'profile';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
@@ -1947,6 +1957,7 @@ function go2(r){
  if(k=='inbox')return v?msgOpen(+v):inbox();
  if(k=='board')return v?postView(+v):board();if(k=='leader')return leader();
  if(k=='pdf'&&STAFF())return pdfPage();
+ if(k=='admin'&&v=='m'&&OWNER)return admFriends();
  if(k=='admin'&&/^w(\/\d+)?$/.test(v)&&OWNER)return postForm(+v.split('/')[1]||0);
  if(k=='guide')return guide();
  if(k=='admin'&&v=='n'&&OWNER)return noticeForm();
@@ -1980,6 +1991,7 @@ const H=(f,mk)=>function(...a){setR(mk(...a));return f.apply(this,a)};
 home=H(home,()=>'');allSubs=H(allSubs,()=>'all');subjects=H(subjects,()=>'subjects');
 tongPage=H(tongPage,(k,id)=>'tong/'+k+'/'+id);subj=H(subj,n=>'subj/'+n);noteView=H(noteView,(n,u,k)=>'note/'+n+'/'+u+'/'+k);board=H(board,()=>'board');leader=H(leader,()=>'leader');postView=H(postView,id=>'board/'+id);postForm=H(postForm,id=>'admin/w'+(id?'/'+id:''));guide=H(guide,()=>'guide');pickSel=H(pickSel,()=>'sel');msgOpen=H(msgOpen,id=>'inbox/'+id);noticeForm=H(noticeForm,()=>'admin/n');delPage=H(delPage,()=>'admin/d');allStats=H(allStats,()=>'stats');fbForm=H(fbForm,f=>'fb/'+(f||0));
 adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');selView=H(selView,()=>'admin/sel');anaPage=H(anaPage,()=>'admin/a');fbCopyShow=H(fbCopyShow,()=>'admin/c');treePage=H(treePage,()=>'tree');
+admFriends=H(admFriends,()=>'admin/m');
 wrongPage=H(wrongPage,n=>'wrong/'+n);starPage=H(starPage,n=>'star/'+n);mockPage=H(mockPage,n=>'mock/'+n);vocabPage=H(vocabPage,(n,i)=>'voc/'+n+(i==null?'':'/'+i));profile=H(profile,()=>'profile');pfShow=H(pfShow,()=>'profile/pw');pfNick=H(pfNick,()=>'profile/nick');pfPin=H(pfPin,()=>'profile/pin');
 quiz=(f=>function(){setR('quiz');const x=f.apply(this,arguments);saveSS();return x})(quiz);
 result=(f=>function(){REPL=true;setR('result');const x=f.apply(this,arguments);saveSS();return x})(result);
