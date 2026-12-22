@@ -98,22 +98,8 @@ function st(qs,X){X=X||R;const d=qs.filter(q=>X[q.id]),c=d.filter(q=>X[q.id].ok)
 const stTxt=s=>s.n?`${s.n}/${s.t}문제 풀이 · 정답률 ${s.r}%`:`${s.t}문제 · 아직 풀지 않음`;
 // 필기 화면에서만 두 손가락 확대를 허용하고, 다른 화면에서는 다시 막음
 function vpZoom(on){document.body.classList.toggle('ntz',on);const m=document.querySelector('meta[name=viewport]');if(!m)return;const v=on?'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover':'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';if(m.getAttribute('content')!==v)m.setAttribute('content',v)}
-let LK=null,TBSW=0;const show=(h,k)=>{if(typeof h=='string'&&h.startsWith(ADMX))h=h.slice(ADMX.length)+ADMX;try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;{const sd=document.getElementById('sides');if(sd)sd.remove();const so=document.getElementById('sporb');if(so)so.remove()}document.querySelectorAll('.tbv,#czi,#stkp,body>.ctab').forEach(e=>e.remove());A.innerHTML=h;try{appSkin(A)}catch(e){}if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
+let LK=null,TBSW=0;const show=(h,k)=>{try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;document.querySelectorAll('.tbv,#czi,#stkp').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
 // 화면을 그린 뒤 배치 손질: 뒤로가기 화면은 제목 아래를 흰 본문(.rb)으로 감싸고, 제목 밑 설명은 아래로, 가로에서는 두 칸으로
-function appSkin(a){const W=LS(),q=s=>a.querySelector(s),mk=c=>{const d=document.createElement('div');d.className=c;return d};
- const grp=(par,sel)=>[...par.children].filter(x=>x.matches(sel)).map(h=>{const g=mk('sgp');h.before(g);let n=h;while(n&&(n===h||!n.matches(sel))){const nx=n.nextElementSibling;g.appendChild(n);n=nx}return g});
- const cols=(par,gs,n)=>{const c=mk('cols'),l=mk('cl'),r=mk('cl');c.append(l,r);gs.forEach((g,i)=>(i<n?l:r).appendChild(g));par.prepend(c)};
- if(q('.n-pg,.sz,.hero')||q('.rb'))return;
- const rsc=q(':scope>.rsc'),host=q(':scope>.shd,:scope>.pvh,:scope>.fbw>h2,:scope>h2');
- if(rsc){const g=mk('rgrid'),rb=mk('rb');rsc.before(g);g.append(rsc,rb);let n=g.nextSibling;while(n){const nx=n.nextSibling;rb.appendChild(n);n=nx}return}
- if(!host)return;const h2=host.matches('h2')?host:host.querySelector('h2'),pg=mk('n-pg n-sub n-auto'),tp=mk('n-top'),bd=mk('n-bd'),rb=mk('n-sh rb'),hd=document.createElement('header');hd.className='n-hd';hd.innerHTML=(/^$|^sel$/.test(CURR)&&parentOf(CURR)===null?'':nBack())+'<h1></h1><div class="n-r"></div>';
- const par=host.parentElement===a?null:host.parentElement;if(h2){hd.querySelector('h1').innerHTML=h2.innerHTML;h2.remove()}
- const mv=par&&par.matches('.fbw')?par:a;if(!host.matches('h2')&&host.isConnected){const s=host;while(s.firstChild)rb.appendChild(s.firstChild);s.remove()}
- [...mv.childNodes].forEach(n=>{if(!(n.nodeType==1&&n.matches('.slbar')))rb.appendChild(n)});tp.append(hd);bd.append(rb);pg.append(tp,bd);if(mv!==a)mv.remove();a.prepend(pg);
- if(q('.lrows,.slg'))rb.querySelectorAll(':scope>p.tag').forEach(p=>{const L=p.matches('.lh1+h3.sec+.tag')?null:[...rb.querySelectorAll('.lrows')].find(l=>p.compareDocumentPosition(l)&4);p.classList.add('rft');L?L.after(p):rb.appendChild(p)});
- if(W&&q('.slg'))cols(rb,grp(rb,'h3.sec'),3);
- if(W&&rb.querySelector(':scope>.lh1')){const it=[...rb.children].filter(x=>!x.matches('.ctasp')),h=it.filter(x=>x.matches('h3.sec')).pop(),i=it.indexOf(h),c=mk('cols'),l=mk('cl'),r=mk('cl');c.append(l,r);it.forEach((x,k)=>(x.matches('.lh1')||k>=i?l:r).appendChild(x));rb.prepend(c)}
- const ubs=[...rb.querySelectorAll(':scope>.ub')];if(ubs.length){const g=mk('ubg');ubs[0].before(g);ubs.forEach(u=>g.appendChild(u))}}
 let SS=null,draft=null;
 const WIDE=LS;
 function stk(side){const col={};SUBJ.flat().forEach(([n,c])=>col[n]=c);
@@ -282,10 +268,10 @@ let SELF=false;
 function selRe(){if(SELF&&CURR=='sel'&&selOK()){SELF=false;SELT=null;document.body.classList.remove('selg');subjects()}}
 let SELT=null;
 function pickSel(){if(R._tour===1&&!Array.isArray(R._sel))return tourOpen();if(!SELT)SELT=new Set(Array.isArray(R._sel)?R._sel:[]);const first=!Array.isArray(R._sel);SELF=first;document.body.classList.toggle('selg',first);
- let h=`<h2>선택과목 고르기</h2><p class="tag">${first?'처음 한 번만 하면 돼요. ':''}지금 듣고 있는 선택과목을 모두 골라 주세요.<br>공통과목(독서와 작문 · 영어 · 미적분)은 자동으로 들어가요.</p>`;
- SUBJ.forEach((row,ri)=>{const L=row.filter(([n])=>!COMMON.includes(n));if(!L.length)return;h+=`<h3 class="sec">${SECN[ri]}</h3><div class="slg">`+L.map(([n,c])=>`<button class="slc${SELT.has(n)?' on':''}" style="--sc:${SC[c]}" data-n="${encodeURIComponent(n)}" onclick="selTog(this)"><i>${ICN_OK2}</i><b>${n.split('|').join(' ')}</b></button>`).join('')+`</div>`});
- h+=`<div class="slbar"><button class="b" id="sls" ${SELT.size?'':'disabled'} onclick="selSave()">${SELT.size?`선택 완료 · ${SELT.size}과목`:'선택과목을 골라 주세요'}</button></div>`;show(h)}
-function selTog(el){const n=decodeURIComponent(el.dataset.n);SELT.has(n)?SELT.delete(n):SELT.add(n);el.classList.toggle('on',SELT.has(n));const b=document.getElementById('sls');if(b){b.disabled=!SELT.size;b.textContent=SELT.size?`선택 완료 · ${SELT.size}과목`:'선택과목을 골라 주세요'}}
+  const body=SUBJ.map((row,ri)=>{const L=row.filter(([n])=>!COMMON.includes(n));return L.length?`<section><h3>${SECN[ri]}</h3><div class="n-g">${L.map(([n])=>`<button class="n-sj pk-s${SELT.has(n)?' on':''}" data-n="${encodeURIComponent(n)}" aria-pressed="${SELT.has(n)}" onclick="selTog(this)">${cvI(n)}<i>${NI(NP.ck,18,3)}</i><b><span class="lg">${sNm(n)}</span><span class="sm">${SHN[n]||sNm(n)}</span></b></button>`).join('')}</div></section>`:''}).join('');
+  show(nSub('선택과목 고르기',`<div class="pk-g">${body}</div>`+`<div class="pk-bar"><p>독서와 작문, 영어, 미적분은 자동으로 들어가요.</p><button class="n-go" id="sls" ${SELT.size?'':'disabled'} onclick="selSave()">${selLb()}</button></div>`,{cls:'pk-pg'+(first?' pk-1':'')}))}
+const selLb=()=>SELT.size?`${SELT.size}과목 선택 완료`:'듣는 과목을 모두 골라 주세요';
+function selTog(el){const n=decodeURIComponent(el.dataset.n);SELT.has(n)?SELT.delete(n):SELT.add(n);el.classList.toggle('on',SELT.has(n));el.setAttribute('aria-pressed',SELT.has(n));const b=document.getElementById('sls');if(b){b.disabled=!SELT.size;b.textContent=selLb()}}
 function selSave(){if(!SELT||!SELT.size)return;const first=!Array.isArray(R._sel);R._sel=SUBJ.flat().map(x=>x[0]).filter(n=>SELT.has(n));SELT=null;document.body.classList.remove('selg');save();soonMsg(first?'선택과목을 저장했어요.':'선택과목을 바꿨어요.');subjects()}
 const SC={y:'#f2cf6b',b:'#8fb8ec',r:'#ee9a9a',t:'#93d3d8',j:'#c9b6ec',g:'#9bd3ae',p:'#f1a9c8'};
 // 풍산 학습 전용 손글씨 제목 (한 획씩 그린 모노라인)
@@ -363,10 +349,11 @@ function trSvg(c,mini){const lv=c.lv,m=mini?'m':'f',F=n=>(+n).toFixed(1);
 function trDd(){const n=new Date(),y=n.getFullYear();return Math.round((Date.UTC(y,11,25)-Date.UTC(y,n.getMonth(),n.getDate()))/864e5)}
 function treeHTML(){const c=trCalc(),me=c.per.find(x=>x.nick==NICK),dd=trDd(),loading=!TREE,ld=c.nx?Math.min(100,Math.round((c.T-TR_LV[c.lv])/(c.nx-TR_LV[c.lv])*100)):100;
  const top=c.per.filter(x=>x.n>0).slice(0,10),mx=(top[0]&&top[0].n)||1;
- return `<h2>풍산 트리</h2><p class="tag">모두가 공부한 시간이 장식이 돼요. 3시간마다 장식이 하나씩 달려요.</p><div class="trg"><div class="trh"><div class="trv">${trSvg(c)}</div><div class="trn"><b>${TR_NM[c.lv]}</b><small>Lv.${c.lv+1}${dd>0?` · 크리스마스 D-${dd}`:dd==0?' · 메리 크리스마스!':''}</small></div></div>
- <div class="trr"><div class="card trs2"><div><span>모두의 공부</span><b>${loading?'…':fmtT(c.sec)}</b></div><div><span>단 장식</span><b>${loading?'…':c.T+'개'}</b></div><div><span>내 공부</span><b style="color:${avc(NICK)}">${me?fmtT(me.n):0}</b></div></div>
- <div class="card trp"><div class="trpl"><span>${c.nx?`다음 단계까지 장식 <b>${c.nx-c.T}개</b>`:'가장 큰 트리가 됐어요!'}</span><span>${c.T}${c.nx?` / ${c.nx}`:''}</span></div><div class="trb"><i style="width:${ld}%"></i></div></div>
- <h3 class="sec">함께 키운 사람</h3><div class="card trl2">${top.length?top.map((x,i)=>`<div class="${x.nick==NICK?'me':''}"><em>${i+1}</em><i style="background:${avc(x.nick)}"></i><b>${esc(x.nick)}${x.nick==NICK?' <u>나</u>':''}</b><s><u style="width:${Math.max(6,Math.round(x.n/mx*100))}%;background:${avc(x.nick)}"></u></s><span style="white-space:nowrap">${fmtT(x.n)}</span></div>`).join(''):`<div class="kmt">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 공부 기록이 없어요. 모두의 공부가 3시간 쌓일 때마다 장식이 하나씩 달려요!'}</div>`}</div></div></div>`}
+ const left=`<div class="n-l tr-l"><div class="tr-v">${trSvg(c)}</div><h2>${TR_NM[c.lv]}</h2><p>${dd>0?`크리스마스 D-${dd}`:dd==0?'메리 크리스마스':''}</p></div>`;
+ const body=`<dl class="tr-n"><div><dt>모두의 공부</dt><dd>${loading?'…':fmtT(c.sec)}</dd></div><div><dt>단 장식</dt><dd>${loading?'…':c.T+'개'}</dd></div><div><dt>내 공부</dt><dd>${me?fmtT(me.n):'0분'}</dd></div></dl>
+ <div class="tr-p"><p><b>${c.nx?`다음 단계까지 장식 ${c.nx-c.T}개`:'가장 큰 트리가 됐어요'}</b><span>${c.T}${c.nx?`/${c.nx}`:''}</span></p><span class="n-bar"><i style="width:${ld}%"></i></span></div>
+ <h3>함께 키운 사람</h3>${top.length?`<ol class="tr-w">${top.map((x,i)=>`<li${x.nick==NICK?' class="me"':''}><em>${i+1}</em><b>${esc(x.nick)}</b><span class="n-bar"><i style="width:${Math.max(6,Math.round(x.n/mx*100))}%"></i></span><span>${fmtT(x.n)}</span></li>`).join('')}</ol>`:`<p class="tr-e">${loading?'불러오는 중…':TREE&&TREE.err?'서버에 연결되면 볼 수 있어요.':'아직 공부 기록이 없어요.'}</p>`}<p class="tr-f">모두의 공부가 3시간 쌓일 때마다 장식이 하나씩 달려요.</p>`;
+ return nSub('풍산 트리',body,{cls:'tr-pg',left})}
 async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')show(treeHTML())}
 function trMini(){const c=trCalc();return `<div class="trm">${trSvg(c,1)}</div><div class="xtt"><h3>풍산 트리</h3><b>${c.T}<small>개 · ${TR_NM[c.lv]}</small></b><p>모두의 공부로 키우는 크리스마스 트리예요. 3시간마다 장식이 하나씩 달려요.</p><span class="xtcd">트리 보러 가기</span></div>`}
 function trTree(){return `<div class="wonly wx"><button class="card xtr" onclick="treePage()">${trMini()}</button></div>`}
@@ -1129,6 +1116,13 @@ function lhData(n){const mids=[].concat(...CUR[n].map((U,u)=>U.m.map((M,k)=>[u,k
  return {mids,has,nv,seen,nn:has.length,qs,sol:sol.length,acc:sol.length?Math.round(ok/sol.length*100):null,uq,stn,mk:mkCnt(n),mN:mkN(n),op:!!MOCK[n]&&mkOpen(n),hasMk:!!MOCK[n],rt:MOCK[n]?mkRate(n):null,left:l,
   prog:Math.round(((has.length?seen/has.length:0)+(qs.length?sol.length/qs.length:0))/2*100)}}
 const ring=(p,col,sz=86,sw=9)=>{const r=(sz-sw)/2,c=2*Math.PI*r;return `<svg class="rng" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--ln)" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
+// ===== 과목 단어장(영어·중국어·일본어) 공통 틀: 가리기 단추는 위에 붙어 있고, 단어는 흰 종이에 한 줄씩 (모양: css/re-vc.css) =====
+const vcEye='<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',vcOff='<path d="M4 4l16 16M9.900 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a16 16 0 0 1-3 3.800M6.200 7.700A16 16 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4.600-1.300"/>',vcSpk='<path fill="currentColor" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',vcStar='<path d="M12 3.300l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17.200l-5.400 2.900 1.100-6.100-4.500-4.300 6.100-.8z"/>';
+const vcTg=(L,h,on)=>`<div class="vc-tg" role="group" aria-label="가리고 외우기">${L.map(([k,t])=>`<button class="${h[k]?'on':''}" aria-pressed="${!!h[k]}" onclick="${on(k)}">${NI(h[k]?vcOff:vcEye,18,2)}${t} ${h[k]?'보기':'가리기'}</button>`).join('')}</div>`;
+const vcSeg=L=>`<div class="n-seg" role="tablist" style="--n:${L.length}">${L.map(([t,on,go,d=''])=>`<button role="tab" aria-selected="${!!on}" class="${on?'on':''}" ${d} onclick="${go}">${t}</button>`).join('')}</div>`;
+const vcFilt=(c,on,f)=>`<button class="vc-ft${on?' on':''}" aria-pressed="${!!on}" onclick="${f}">${NI(vcStar,18,1.9)}별표만 <b class="vc-n">${c}</b></button>`;
+// 다시 그려도 보던 자리를 지킴 (가로는 흰 종이 안쪽, 세로는 화면 전체)
+const vcKeep=(f,top)=>{const y=scY();f();scTo(top?0:y)};
 function vocabPage(n,i){const V=VOCAB[n];if(!V)return learnHome(n);show(V.page(n,i),'voc:'+n+(i==null?'':'/'+i));if(V.after)V.after(n,i)}
 // ===== 과목 화면과 이어지는 목록 화면 (모양: css/re-subj.css) =====
 const sbMini=n=>`<div class="sb-mini">${cvI(n)}<h2>${sNm(n)}</h2></div>`;
@@ -1870,7 +1864,8 @@ async function askExit(){if(EXQ)return;EXQ=true;const ok=await askBox('앱을 �
 function goUp(){if(CURR=='quiz'&&SS&&document.querySelector('.n-qz'))return exitQuiz();
  if(HI>1){history.back();return}const par=parentOf(CURR);if(par===null)return;goR(par)}
 function setR(r){const prev=CURR;if(prev!==r){SCRS[pgKey(prev)]=scY();const m=r.match(/^admin\/([wnd])/);if(m&&!/^admin\/[wnd]/.test(prev)&&!ROUTING)BKO[m[1]]=prev}CURR=r;updBk();const t=curU(r);
- try{if(ROUTING||r===prev||HI<0||NAVT){if(HI>=0)HST[HI]=r;history.replaceState({r,i:HI},'',t)}
+ // 앞·뒤로 옮겨 가는 중에 같은 화면을 다시 그리면, 엉뚱한 칸의 주소를 덮지 않게 그대로 둠
+ try{if(IGN&&r===prev){}else if(ROUTING||r===prev||HI<0||NAVT){if(HI>=0)HST[HI]=r;history.replaceState({r,i:HI},'',t)}
   else{NAVT=1;setTimeout(()=>NAVT=0);
    const j=HI>1?HST.lastIndexOf(r,HI-1):-1;
    if(j>=1){const d=j-HI;HST.length=j+1;HI=j;IGN++;window._igt=setTimeout(()=>IGN=0,700);history.go(d)}

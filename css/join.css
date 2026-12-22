@@ -48,13 +48,12 @@ body.jnon>#tbr,body.jnon>#bk{visibility:hidden}
 #join .jn-intro p{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--sub)}
 
 /* 질문 화면: 흰 종이 */
-#join.jn-ask{}
+
 #join .jn-sheet{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:520px;margin:0 auto;padding:28px 24px 24px;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -1px 0 rgba(122,106,80,.06)}
 #join .jn-q{margin:0;font-size:25px;line-height:1.4;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
 #join .jn-h{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--sub)}
 #join .jn-stack{display:flex;flex-direction:column;gap:26px;margin-top:32px}
 #join .jn-cta-ask{background:#fff;max-width:520px;box-shadow:0 -12px 16px -12px rgba(255,255,255,1)}
-#join.jn-ask .jn-cta{position:relative}
 
 /* 입력 칸 */
 #join .jn-f{display:flex;flex-direction:column;gap:8px}
@@ -124,16 +123,6 @@ body.jnon>#tbr,body.jnon>#bk{visibility:hidden}
 
 /* 홈: 로고 옆 학년 버튼(다른 학년 홈 보기) */
 
-
-
-
-
-
-
-
 @keyframes gdIn{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
 /* 아직 과목이 없는 학년 홈 */
-
-
-
 
