@@ -241,7 +241,6 @@ function webSt(){tbSetIcons('st');tbPill();lockMsg().then(()=>{tbSetIcons(tbKey(
 // 로딩 스켈레톤:// 로딩 스켈레톤: 기다리는 동안 화면 모양을 미리 보여 줌
 const SKL=(w,h,m)=>`<span class="skl" style="width:${w};height:${h}px;${m||''}"></span>`;
 const skMsgs=(n=5)=>Array.from({length:n},(_,i)=>`<div class="mgc skc" aria-hidden="true"><span class="skl" style="width:10px;height:10px;border-radius:50%;flex:none"></span><span style="flex:1">${SKL(['72%','58%','80%','64%','50%'][i%5],15)}${SKL('34%',11,'margin-top:9px')}</span></div>`).join('');
-const skPosts=()=>Array.from({length:3},(_,i)=>`<div class="pst skc" aria-hidden="true">${SKL('26%',11)}${SKL(['76%','62%','70%'][i],17,'margin-top:4px')}</div>`).join('');
 const skAdmin=t=>`${t===0?'':`<h2>${t||'관리자'}</h2>`}<div aria-label="불러오는 중"><div class="skr" style="margin:6px 0 14px">${[0,1,2].map(()=>`<div class="skt skc">${SKL('46%',24)}${SKL('64%',11)}</div>`).join('')}</div>${SKL('30%',18,'margin:18px 2px 10px')}${Array.from({length:3},()=>`<div class="mgc skc"><span style="flex:1">${SKL('40%',14)}${SKL('86%',12,'margin-top:9px')}</span></div>`).join('')}${SKL('30%',18,'margin:18px 2px 10px')}<div class="skr">${[0,1].map(()=>`<div class="skt skc" style="height:64px"></div>`).join('')}</div></div>`;
 function splash(go){show(`<div class="hero spl"><div class="sa"></div><div class="hc"><img class="hlogo" src="logo-192.png" alt=""><h1 class="htit" aria-label="풍산 학습">${HW_TITLE}</h1></div><div class="sa"></div></div>`);{const o=document.createElement('div');o.id='sporb';o.className='orb';document.body.appendChild(o)}
  requestAnimationFrame(splOrb);
@@ -427,8 +426,9 @@ function stkSync(){const b=document.querySelector('#app:not(.kpv) .n-fl');if(b){
 function subjects(){if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome();gradeGate()}
 let FBF=0;
 let FBK='';
-function fbForm(f){FBF=f;FBK='';show(`<div class="fbw"><h2>피드백</h2><div class="ntg fbk" role="radiogroup" aria-label="피드백 유형">${FBT.map(t=>`<button role="radio" aria-checked="false" data-k="${t[0]}" style="--fc:${t[2]}" onclick="fbPick('${t[0]}')"><i>${FBI[t[0]]||''}</i><span>${t[1]}</span></button>`).join('')}</div><div class="card"><textarea id="fbt" maxlength="1000" placeholder="예) ETC 응용 2번 해설이 헷갈려요&#10;예) 영어도 빨리 열어 주세요" oninput="fbOK()"></textarea></div>${DB&&CANW!==false?'':'<p class="no-t" style="font-size:14px">서버에 연결되지 않았어요. 아래 버튼으로 내용을 복사해서 관리자에게 직접 보내 주세요.</p>'}<div class="row"><button class="b" id="fbs" disabled onclick="fbSend()">${DB&&CANW!==false?'보내기':'내용 복사하기'}</button></div></div>`)}
-function fbPick(k){FBK=k;document.querySelectorAll('.fbk button').forEach(b=>{const on=b.dataset.k==k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});fbOK()}
+function fbForm(f){FBF=f;FBK='';const on=DB&&CANW!==false;
+ show(nSub('피드백',`<textarea id="fbt" class="nw-ta" maxlength="1000" aria-label="피드백 내용" placeholder="예) ETC 응용 2번 해설이 헷갈려요&#10;예) 영어도 빨리 열어 주세요" oninput="fbOK()"></textarea>${on?'':'<p class="fb-off">서버에 연결되지 않았어요. 아래 버튼으로 내용을 복사해서 관리자에게 직접 보내 주세요.</p>'}<button class="n-go" id="fbs" disabled onclick="fbSend()">${on?'보내기':'내용 복사하기'}</button>`,{cls:'nw-2 fb-send',left:`<div class="n-l"><div class="fb-ty" role="radiogroup" aria-label="피드백 유형">${FBT.map(t=>`<button role="radio" aria-checked="false" data-k="${t[0]}" onclick="fbPick('${t[0]}')">${NI(FBP[t[0]],26,1.9)}<span>${t[1]}</span></button>`).join('')}</div></div>`}),'nw:fb')}
+function fbPick(k){FBK=k;document.querySelectorAll('.fb-ty button').forEach(b=>{const on=b.dataset.k==k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});fbOK()}
 function fbOK(){const b=document.getElementById('fbs'),t=document.getElementById('fbt');if(b&&t)b.disabled=!t.value.trim()||!FBK}
 function soonMsg(m,ms){const o=document.getElementById('toast');if(o)o.remove();const t=document.createElement('div');t.id='toast';t.className='toast';t.textContent=m;if(ms){t.style.animationDuration=ms+'ms';t.style.whiteSpace='pre';t.style.textAlign='center'}document.body.appendChild(t);setTimeout(()=>t.remove(),ms||1850)}
 async function fbSend(){const t=document.getElementById('fbt').value.trim(),b=document.getElementById('fbs');if(!t)return;if(!DB||CANW===false){const ok=()=>soonMsg('복사했어요. 카톡으로 보내 주세요.');try{navigator.clipboard.writeText(t).then(ok,()=>{document.getElementById('fbt').select();soonMsg('길게 눌러서 복사해 주세요.')})}catch(e){document.getElementById('fbt').select();soonMsg('길게 눌러서 복사해 주세요.')}return}b.disabled=true;b.textContent='보내는 중…';
@@ -442,8 +442,6 @@ async function msgLoad(){if(!DB||!NICK)return MSGS=MSGS||[];try{const {data,erro
 const mMsgs=()=>(MSGS||[]).filter(m=>mKind(m)!='post');
 const unread=()=>mMsgs().filter(m=>!m.read).length;
 function mailBadge(){const n=unread()+(POSTS||[]).filter(pNew).length;document.querySelectorAll('.mlb .mlc').forEach(c=>{c.textContent=n>9?'9+':n;c.hidden=!n})}
-const MAIL='<svg class="mli" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.6 6.8 12 13l8.4-6.2"/></svg>';
-const mailBtn=()=>`<button class="mlb" aria-label="메시지함" onclick="inbox()">${MAIL}<span class="mlc" hidden></span></button>`;
 const fdt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const nl=t=>esc(t||'').replace(/\n/g,'<br>');
 // 메시지 제목: 「새」 빼고, 피드백 관련은 짧게
@@ -451,32 +449,35 @@ const mKind=m=>m.meta&&m.meta.kind,mIsR=m=>mKind(m)=='fb_reply';
 function mTitle(m){const k=mKind(m);if(k=='fb_reply')return '답장 도착';if(k=='fb_new')return '피드백 도착';let t=(m.title||'').replace(/^새\s+/,'');
  if(k=='post'){const x=(POSTS||[]).find(y=>y.id==+m.meta.post);if(x&&pKind(x))t=t.replace(/^공지(?=\s*:)/,PKN[pKind(x)])}return t}
 let MSEL=null;
-const msDraw=()=>show(boardHTML(),kKey('noti'));
+const msDraw=()=>nwRender();
 function msOn(){MSEL=MSEL?null:new Set();msDraw()}
 function msOff(){MSEL=null;msDraw()}
 function msTog(id){MSEL.has(id)?MSEL.delete(id):MSEL.add(id);msDraw()}
 function msAll(){const L=mMsgs(),on=!L.every(m=>MSEL.has(m.id));L.forEach(m=>on?MSEL.add(m.id):MSEL.delete(m.id));msDraw()}
 async function msDel(){const ids=[...MSEL];if(!ids.length)return;if(!(await askBox(`메시지 ${ids.length}개를 지울까요?`,'지운 메시지는 다시 볼 수 없어요.','삭제')))return;
- let n=0;for(const id of ids){try{if(DB){const {data}=await DB.rpc('msg_delete',Object.assign(whoP(),{p_id:id}));if(data!==true)continue}n++;MSGS=(MSGS||[]).filter(x=>x.id!=id)}catch(e){}}
+ // 서버는 읽은 메시지만 지워 주므로, 안 읽은 것은 읽음으로 바꾼 뒤 지움
+ let n=0;for(const id of ids){try{if(DB){const m=(MSGS||[]).find(x=>x.id==id);if(m&&!m.read)await DB.rpc('msg_read',Object.assign(whoP(),{p_id:id}));const {data}=await DB.rpc('msg_delete',Object.assign(whoP(),{p_id:id}));if(data!==true)continue}n++;MSGS=(MSGS||[]).filter(x=>x.id!=id)}catch(e){}}
  MSEL=null;mailBadge();soonMsg(`${n}개를 지웠어요.`);msDraw()}
 const ICN_OK2='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICN_EYE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
-const mgK=(c,ic,lab,t,q)=>`<div class="mgk${q?' q':''}" style="--hc:${c}"><div class="mgkh"><span class="hbi">${ic}</span><b>${lab}</b></div><p>${nl(t||'')}</p></div>`;
-async function msgOpen(id){KCH.noti=3;if(!MSGS)await msgLoad();const m=(MSGS||[]).find(x=>x.id==id);if(!m){soonMsg('지워진 메시지예요.');return inbox()}
- if(!m.read){m.read=true;mailBadge();if(DB)DB.rpc('msg_read',Object.assign(whoP(),{p_id:id})).then(()=>{},()=>{})}
- const k=m.meta&&m.meta.kind;let b='';
- if(k=='fb_reply')b=mgK('#c9bfae',HB_FB,'보내신 피드백',fbStrip(m.meta.q),1)+mgK('#9bd3ae',ICN_OK2,m.meta.answer?'답장':'수정한 내용',m.meta.answer||m.meta.changes)+(m.meta.howto?mgK('#8fb8ec',ICN_EYE,'확인하는 방법',m.meta.howto):'');
- else if(k=='fb_new')b=`<div class="mgs"><span>보낸 사람</span><p><b>${esc(m.meta.from||'익명')}</b></p></div><div class="mgs"><span>내용</span><blockquote>${nl(fbStrip(m.meta.q))}</blockquote></div>${OWNER?`<button class="lk" onclick="admin(1)">관리자 화면에서 보기 ›</button>`:''}`;
- else if(k=='post')b=`<button class="b pgo" onclick="postView(${+m.meta.post||0})">공지 보러 가기 ›</button>`;
- else b=`<div class="mgs"><p>${nl(m.body)}</p></div>${(m.meta&&m.meta.imgs||[]).map(i=>`<figure class="mgi skl" data-i="${esc(i)}" aria-label="사진 불러오는 중"></figure>`).join('')}`;
- show(`<div class="card mgv"><h2>${esc(mTitle(m))}</h2><div class="mgt">${k=='notice'?'<span class="chp" style="background:#8fb8ec">알림</span>':k=='post'?'<span class="chp" style="background:#f3c969">공지</span>':k=='fb_reply'?'<span class="chp" style="background:#9bd3ae">답장</span>':k=='fb_new'?'<span class="chp" style="background:#f0a35e">피드백</span>':''}<small>${fdt(m.created_at)}</small></div>${b}</div><div class="row"><button class="b g mgdel" onclick="msgDel(${id})">메시지 삭제</button></div>`);mgImgs()}
+async function msgOpen(id){const r='inbox/'+id;if(KCH.noti)KCH.noti=3;
+ let m=(MSGS||[]).find(x=>x.id==id);if(!m){nwShow();await msgLoad();if(CURR!=r)return;m=(MSGS||[]).find(x=>x.id==id)}
+ if(!m){soonMsg('지워진 메시지예요.');return inbox()}
+ if(!m.read){m.read=true;KV++;mailBadge();if(DB)DB.rpc('msg_read',Object.assign(whoP(),{p_id:id})).then(()=>{},()=>{})}
+ nwShow();if(LS()&&POSTS===null)postLoad().then(()=>{if(CURR==r)nwRender()})}
+// 메시지 본문 (오른쪽 종이·글 화면)
+function nwMsg(m){const k=mKind(m),mt=m.meta||{},q=(lab,t)=>`<div class="nw-q"><b>${lab}</b><p>${nl(t||'')}</p></div>`,sec=(lab,t)=>`<section class="nw-s"><h3>${lab}</h3><p>${nl(t||'')}</p></section>`;let b='';
+ if(k=='fb_reply')b=q('보내신 피드백',fbStrip(mt.q))+sec(mt.answer?'답장':'수정한 내용',mt.answer||mt.changes)+(mt.howto?sec('확인하는 방법',mt.howto):'');
+ else if(k=='fb_new')b=sec('보낸 사람',mt.from||'익명')+q('내용',fbStrip(mt.q))+(OWNER?'<button class="n-bt nw-act" onclick="admin(1)">관리자 화면에서 보기</button>':'');
+ else if(k=='post')b=`<button class="n-go nw-act" onclick="postView(${+mt.post||0})">공지 보러 가기</button>`;
+ else b=`<div class="nw-body">${nl(m.body)}</div>${nwImgs(mt.imgs)}`;
+ const kl={notice:'알림',post:'공지',fb_reply:'답장',fb_new:'피드백'}[k]||'메시지';
+ return `<article class="nw-art"><span class="nw-meta">${kl} · ${nwDT(m.created_at)}</span><h2>${esc(mTitle(m))}</h2>${b}<button class="n-bt nw-del" onclick="msgDel(${+m.id})">메시지 삭제</button></article>`}
+const nwImgs=a=>(a&&a.length)?`<div class="nw-imgs">${a.map(i=>`<figure class="nw-img nw-ld" data-i="${escA(i)}" aria-label="사진 불러오는 중"></figure>`).join('')}</div>`:'';
 const NIMC=new Map();
-async function mgImgs(){for(const f of document.querySelectorAll('.mgi[data-i]')){const i=f.dataset.i;try{let d=NIMC.get(i);if(!d){const r=await DB.rpc('notice_img',{p_id:i});if(r.error||!r.data)throw 0;d=r.data;NIMC.set(i,d)}if(!document.body.contains(f))return;f.classList.remove('skl');f.innerHTML=`<img src="${d}" alt="공지 사진" onclick="imgBig(this.src)">`}catch(e){f.classList.remove('skl');f.innerHTML='<span class="mgl">사진을 불러오지 못했어요.</span>'}}}
+async function mgImgs(){for(const f of document.querySelectorAll('.nw-img[data-i]')){const i=f.dataset.i;try{let d=NIMC.get(i);if(!d){const r=await DB.rpc('notice_img',{p_id:i});if(r.error||!r.data)throw 0;d=r.data;NIMC.set(i,d)}if(!document.body.contains(f))continue;f.classList.remove('nw-ld');f.innerHTML=`<img src="${d}" alt="공지 사진" onclick="imgBig(this.src)">`}catch(e){f.classList.remove('nw-ld');f.innerHTML='<span>사진을 불러오지 못했어요.</span>'}}}
 function imgBig(src){const w=document.createElement('div');w.className='imz';w.innerHTML=`<img src="${src}" alt=""><button aria-label="닫기">×</button>`;w.onclick=()=>w.remove();document.body.appendChild(w)}
 async function msgDel(id){if(!(await askBox('메시지를 지울까요?','지운 메시지는 다시 볼 수 없어요.','삭제')))return;
- try{if(DB){const {data,error}=await DB.rpc('msg_delete',Object.assign(whoP(),{p_id:id}));if(error||data!==true)throw 0}MSGS=(MSGS||[]).filter(x=>x.id!=id);mailBadge();soonMsg('메시지를 지웠어요.');inbox()}catch(e){soonMsg('지우지 못했어요. 다시 시도해 주세요.')}}
-async function msgDelRead(){const L=(MSGS||[]).filter(m=>m.read);if(!L.length)return;if(!(await askBox('읽은 메시지를 모두 지울까요?',`${L.length}개를 지워요. 지운 메시지는 다시 볼 수 없어요.`,'삭제')))return;
- let n=0;for(const m of L){try{const {data}=await DB.rpc('msg_delete',Object.assign(whoP(),{p_id:m.id}));if(data===true){n++;MSGS=MSGS.filter(x=>x.id!=m.id)}}catch(e){}}soonMsg(`${n}개를 지웠어요.`);inbox()}
-
+ try{if(DB){const {data,error}=await DB.rpc('msg_delete',Object.assign(whoP(),{p_id:id}));if(error||data!==true)throw 0}MSGS=(MSGS||[]).filter(x=>x.id!=id);KV++;mailBadge();soonMsg('메시지를 지웠어요.');KCH.noti?inbox():board()}catch(e){soonMsg('지우지 못했어요. 다시 시도해 주세요.')}}
 const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const BELL='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-7 0-12 5.4-12 12.5v7.2L8.6 31.4c-.8 1.3.1 3 1.7 3h27.4c1.6 0 2.5-1.7 1.7-3L36 25.7v-7.2C36 11.4 31 6 24 6z" fill="#f9df99" stroke="#6e5236" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 38.5a5 5 0 0 0 10 0" fill="none" stroke="#6e5236" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="11" r="5.5" fill="#e05a4f" stroke="#fff" stroke-width="2"/></svg>';
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
@@ -629,7 +630,7 @@ async function postLoad(){if(!DB)return POSTS||(POSTS=[]);try{const {data,error}
 // 공지 종류: 내용 맨 앞 표시 [[u]] 업데이트 / [[n]] 공지 (표시가 없는 예전 글은 제목으로 판단)
 const pKind=x=>{const b=x.body||'';if(b.startsWith('[[e]]'))return 2;if(b.startsWith('[[u]]'))return 1;if(b.startsWith('[[n]]'))return 0;return /업데이트/.test(x.title||'')?1:0};
 const pBody=x=>(x.body||'').replace(/^\[\[[une]\]\]\n?/,'');
-const PKN=['공지','업데이트','이벤트'],PKC=['n','u','e'],PKM=['[[n]]','[[u]]','[[e]]'];
+const PKN=['공지','업데이트','이벤트'],PKM=['[[n]]','[[u]]','[[e]]'];
 // 새 글: 이번 업데이트 전에 이미 본 글은 빼고, 글을 직접 열어 봐야 읽은 것으로
 const pBase=()=>{let b=ls('pbase');if(!b){b=String(pSeen()||Date.now());ls('pbase',b)}return +b};
 const pRd=()=>{try{return JSON.parse(ls('pread'))||[]}catch(e){return []}};
@@ -638,20 +639,49 @@ function pMark(id){const a=pRd();if(!a.includes(id)){a.push(id);ls('pread',JSON.
 function postBadge(){try{mailBadge()}catch(e){}}
 const nsItems=()=>{const a=[];(POSTS||[]).forEach(x=>a.push({t:pKind(x)==1?2:1,k:pKind(x),x,at:x.created_at,nw:pNew(x),title:x.title,on:`postView(${x.id})`}));
  mMsgs().forEach(m=>a.push({t:3,m,at:m.created_at,nw:!m.read,title:mTitle(m),on:MSEL?`msTog(${m.id})`:`msgOpen(${m.id})`}));return a.sort((p,q)=>((pinI(q)>=0)-(pinI(p)>=0))||(pinI(p)>=0?new Date(q.x.pin_at)-new Date(p.x.pin_at):0)||new Date(q.at)-new Date(p.at))};
-const NTG=['','공지','업데이트','메시지'],NTC=['','n','u','m'];
+const NTG=['','공지','업데이트','메시지'];
 const pinI=i=>i.x&&i.x.pin_at?1:-1;
 const nsList=c=>nsItems().filter(i=>!c||i.t==c);
-function boardHTML(){const c=KCH.noti,L=nsList(c),A=nsItems(),nn=[0,1,2,3].map(k=>A.filter(i=>(!k||i.t==k)&&i.nw).length);let b='';
- if(MSEL&&c==3)b+=`<div class="msb msx"><button class="msa${L.length&&L.every(i=>MSEL.has(i.m.id))?' on':''}" onclick="msAll()"><span class="msc"></span>전체 선택</button><button class="lk" onclick="msOff()">취소</button><button class="b msd"${MSEL.size?'':' disabled'} onclick="msDel()">삭제${MSEL.size?' '+MSEL.size:''}</button></div>`;
- if(POSTS==null&&MSGS===null)b+=skMsgs(4);
- else if(!L.length)b+=`<div class="card kmt s${c%2}">${['받은 소식이 없어요.','올라온 공지가 없어요.','올라온 업데이트가 없어요.','받은 메시지가 없어요.'][c]}</div>`;
- else b+=L.map(i=>{const sel=MSEL&&i.m;const pn=pinI(i)>=0,bd=i.x&&i.x.bd?' bd'+i.x.bd:'';return `<button class="mgc${i.nw?'':' rd'}${sel?' msk':''}${sel&&MSEL.has(i.m.id)?' sel':''}${pn?' pnd':''}${bd}" ${OWNER&&i.x?`data-pid="${i.x.id}" onpointerdown="lpDown(event,${i.x.id})" onpointerup="lpUp()" onpointerleave="lpUp()" onpointercancel="lpUp()" onpointermove="lpMv(event)" oncontextmenu="return false" `:''}onclick="if(LPF){LPF=0;return}${i.on}">${sel?'<span class="msc"></span>':'<span class="mgd"></span>'}<span class="mgb"><b>${pn?ICN_LP:''}${esc(i.title)}</b><small><i class="tg ${i.x?PKC[i.k]:NTC[i.t]}">${i.x?PKN[i.k]:NTG[i.t]}</i>${fdt(i.at)}${i.x&&+HRT.c[i.x.id]?`<i class="lkn${HRT.m.has(+i.x.id)?' on':''}">${ICN_HEART}${HRT.c[i.x.id]}</i>`:''}</small></span>${sel?'':'<span class="chev">›</span>'}</button>`}).join('');
- const ic=[];if(c==3&&mMsgs().length)ic.push(['trash','메시지 골라서 지우기','msOn()']);if(OWNER&&DB&&c!=3)ic.push(['plus','공지 올리기','postForm()']);
- return kPage('noti',kHead((TBR.includes('board')?'':'<button class="kbt kbk" aria-label="뒤로" onclick="goUp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>')+'<h2>소식</h2>',ic,'noti',nn),b)}
-
+const nwD=t=>{const d=new Date(t);return (d.getFullYear()!=new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일'};
+const nwHM=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const nwDT=t=>nwD(t)+' '+nwHM(t);
+const nwIc={trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',pic:'<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.700"/><path d="m4.500 17 4.700-4.200 3.300 3 3-2.500 4.300 4"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const nwKey=i=>i.x?'p'+i.x.id:'m'+i.m.id;
+// 가로에서 오른쪽에 펼칠 글: 주소에 있는 것, 없으면 고정 아닌 첫 글 (안 읽은 메시지는 저절로 열지 않음)
+function nwSel(L){const m=(CURR||'').match(/^(board|inbox)\/(\d+)$/);if(m)return nsItems().find(i=>nwKey(i)==(m[1]=='board'?'p':'m')+m[2])||null;
+ const ok=i=>!(i.m&&!i.m.read);return L.find(i=>pinI(i)<0&&ok(i))||L.find(ok)||null}
+function nwItem(i,cur){const pn=pinI(i)>=0,sel=MSEL&&i.m,on=sel&&MSEL.has(i.m.id),n=i.x?+HRT.c[i.x.id]||0:0;
+ const cls=(pn?'nw-pin':'nw-row')+(i.nw?' nw-new':'')+(cur&&!sel?' nw-cur':'')+(i.x&&i.x.bd?' nw-bd':'')+(on?' nw-on':'')+(sel?' nw-ms':'');
+ const lp=OWNER&&i.x?`data-pid="${i.x.id}" onpointerdown="lpDown(event,${i.x.id})" onpointerup="lpUp()" onpointerleave="lpUp()" onpointercancel="lpUp()" onpointermove="lpMv(event)" oncontextmenu="return false" `:'';
+ const meta=`<span class="nw-sm">${i.x?PKN[i.k]:NTG[i.t]} · ${nwD(i.at)}${n?`<em class="nw-lk${HRT.m.has(+i.x.id)?' on':''}" data-lk="${i.x.id}">${ICN_HEART}<span>${n}</span></em>`:''}</span>`;
+ return `<button class="${cls}" ${sel?`aria-pressed="${!!on}" `:''}${cur?'aria-current="true" ':''}${lp}onclick="if(LPF){LPF=0;return}${i.on}">${sel?'<i class="nw-chk"></i>':''}<b>${esc(i.title)}</b>${meta}${pn?ICN_LP:sel?'':NI(NP.ch,18,2.2)}</button>`}
+const nwSk=()=>`<div class="nw-skl" aria-label="불러오는 중">${[72,58,80,64].map(w=>`<div><i style="width:${w}%"></i><i style="width:34%"></i></div>`).join('')}</div>`;
+function boardHTML(){const c=KCH.noti,L=nsList(c),A=nsItems(),nn=[0,1,2,3].map(k=>A.filter(i=>(!k||i.t==k)&&i.nw).length),W=LS(),sel=W?nwSel(L):null,sk=sel?nwKey(sel):'';
+ const wait=POSTS==null&&MSGS===null;
+ const bar=MSEL&&c==3?`<div class="nw-bar msx"><button class="nw-all${L.length&&L.every(i=>MSEL.has(i.m.id))?' on':''}" onclick="msAll()"><i class="nw-chk"></i>전체 선택</button><button class="nw-cx" onclick="msOff()">취소</button><button class="nw-rm"${MSEL.size?'':' disabled'} onclick="msDel()">삭제${MSEL.size?' '+MSEL.size:''}</button></div>`:'';
+ const pins=L.filter(i=>pinI(i)>=0),rest=L.filter(i=>pinI(i)<0);
+ const ph=pins.length?`<div class="nw-pins">${pins.map(i=>nwItem(i,nwKey(i)==sk)).join('')}</div>`:'';
+ const list=wait?nwSk():!L.length?`<p class="nw-none">${['받은 소식이 없어요.','올라온 공지가 없어요.','올라온 업데이트가 없어요.','받은 메시지가 없어요.'][c]}</p>`:rest.length?`<div class="nw-list">${rest.map(i=>nwItem(i,nwKey(i)==sk)).join('')}</div>`:'';
+ const ib=(ic,t,on)=>`<button class="nw-ib" aria-label="${t}" onclick="${on}">${NI(nwIc[ic],22,2.1)}</button>`;
+ const right=(c==3&&mMsgs().length&&!MSEL?ib('trash','메시지 골라서 지우기','msOn()'):'')+(OWNER&&DB&&c!=3?ib('plus','공지 올리기','postForm()'):'');
+ const loading=/^(board|inbox)\//.test(CURR||'')&&!sel;
+ const body=W?`<div class="n-l nw-lc" data-c="${c}">${bar}${ph}${list}</div><section class="n-sh nw-view" data-k="${sk}">${sel?nwArt(sel):loading||wait?nwSk():'<p class="nw-none">볼 소식이 없어요.</p>'}</section>`
+  :`${bar}${ph}<section class="n-sh nw-sheet">${list}</section>`;
+ return kPage('noti',kHead('소식',right,'noti',nn,true),body)}
+const nwArt=i=>i.x?nwPost(i.x):nwMsg(i.m);
+// 다시 그릴 때 왼쪽 목록·오른쪽 글의 스크롤 자리를 지킴
+function nwRender(){const q=s=>document.querySelector('#app:not(.kpv) '+s),l=q('.nw-lc'),v=q('.nw-view'),lc=l&&l.dataset.c,lt=l?l.scrollTop:0,vk=v&&v.dataset.k,vt=v?v.scrollTop:0;
+ show(boardHTML(),kKey('noti'));const l2=q('.nw-lc'),v2=q('.nw-view');if(l2&&l2.dataset.c===lc)l2.scrollTop=lt;if(v2&&vk&&v2.dataset.k===vk)v2.scrollTop=vt;mgImgs()}
+// 주소(board/<id>, inbox/<id>)에 맞는 화면: 가로는 두 칸, 세로는 글 화면
+function nwShow(){if(LS())return nwRender();const m=(CURR||'').match(/^(board|inbox)\/(\d+)$/);if(!m)return nwRender();
+ const i=nsItems().find(i=>nwKey(i)==(m[1]=='board'?'p':'m')+m[2]);
+ show(nSub('소식',i?nwArt(i):nwSk(),{cls:'nw-pv',back:'nwBack()'}),'nw:'+CURR);mgImgs()}
+// 글 화면의 뒤로: 바로 앞 기록이 목록이면 그대로 뒤로, 아니면(가로에서 넘어온 경우) 목록을 띄움
+function nwBack(){if(HI>0&&HST[HI-1]!=='board')return goR('board');goUp()}
+matchMedia(LSQ).addEventListener('change',()=>{if(/^(board|inbox)(\/|$)/.test(CURR||'')){updBk();nwShow()}else nwPlace()});
 // ===== 공지 꾹 눌러서 고정 (관리자 본인만 보임) =====
 let LPT=0,LPF=0,LPX=0,LPY=0;const PNMAX=5;
-const ICN_LP='<svg class="pni" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14.5 3.5l6 6-2.2.7-3.3 3.3.4 3.6-1.4 1.4-3.2-3.2-5.3 5.3-1.2-1.2 5.3-5.3L6.4 11l1.4-1.4 3.6.4 3.3-3.3z"/></svg>';
+const ICN_LP='<svg class="nw-pni" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14.5 3.5l6 6-2.2.7-3.3 3.3.4 3.6-1.4 1.4-3.2-3.2-5.3 5.3-1.2-1.2 5.3-5.3L6.4 11l1.4-1.4 3.6.4 3.3-3.3z"/></svg>';
 function lpDown(e,id){lpUp();LPX=e.clientX;LPY=e.clientY;LPT=setTimeout(()=>{LPT=0;LPF=1;if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}lpMenu(id)},500)}
 function lpUp(){if(LPT){clearTimeout(LPT);LPT=0}}
 function lpMv(e){if(LPT&&(Math.abs(e.clientX-LPX)>8||Math.abs(e.clientY-LPY)>8))lpUp()}
@@ -661,7 +691,7 @@ function lpMenu(id){const x=(POSTS||[]).find(y=>y.id==id);if(!x)return;const on=
 async function lpSet(id,pin,bd){const x=(POSTS||[]).find(y=>y.id==id);if(!x)return;if(pin&&!x.pin_at&&POSTS.filter(y=>y.pin_at).length>=PNMAX)return soonMsg('고정은 5개까지 할 수 있어요.');
  try{const r=await DB.rpc('admin_post_flag',{p_key:AK(),p_id:id,p_pin:pin,p_bd:bd});if(r.error||r.data!==true)throw 0;x.pin_at=pin?(x.pin_at||new Date().toISOString()):null;x.bd=bd||null;board();postLoad().then(()=>{if(nsAt())board()})}catch(e){soonMsg('저장하지 못했어요. 다시 시도해 주세요.')}}
 const nsAt=()=>/^(board|inbox)/.test(CURR||'');
-async function boardRaw(){MSEL=null;show(boardHTML(),kKey('noti'));await Promise.all([postLoad(),DB&&NICK?msgLoad():0,lkLoad()]);if(!nsAt()||KNV)return;show(boardHTML(),kKey('noti'));postBadge()}
+async function boardRaw(){MSEL=null;nwRender();await Promise.all([postLoad(),DB&&NICK?msgLoad():0,lkLoad()]);if(KNV||!(CURR=='board'||LS()&&nsAt()))return;nwRender();postBadge()}
 function board(){return boardRaw()}
 function inbox(){KCH.noti=3;return board()}
 let LBC={},LBP=0;
@@ -716,18 +746,24 @@ function lbFit(){const l=document.querySelector('.kb>.lbl'),q=document.querySele
 addEventListener('resize',()=>{if(CURR=='leader')lbFit()});
 async function leader(){show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit);const k=lbKey();await lbLoad();if(CURR!='leader'||KNV||lbKey()!=k)return;show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit)}
 const ICN_MORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
-function pvMenu(b,id){const w=b.parentElement,o=w.querySelector('.pvdd');if(o){o.remove();return}
- w.insertAdjacentHTML('beforeend',`<div class="pvdd" role="menu"><button role="menuitem" onclick="this.parentElement.remove();rdWho(${id})">읽은 사람</button><button role="menuitem" onclick="postForm(${id})">고치기</button><button role="menuitem" class="dng" onclick="this.parentElement.remove();postDel(${id})">지우기</button></div>`);
- setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.pvdd,.pvm')){const d=document.querySelector('.pvdd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
-async function postView(id){if(!POSTS)await postLoad();const x=(POSTS||[]).find(y=>y.id==id);if(!x){soonMsg('지워진 공지예요.');return board()}
- pMark(x.id);if(DB&&NICK&&!ADMINMODE&&!SUBMODE){try{DB.rpc('post_read',Object.assign(whoP(),{p_id:x.id})).then(()=>{},()=>{})}catch(e){}}const pb=pBody(x),im=(x.imgs||[]).map(i=>`<figure class="mgi skl" data-i="${escA(i)}" aria-label="사진 불러오는 중"></figure>`).join('');
- show(`<div class="pvh"><h2>${esc(x.title)}</h2>${OWNER&&DB?`<button class="pvm" aria-label="더보기" onclick="pvMenu(this,${x.id})">${ICN_MORE}</button>`:''}</div>${pb?`<div class="card mgv pvw"><div class="mgs"><p>${pHtml(pb)}</p></div></div>`:''}<div class="pvdr${im?' pvdi':''}"><p class="pvd">${PKN[pKind(x)]} · ${fdt(x.created_at)}${x.updated_at?' · 수정됨':''}</p><span class="pvlw" id="pvlw${x.id}">${HRT.ok?lkBtn(x.id):''}</span></div>${im?`<div class="card mgv pvw pvim">${im}</div>`:''}`);mgImgs();lkLoad().then(()=>{const w=document.getElementById('pvlw'+x.id);if(w)w.innerHTML=HRT.ok?lkBtn(x.id):''})}
+function pvMenu(b,id){const w=b.parentElement,o=w.querySelector('.nw-dd');if(o){o.remove();return}
+ w.insertAdjacentHTML('beforeend',`<div class="nw-dd" role="menu"><button role="menuitem" onclick="this.parentElement.remove();rdWho(${id})">읽은 사람</button><button role="menuitem" onclick="postForm(${id})">고치기</button><button role="menuitem" class="nw-dng" onclick="this.parentElement.remove();postDel(${id})">지우기</button></div>`);
+ setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.nw-dd,.nw-more')){const d=document.querySelector('.nw-dd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
+function nwPost(x){const pb=pBody(x);return `<article class="nw-art${OWNER&&DB?' nw-own':''}">${OWNER&&DB?`<div class="nw-mw"><button class="nw-more" aria-label="더보기" onclick="pvMenu(this,${x.id})">${ICN_MORE}</button></div>`:''}<span class="nw-meta">${PKN[pKind(x)]} · ${nwD(x.created_at)}${x.updated_at?' · 수정됨':''}</span><h2>${esc(x.title)}</h2>${pb?`<div class="nw-body">${pHtml(pb)}</div>`:''}${nwImgs(x.imgs)}<span class="nw-lw" id="pvlw${x.id}">${HRT.ok?lkBtn(x.id):''}</span></article>`}
+async function postView(id){const r='board/'+id,find=()=>(POSTS||[]).find(y=>y.id==id);let x=find();
+ // 처음 열었거나 목록에 없는 새 글이면 한 번 다시 받아 봄
+ if(!x){nwShow();await postLoad();if(CURR!=r)return;x=find()}
+ if(!x){soonMsg('지워진 공지예요.');return board()}
+ pMark(x.id);KV++;if(DB&&NICK&&!ADMINMODE&&!SUBMODE){try{DB.rpc('post_read',Object.assign(whoP(),{p_id:x.id})).then(()=>{},()=>{})}catch(e){}}
+ const t=pKind(x)==1?2:1;if(KCH.noti&&KCH.noti!=t)KCH.noti=0;
+ nwShow();if(LS()&&MSGS===null&&DB&&NICK)msgLoad().then(()=>{if(CURR==r)nwRender()});
+ lkLoad().then(()=>{const w=document.getElementById('pvlw'+x.id);if(w&&HRT.ok)w.innerHTML=lkBtn(x.id)})}
 // ===== 공지·업데이트 하트 =====
 const ICN_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.2-9.4C1.7 7.6 3.7 4.3 7.1 4.3c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.4 3.3 4.3 6.6-1.6 4.8-9.2 9.4-9.2 9.4z"/></svg>';
 let HRT={c:{},m:new Set(),ok:null};
 async function lkLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('post_like_info',whoP());if(error||!data)throw 0;HRT.c=data.c||{};HRT.m=new Set((data.m||[]).map(Number));HRT.ok=true}catch(e){HRT.ok=false}}
-function lkBtn(id){const on=HRT.m.has(+id),n=+HRT.c[id]||0;return `<button class="pvl${on?' on':''}" id="pvl${id}" aria-pressed="${on}" aria-label="하트${OWNER?' (길게 누르면 누른 사람 목록)':''}" onclick="if(LKLP){LKLP=0;return}pLike(${id})" onpointerdown="lkDown(${id})" onpointerup="lkUp()" onpointerleave="lkUp()" onpointercancel="lkUp()" oncontextmenu="return false">${ICN_HEART}<span>${n||'좋아요'}</span></button>`}
-function lkPaint(id){const b=document.getElementById('pvl'+id);if(b)b.outerHTML=lkBtn(id)}
+function lkBtn(id){const on=HRT.m.has(+id),n=+HRT.c[id]||0;return `<button class="nw-hb${on?' on':''}" id="pvl${id}" aria-pressed="${on}" aria-label="하트${OWNER?' (길게 누르면 누른 사람 목록)':''}" onclick="if(LKLP){LKLP=0;return}pLike(${id})" onpointerdown="lkDown(${id})" onpointerup="lkUp()" onpointerleave="lkUp()" onpointercancel="lkUp()" oncontextmenu="return false">${ICN_HEART}<span>${n||'좋아요'}</span></button>`}
+function lkPaint(id){const b=document.getElementById('pvl'+id);if(b)b.outerHTML=lkBtn(id);KV++;document.querySelectorAll(`.nw-lk[data-lk="${id}"]`).forEach(e=>{e.classList.toggle('on',HRT.m.has(+id));e.lastElementChild.textContent=+HRT.c[id]||0})}
 async function pLike(id){if(!HRT.ok||!DB)return;if(!NICK&&!ADMINMODE&&!SUBMODE)return soonMsg('로그인하면 하트를 누를 수 있어요.');
  const on=!HRT.m.has(id),fix=d=>{d?HRT.m.add(id):HRT.m.delete(id);HRT.c[id]=Math.max(0,(+HRT.c[id]||0)+(d?1:-1))};fix(on);lkPaint(id);
  if(on){const b=document.getElementById('pvl'+id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),400)}}
@@ -761,25 +797,26 @@ const RTI={b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  u:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 4.5v6.5a4.5 4.5 0 0 0 9 0V4.5M6 20h12"/></svg>',
  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 16.5 12 4.5l4.8 12M9 12h6"/></svg>',
  h:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 4.5 5 5-8.2 8.2-5-5zM6.3 12.7l-2.3 5.3 1.9 1.9 5.3-2.3"/></svg>'};
-function rteHTML(v){const B=(k,lab,x)=>`<button type="button" class="rtb" data-k="${k}" aria-label="${lab}" onpointerdown="event.preventDefault()" onclick="rteDo('${k}',this)">${RTI[k]}${x||''}</button>`;
- return `<div class="rte"><div class="rtt" role="toolbar" aria-label="글자 꾸미기"><button type="button" class="rtb rtz" aria-label="글자 작게" onpointerdown="event.preventDefault()" onclick="rteSize(-1)">−</button><span class="rts" id="rts">${RTS}</span><button type="button" class="rtb rtz" aria-label="글자 크게" onpointerdown="event.preventDefault()" onclick="rteSize(1)">+</button><i class="rtd"></i>${B('b','굵게')}${B('i','기울임')}${B('u','밑줄')}${B('c','글자색','<b class="rtcb" id="rtcb"></b>')}${B('h','형광펜','<b class="rtcb rthb" id="rthb"></b>')}</div><div class="rtp" id="rtp" hidden></div>
- <div class="rtx" id="pb" contenteditable="true" role="textbox" aria-multiline="true" data-ph="내용">${v}</div></div>`}
+function rteHTML(v){return `<div class="nw-rtx" id="pb" contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" data-ph="내용">${v}</div>`}
+function rteBar(){const B=(k,lab,x)=>`<button type="button" data-k="${k}" aria-label="${lab}" onpointerdown="event.preventDefault()" onclick="rteDo('${k}',this)">${x}</button>`,Z=(d,lab,t)=>`<button type="button" aria-label="${lab}" onpointerdown="event.preventDefault()" onclick="rteSize(${d})">${t}</button>`;
+ return `<div class="nw-tools"><div class="nw-pal" id="rtp" hidden></div><div class="nw-rt" role="toolbar" aria-label="글자 꾸미기">${Z(-1,'글자 작게','−')}<span id="rts">${RTS}</span>${Z(1,'글자 크게','+')}<s></s>${B('b','굵게','<b>B</b>')}${B('i','기울임','<em class="nw-i">I</em>')}${B('u','밑줄','<u>U</u>')}${B('c','글자색','<b class="nw-fc" id="rtcb">A</b>')}${B('h','형광펜','<b class="nw-hc" id="rthb">A</b>')}</div></div>`}
 let RTCC=RTC[1],RTHC=RTH[0];
 function rteMount(){const e=document.getElementById('pb');if(!e)return;try{document.execCommand('styleWithCSS',false,true)}catch(x){}
  e.addEventListener('paste',ev=>{ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
  const up=()=>{rteSave();rteSync()};['keyup','mouseup','touchend','input','focus'].forEach(k=>e.addEventListener(k,up));document.addEventListener('selectionchange',rteSel);
- const cb=document.getElementById('rtcb'),hb=document.getElementById('rthb');if(cb)cb.style.background=RTCC;if(hb)hb.style.background=RTHC}
+ const cb=document.getElementById('rtcb'),hb=document.getElementById('rthb');if(cb)cb.style.borderColor=RTCC;if(hb)hb.style.background=RTHC}
 function rteSel(){const e=document.getElementById('pb');if(!e){document.removeEventListener('selectionchange',rteSel);return}const s=getSelection();if(s.rangeCount&&e.contains(s.anchorNode)){rteSave();rteSync()}}
 function rteSave(){const e=document.getElementById('pb'),s=getSelection();if(e&&s.rangeCount&&e.contains(s.getRangeAt(0).commonAncestorContainer))RTR=s.getRangeAt(0).cloneRange()}
 function rteBack(){const e=document.getElementById('pb');if(!e)return;e.focus();if(RTR){const s=getSelection();s.removeAllRanges();s.addRange(RTR)}}
 function rteSync(){if(RTL)return;const s=getSelection();let n=s.anchorNode;if(!n)return;if(n.nodeType==3)n=n.parentElement;const e=document.getElementById('pb');if(!e||!e.contains(n))return;
- const z=Math.round(parseFloat(getComputedStyle(n).fontSize));const t=document.getElementById('rts');if(t&&z)t.textContent=z;
- [['b','bold'],['i','italic'],['u','underline']].forEach(([k,c])=>{const b=document.querySelector(`.rtb[data-k="${k}"]`);let on=false;try{on=document.queryCommandState(c)}catch(x){}if(b)b.classList.toggle('on',on)})}
+ // 크기를 따로 정하지 않은 글자는 저장 형식의 기본값(16)으로 표시
+ const f=n.closest('#pb [style*="font-size"]'),z=f?Math.round(parseFloat(f.style.fontSize))||16:16,t=document.getElementById('rts');if(t)t.textContent=z;
+ [['b','bold'],['i','italic'],['u','underline']].forEach(([k,c])=>{const b=document.querySelector(`.nw-rt [data-k="${k}"]`);let on=false;try{on=document.queryCommandState(c)}catch(x){}if(b)b.classList.toggle('on',on)})}
 function rteDo(k,btn){rteBack();if(k=='b'||k=='i'||k=='u'){document.execCommand({b:'bold',i:'italic',u:'underline'}[k]);rteSave();rteSync();return}
  const p=document.getElementById('rtp');if(!p.hidden&&p.dataset.k==k){p.hidden=true;return}const L=k=='c'?RTC:RTH;p.dataset.k=k;
- p.innerHTML=`<span>${k=='c'?'글자색':'형광펜'}</span>`+L.map(c=>`<button type="button" class="rtw" style="background:${c}" aria-label="${c}" onpointerdown="event.preventDefault()" onclick="rteCol('${k}','${c}')"></button>`).join('')+(k=='h'?`<button type="button" class="rtw rtn" aria-label="형광펜 지우기" onpointerdown="event.preventDefault()" onclick="rteCol('h','')">×</button>`:'');p.hidden=false}
+ p.innerHTML=`<span>${k=='c'?'글자색':'형광펜'}</span>`+L.map(c=>`<button type="button" class="nw-col" style="background:${c}" aria-label="${c}" onpointerdown="event.preventDefault()" onclick="rteCol('${k}','${c}')"></button>`).join('')+(k=='h'?`<button type="button" class="nw-col nw-no" aria-label="형광펜 지우기" onpointerdown="event.preventDefault()" onclick="rteCol('h','')">×</button>`:'');p.hidden=false}
 function rteCol(k,c){rteBack();document.getElementById('rtp').hidden=true;
- if(k=='c'){RTCC=c;document.execCommand('foreColor',false,c);document.getElementById('rtcb').style.background=c}
+ if(k=='c'){RTCC=c;document.execCommand('foreColor',false,c);document.getElementById('rtcb').style.borderColor=c}
  else{const s=getSelection();if(c){RTHC=c;document.execCommand('hiliteColor',false,c)||document.execCommand('backColor',false,c);document.getElementById('rthb').style.background=c}else{document.execCommand('hiliteColor',false,'transparent')||document.execCommand('backColor',false,'transparent')}}rteSave()}
 function rteSize(d){RTL=1;rteBack();const s=getSelection(),t=document.getElementById('rts'),cur=+(t&&t.textContent)||RTS,nz=Math.max(11,Math.min(30,cur+d));RTS=nz;if(t)t.textContent=nz;
  const col=s.rangeCount&&s.isCollapsed;
@@ -802,9 +839,16 @@ function rteGet(){const e=document.getElementById('pb');if(!e)return '';const he
   const fz=parseFloat(st.fontSize);if(fz&&Math.round(fz)!=16){o+=`[s=${Math.max(10,Math.min(32,Math.round(fz)))}]`;c='[/s]'+c}
   if(!inner.replace(/\n/g,''))return blk?'\n':inner;return (blk?'\n':'')+o+inner+c};
  let r=[...e.childNodes].map(walk).join('');return r.replace(/^\n+/,'').replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'')}
-function pkTo(k){PKIND=k;document.querySelectorAll('.pkg button').forEach(b=>b.classList.toggle('on',+b.dataset.k==k))}
-function postForm(id){const x=id?(POSTS||[]).find(y=>y.id==id):null;PEDIT=x?x.id:null;PIMG=x?(x.imgs||[]).map(i=>({id:i})):[];PKIND=x?pKind(x):(KCH.noti==2?1:0);
- RTS=16;show(`<h2>${x?'공지 고치기':'공지 올리기'}</h2><div class="ntg pkg" role="tablist">${[[0,'공지'],[1,'업데이트'],[2,'이벤트']].map(([k,l])=>`<button data-k="${k}" class="${k==PKIND?'on':''}" onclick="pkTo(${k})">${l}</button>`).join('')}</div><div class="card"><input type="text" id="pt" maxlength="80" placeholder="제목" value="${x?escA(x.title):''}">${rteHTML(x?pHtml(pBody(x)):'')}<div class="nim2" id="pimg"></div><label class="nadd" for="pti">${ICN_PIC}<span>사진 추가</span><small>최대 ${PMAX}장</small></label><input type="file" id="pti" accept="image/*" multiple hidden onchange="pImgAdd(this)"></div><label class="pnt"><input type="checkbox" id="pnf"${x?'':' checked'}><span><b>모두에게 알림 보내기</b></span></label><div class="row"><button class="b" id="pts" onclick="postSave()">${x?'고친 내용 저장':'공지 올리기'}</button></div>`);pImgDraw();rteMount()}
+function pkTo(k){PKIND=k;document.querySelectorAll('.nw-pk button').forEach(b=>b.classList.toggle('on',+b.dataset.k==k))}
+// 가로에서는 사진·알림·올리기를 왼쪽 칸으로, 세로에서는 종이 안으로 (입력한 내용은 그대로)
+function nwPlace(){const f=document.querySelector('#app .nw-wp');if(!f)return;const A=f.querySelector('.nw-sa'),B=f.querySelector('.nw-sb'),l=f.querySelector('.n-l'),sh=f.querySelector('.n-sh'),bar=sh.querySelector('.nw-tools');
+ if(LS()){if(A)l.appendChild(A);l.appendChild(B)}else{if(A)sh.insertBefore(A,bar);sh.appendChild(B)}}
+const nwSegs=(cls,lab,L,cur,fn)=>`<div class="n-seg ${cls}" role="tablist" aria-label="${lab}" style="--n:${L.length}">${L.map(([k,l])=>`<button role="tab" data-k="${k}" class="${k==cur?'on':''}" onclick="${fn}(${typeof k=='string'?`'${k}'`:k})">${l}</button>`).join('')}</div>`;
+function postForm(id){let x=id?(POSTS||[]).find(y=>y.id==id):null;
+ // 고치기 화면에서 새로고침하면 목록을 먼저 받아야 새 글로 올라가지 않음
+ if(id&&!x){if(!POSTS){show(nSub('소식 고치기',nwSk()),'nw:w');postLoad().then(()=>{if(CURR=='admin/w/'+id)goR(CURR)});return}soonMsg('지워진 공지예요.');return board()}
+ PEDIT=x?x.id:null;PIMG=x?(x.imgs||[]).map(i=>({id:i})):[];PKIND=x?pKind(x):(KCH.noti==2?1:0);RTS=16;
+ show(nSub(x?'소식 고치기':'소식 올리기',`<input type="text" id="pt" class="nw-ti" maxlength="80" placeholder="제목" aria-label="제목" value="${x?escA(x.title):''}">${rteHTML(x?pHtml(pBody(x)):'')}<div class="nw-sa"><h3>사진</h3><div class="nw-ph"><div id="pimg"></div><label class="nw-add" for="pti" aria-label="사진 추가, 최대 ${PMAX}장">${NI(nwIc.pic,26,1.8)}<span>추가</span></label></div><input type="file" id="pti" accept="image/*" multiple hidden onchange="pImgAdd(this)"></div>${rteBar()}<div class="nw-sb"><label class="nw-ntf"><b>모두에게 알림 보내기</b><input type="checkbox" role="switch" id="pnf"${x?'':' checked'}></label><button class="n-go" id="pts" onclick="postSave()">${x?'고친 내용 저장':'올리기'}</button></div>`,{cls:'nw-2 nw-wp',left:`<div class="n-l">${nwSegs('nw-pk','글 종류',[[0,'공지'],[1,'업데이트'],[2,'이벤트']],PKIND,'pkTo')}</div>`}),'nw:w');nwPlace();pImgDraw();rteMount()}
 async function pImgAdd(inp){const fs=[...inp.files];inp.value='';for(const f of fs){if(PIMG.length>=PMAX){soonMsg(`사진은 ${PMAX}장까지 올릴 수 있어요.`);break}try{PIMG.push({d:await nImgShrink(f)})}catch(e){soonMsg('이 사진은 열 수 없어요.')}}pImgDraw()}
 function pImgDraw(){const w=document.getElementById('pimg');if(!w)return;w.innerHTML=PIMG.map((x,i)=>`<div><img ${x.d?`src="${x.d}"`:`data-pi="${escA(x.id)}"`} alt=""><button aria-label="사진 빼기" onclick="PIMG.splice(${i},1);pImgDraw()">×</button></div>`).join('');const a=document.querySelector('label[for=pti]');if(a)a.style.display=PIMG.length>=PMAX?'none':'';
  w.querySelectorAll('img[data-pi]').forEach(async im=>{const i=im.dataset.pi;try{let d=NIMC.get(i);if(!d){const r=await DB.rpc('notice_img',{p_id:i});if(r.error||!r.data)throw 0;d=r.data;NIMC.set(i,d)}im.src=d}catch(e){}})}
@@ -837,13 +881,7 @@ function guide(){const S=(n,t,body,img)=>`<section class="gds" id="gd${n}"><div 
 
 // ================= 관리자 =================
 let FB=[];
-const FBI=(()=>{const W=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return {
-bug:W('<rect x="8" y="7.5" width="8" height="11.5" rx="4"/><path d="M12 7.5V11M9.3 4.6l1.4 1.6M14.7 4.6l-1.4 1.6M4.5 11.5H8M16 11.5h3.5M5.5 17l2.6-1M18.5 17l-2.6-1"/>'),
-qerr:W('<circle cx="12" cy="12" r="8.3"/><path d="M12 7.6v5.2M12 16.3v.2"/>'),
-ui:W('<rect x="7" y="3.6" width="10" height="16.8" rx="2.6"/><path d="M10.8 17.4h2.4"/>'),
-req:W('<path d="M12 5.8v12.4M5.8 12h12.4"/>'),
-good:W('<path d="M12 19.2s-7-4.3-7-9.1A3.8 3.8 0 0 1 12 7.9a3.8 3.8 0 0 1 7 2.2c0 4.8-7 9.1-7 9.1z"/>'),
-etc:W('<path d="M6.8 12h.01M12 12h.01M17.2 12h.01" stroke-width="3.2"/>')}})();
+const FBP={bug:'<rect x="8" y="8" width="8" height="11" rx="4"/><path d="M9.500 8a2.500 2.500 0 0 1 5 0M8 12H4.500M8 16l-3 2M16 12h3.500M16 16l3 2M8 10 5.500 7.500M16 10l2.500-2.500"/>',qerr:'<circle cx="12" cy="12" r="8.200"/><path d="M12 8v4.800M12 16v.1"/>',ui:'<rect x="7" y="3.500" width="10" height="17" rx="2.500"/><path d="M11 17.500h2"/>',req:'<path d="M12 5v14M5 12h14"/>',good:'<path d="M12 19.500S4.500 15 4.500 9.700A4 4 0 0 1 12 7.600a4 4 0 0 1 7.500 2.100C19.500 15 12 19.500 12 19.500z"/>',etc:'<path stroke-width="3" d="M6 12v.1M12 12v.1M18 12v.1"/>'};
 const FBT=[['bug','사이트 오류·버그','#e57c72',4],['qerr','문제·정답 오류','#f0a35e',3],['ui','디자인·사용 불편','#f1cf6b',2],['req','과목·기능 추가 요청','#8fb8ec',1],['good','칭찬·응원','#9bd3ae',0],['etc','기타','#c9c2b3',0]];
 const FBR=[['qerr',/정답|오답|해설|답이|답을|채점|틀렸|틀린|오타|선지|선택지|번\s?문제|문제\s?(가|에|오류|이상)/],
  ['bug',/안\s?(돼|되|됨|열|나와|나오|보여|들어가|눌)|오류|에러|버그|멈|튕|깨져|로딩|렉|느려|작동|먹통|저장|사라졌|초기화|로그인/],
@@ -861,33 +899,53 @@ async function admLoad(force){if(!force&&ADM.length+FB.length&&admLoad.ok)return
   ADM=a.data.filter(x=>x.nick!==ADM_NICK).map(x=>({nick:x.nick,R:okDV(x.data),t:Date.parse(x.updated_at)}));FB=(b.data||[]).map(x=>({id:x.id,st:x.status||'new',nick:x.nick||'익명',text:fbStrip(x.body),t:Date.parse(x.created_at),k:fbCls(x.body)}));admLoad.ok=true;return true}catch(e){return false}}
 const chip=k=>{const t=FT(k);return `<span class="chp" style="background:${t[2]}">${t[1]}</span>`};
 const fbCard=x=>`<div class="card fbc${x.st=='done'?' fdn':''}"><div class="fbh">${chip(x.k)}<b>${esc(x.nick)}</b>${x.id?`<span class="fid">#${x.id}</span>`:''}${x.st=='done'?'<span class="chp" style="background:#9bd3ae">답장 완료</span>':''}<span class="mut">${fd(x.t)}</span>${x.id&&OWNER?`<button class="fbrb" onclick="event.stopPropagation();fbReply(${x.id})">${x.st=='done'?'다시 답장':'답장'}</button>`:''}</div><div class="fbt">${esc(x.text||'')}</div></div>`;
-async function fbReply(id){if(!(await admLoad()))return admin();const x=FB.find(f=>f.id==id);if(!x)return admin();
- show(ADMX+`<h2>피드백 답장</h2><div class="card fbc"><div class="fbh">${chip(x.k)}<b>${esc(x.nick)}</b><span class="fid">#${x.id}</span><span class="mut">${fd(x.t)}</span></div><div class="fbt">${esc(x.text||'')}</div></div><div class="card"><textarea id="frt" maxlength="2000" placeholder="답장 내용" style="min-height:150px"></textarea></div><div class="row"><button class="b" id="frs" onclick="fbReplySend(${x.id})">답장 보내기</button></div>`)}
+// 답장 없이 「처리 완료」로만 바꾸는 서버 함수 이름 (p_key, p_fid). 아직 서버에 없어서 비워 둠
+const FB_DONE_RPC='';
+// 가입하지 않은 사람(익명)은 admin_reply 가 메시지 없이 완료로만 바꿔 주므로 지금도 넘길 수 있음
+const fbCanSkip=x=>!!FB_DONE_RPC||x.nick=='익명';
+const FBS={bug:'사이트 오류',qerr:'정답 오류',ui:'디자인',req:'추가 요청',good:'칭찬',etc:'기타'};
+const fbKd=x=>`<em class="${x.k=='bug'||x.k=='qerr'?'fb-hot':''}">${FBS[x.k]||'기타'}</em>`;
+const fbWhen=(t,full)=>{const d=new Date(t).toDateString(),td=new Date().toDateString()==d,yd=new Date(Date.now()-864e5).toDateString()==d;return td?(full?'오늘 ':'')+nwHM(t):yd?(full?'어제 '+nwHM(t):'어제'):nwD(t)};
+const fbRow=(x,o={})=>{const can=OWNER&&x.id,T=can?'button':'div';return `<${T} class="fb-row${o.cur?' fb-cur':''}"${o.cur?' aria-current="true"':''}${can?` onclick="fbReply(${x.id})"`:''}><span class="fb-h">${o.noName?'':`<b>${esc(x.nick)}</b>`}${fbKd(x)}<small>${fbWhen(x.t)}</small>${x.st=='done'?'<small class="fb-ok">답장 완료</small>':''}</span><span class="fb-t">${esc(x.text||'')}</span>${can?NI(NP.ch,18,2.2):''}</${T}>`};
+const fbQ=['고쳤어요','확인해 볼게요','다음 업데이트에 넣을게요'];
+function fbIns(i){const e=document.getElementById('frt');if(!e)return;e.value=e.value.trim()?e.value.replace(/\s*$/,' ')+fbQ[i]:fbQ[i];e.focus();e.setSelectionRange(e.value.length,e.value.length)}
+// 관리자 자료를 기다리는 동안 보여 줄 화면. 받지 못하면 관리자 화면으로
+async function fbReady(title){const r=CURR;if(!admLoad.ok)show(nSub(title,nwSk(),{cls:'fb-list'}),'nw:'+r);const ok=await admLoad();if(CURR!=r)return false;if(!ok){soonMsg('불러오지 못했어요.');admin();return false}return true}
+async function fbReply(id){if(!(await fbReady('답장')))return;const x=FB.find(f=>f.id==id);if(!x)return admin();
+ const W=FB.filter(f=>f.st!='done'&&f.id),q=`<div class="fb-bub"><span><b>${esc(x.nick)}</b>${FBS[x.k]||'기타'} · ${fbWhen(x.t,1)}${x.st=='done'?' · 답장 완료':''}</span><p>${esc(x.text||'')}</p></div>`;
+ show(nSub(`<span class="fb-po">답장</span><span class="fb-lo">답장 대기 ${W.length}</span>`,`<div class="fb-lo">${q}</div><textarea id="frt" class="nw-ta" maxlength="2000" placeholder="답장 내용" aria-label="답장 내용"></textarea><div class="fb-qr">${fbQ.map((t,i)=>`<button onclick="fbIns(${i})">${t}</button>`).join('')}</div><div class="fb-act">${fbCanSkip(x)?`<button class="fb-skip" id="fsk" onclick="fbSkip(${x.id})">답장 없이 넘기기</button>`:''}<button class="n-go" id="frs" onclick="fbReplySend(${x.id})"><span>${x.nick=='익명'?'답장 보내기':esc(x.nick)+'에게 보내기'}</span></button></div>`,{cls:'nw-2 fb-re',left:`<div class="n-l"><div class="fb-po">${q}</div><div class="fb-lo fb-queue">${W.length?W.map(f=>fbRow(f,{cur:f.id==x.id})).join(''):'<p class="nw-none">기다리는 피드백이 없어요.</p>'}</div></div>`}),'nw:r'+id);
+ const c=document.querySelector('.fb-queue .fb-cur');if(c&&LS())c.scrollIntoView({block:'nearest'})}
+async function fbSkip(id){const x=FB.find(f=>f.id==id),b=document.getElementById('fsk');if(!x||!fbCanSkip(x)||!b||b.disabled)return;b.disabled=true;
+ try{if(FB_DONE_RPC){const r=await DB.rpc(FB_DONE_RPC,{p_key:AK(),p_fid:id});if(r.error||r.data===false)throw 0}
+  else{const r=await DB.rpc('admin_reply',{p_key:AK(),p_rid:'s'+id+'-'+Date.now(),p_fid:id,p_changes:'',p_howto:''});if(r.error||r.data!='anon')throw 0}
+  const i=FB.indexOf(x);x.st='done';const nx=FB.slice(i+1).concat(FB.slice(0,i)).find(f=>f.st!='done'&&f.id);
+  if(CURR!='admin/r/'+id)return;if(nx)fbReply(nx.id);else{soonMsg('기다리는 피드백을 모두 넘겼어요.');goUp()}}catch(e){b.disabled=false;soonMsg('넘기지 못했어요. 다시 시도해 주세요.')}}
 async function fbReplySend(id){const x=FB.find(f=>f.id==id),t=(document.getElementById('frt').value||'').trim();if(!x)return;if(!t)return soonMsg('답장 내용을 써 주세요.');
  if(x.nick=='익명')return soonMsg('익명 피드백이라 답장을 보낼 수 없어요.');
  if(!(await askBox('답장을 보낼까요?',`<b>${esc(x.nick)}</b> 님에게 보내져요.`,'보내기')))return;
- const sb=document.getElementById('frs');if(sb){sb.disabled=true;sb.textContent='보내는 중…'}
+ const sb=document.getElementById('frs'),lb=sb?sb.innerHTML:'';if(sb){sb.disabled=true;sb.textContent='보내는 중…'}
  try{let r=await DB.rpc('admin_fb_answer',{p_key:AK(),p_fid:id,p_text:t});
   if(r.error)r=await DB.rpc('admin_reply',{p_key:AK(),p_rid:'m'+id+'-'+Date.now(),p_fid:id,p_changes:t,p_howto:''});
-  if(r.error||!['sent','anon'].includes(r.data))throw 0;x.st='done';soonMsg(r.data=='anon'?'가입하지 않은 사람이라 메시지함에는 못 보냈어요. 답장 완료로 표시했어요.':'답장을 보냈어요.');goUp()}catch(e){if(sb){sb.disabled=false;sb.textContent='답장 보내기'}soonMsg('보내지 못했어요. 다시 시도해 주세요.')}}
-
+  if(r.error||!['sent','anon'].includes(r.data))throw 0;x.st='done';soonMsg(r.data=='anon'?'가입하지 않은 사람이라 메시지함에는 못 보냈어요. 답장 완료로 표시했어요.':'답장을 보냈어요.');goUp()}catch(e){if(sb){sb.disabled=false;sb.innerHTML=lb}soonMsg('보내지 못했어요. 다시 시도해 주세요.')}}
 function fbCopy(){const L=FB.filter(x=>x.st!='done').slice().sort((a,b)=>a.t-b.t);if(!L.length)return soonMsg('답장하지 않은 피드백이 없어요.');
  const t=`[풍산 학습 피드백] 답장 전 ${L.length}개\n\n`+L.map(x=>`#${x.id} · ${x.nick} · ${fd(x.t)} · ${FT(x.k)[1]}\n${x.text}`).join('\n\n')+`\n\n위 피드백을 보고 수정할 내용을 적어 줄게.`;
  const ok=()=>soonMsg('복사했어요. 클로드 채팅창에 붙여 넣어 주세요.');
  try{navigator.clipboard.writeText(t).then(ok,()=>fbCopyShow(t))}catch(e){fbCopyShow(t)}}
-function fbCopyShow(t){show(`<h2>피드백 복사</h2><p class="tag">아래 내용을 길게 눌러 모두 선택한 뒤 복사해 주세요.</p><div class="card"><textarea readonly style="min-height:50vh">${esc(t)}</textarea></div>`)}
+function fbCopyShow(t){show(nSub('피드백 복사',`<p class="fb-off">아래 내용을 길게 눌러 모두 선택한 뒤 복사해 주세요.</p><textarea readonly class="nw-ta" aria-label="복사할 피드백">${esc(t)}</textarea>`,{cls:'fb-list fb-copy'}),'nw:c')}
 let NTO='all',NTS=new Set();
-const ICN_PIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" stroke-linecap="round"/></svg>';
 function nImgShrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1280,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function noticeForm(pre){if(pre){NTO='some';NTS=new Set([pre])}else{NTO='all';NTS=new Set()}
- show(`<h2>알림 보내기</h2><div class="ntg" role="tablist">${[['all','전체'],['staff','관리자'],['some','개인']].map(([k,l])=>`<button data-k="${k}" onclick="ntTo('${k}')">${l}</button>`).join('')}</div><div id="ntw"></div><div class="card"><input type="text" id="ntt" maxlength="60" placeholder="제목"><textarea id="ntb" maxlength="2000" placeholder="내용" style="margin-top:8px"></textarea></div><div class="row"><button class="b" id="nts" onclick="noticeSend()">보내기</button></div>`);ntTo(NTO)}
-function ntTo(k){NTO=k;document.querySelectorAll('.ntg button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));const w=document.getElementById('ntw');
- if(k=='all')w.innerHTML=`<p class="ntm">참여자 <b>${ADM.length}명</b> 모두에게 보내요.</p>`;
- else if(k=='staff')w.innerHTML=`<p class="ntm"><b>나와 보조 관리자</b>에게만 보내요.</p>`;
- else{w.innerHTML=`<div class="card ntp"><input type="search" id="ntq" placeholder="닉네임 검색" oninput="ntList()"><div class="ntl" id="ntl"></div></div><p class="ntm" id="ntn"></p>`;ntList()}
+ show(nSub('알림 보내기',`<input type="text" id="ntt" class="nw-ti" maxlength="60" placeholder="제목" aria-label="제목"><textarea id="ntb" class="nw-ta" maxlength="2000" placeholder="내용" aria-label="내용"></textarea><div class="nw-tools" hidden></div><div class="nw-sb"><button class="n-go" id="nts" onclick="noticeSend()">보내기</button></div>`,{cls:'nw-2 nw-wp nw-nt',left:`<div class="n-l">${nwSegs('nw-to','받는 사람',[['all','전체'],['staff','관리자'],['some','개인']],NTO,'ntTo')}<div id="ntw"></div></div>`}),'nw:n');nwPlace();ntTo(NTO);
+ // 새로고침으로 바로 들어오면 회원 목록이 아직 없음
+ if(!admLoad.ok&&DB)admLoad().then(()=>{if(CURR=='admin/n')ntTo(NTO)})}
+function ntTo(k){NTO=k;document.querySelectorAll('.nw-to button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));const w=document.getElementById('ntw');if(!w)return;
+ if(k=='all')w.innerHTML=`<p class="nw-ntm">${admLoad.ok?`참여자 <b>${ADM.length}명</b> 모두에게 보내요.`:'모든 참여자에게 보내요.'}</p>`;
+ else if(k=='staff')w.innerHTML=`<p class="nw-ntm"><b>나와 보조 관리자</b>에게만 보내요.</p>`;
+ else{const q=(document.getElementById('ntq')||{}).value||'';w.innerHTML=`<div class="nw-pick"><input type="search" id="ntq" placeholder="닉네임 검색" aria-label="닉네임 검색" value="${escA(q)}" oninput="ntList()"><div class="nw-ppl" id="ntl"></div></div><p class="nw-ntm" id="ntn"></p>`;ntList()}
  ntBtn()}
 function ntList(){const q=(document.getElementById('ntq')||{}).value||'',L=ADM.map(r=>r.nick).filter(n=>n.includes(q.trim())).sort((a,b)=>NTS.has(b)-NTS.has(a)||a.localeCompare(b));
- document.getElementById('ntl').innerHTML=L.length?L.map(n=>`<button class="${NTS.has(n)?'on':''}" onclick="ntPick(decodeURIComponent('${encodeURIComponent(n)}'))">${esc(n)}</button>`).join(''):'<p class="mut" style="font-size:14px;margin:6px 2px">찾는 사람이 없어요.</p>';ntBtn()}
+ document.getElementById('ntl').innerHTML=L.length?L.map(n=>`<button class="${NTS.has(n)?'on':''}" aria-pressed="${NTS.has(n)}" onclick="ntPick(decodeURIComponent('${nwQ(n)}'))">${esc(n)}</button>`).join(''):`<p class="nw-none">${admLoad.ok?'찾는 사람이 없어요.':'불러오는 중…'}</p>`;ntBtn()}
+const nwQ=n=>encodeURIComponent(n).replace(/'/g,'%27');
 function ntPick(n){NTS.has(n)?NTS.delete(n):NTS.add(n);ntList()}
 function ntBtn(){const b=document.getElementById('nts'),m=document.getElementById('ntn');if(!b)return;
  if(m)m.innerHTML=NTS.size?`<b>${NTS.size}명</b> 선택했어요.`:'받을 사람을 눌러서 골라 주세요.';b.disabled=NTO=='some'&&!NTS.size;b.textContent=NTO=='some'&&NTS.size?`${NTS.size}명에게 보내기`:NTO=='staff'?'관리자에게 보내기':'전체에게 보내기'}
@@ -957,24 +1015,20 @@ function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad(
  h+=`<div class="hub">${hbBtn('#c9a7e8',ICN_GRID,'유형별 보기','','fbTypes()')}${hbBtn('#9bd3ae',ICN_PPL,'개인별 보기','','fbPeople()')}</div><div class="hub hub1">${hbBtn('#f0a35e',ICN_CLIP,'클로드에게 보낼 피드백 복사','','fbCopy()')}</div><h3 class="sec">학생 현황</h3><div class="hub">${hbBtn('#8fb8ec',ICN_PPL,'친구들 선택과목 보기','','selView()')}${hbBtn('#e9978f',ICN_WR,'오답 분석','','anaPage()')}</div>`;
  h+=`</div><div class="adr"><h3 class="sec">개인별 관리</h3>`+(ADM.length?`<div class="ppl" id="ppl">${pplHTML()}</div>`:'<div class="card mut">아직 참여한 사람이 없어요.</div>');if(!SUBS&&!ownAdminBody.sl){ownAdminBody.sl=1;setTimeout(subList)}
  return h+'</div></div>'}
-async function fbTypes(){if(!(await admLoad()))return admin();const cnt={};FBT.forEach(t=>cnt[t[0]]=0);FB.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
- let h=`<h2>유형별 의견</h2><p class="tag">전체 ${FB.length}개</p>`;
- FBT.forEach(t=>{h+=`<div class="card pc tyc" onclick="fbType('${t[0]}')"><div class="al"><span>${chip(t[0])}</span><b>${cnt[t[0]]}개</b></div><div class="bar"><i data-w="${Math.round(cnt[t[0]]/mx*100)}" style="width:0;background:${t[2]}"></i></div></div>`});
- h+=``;show(ADMX+h);animBars()}
-async function fbType(k){if(!(await admLoad()))return admin();const t=FT(k)||FBT[5],L=FB.filter(x=>x.k==t[0]);
- show(ADMX+`<h2>${t[1]}</h2><p class="tag">${L.length}개 · 최신순</p>`+(L.length?L.map(fbCard).join(''):'<div class="card mut">이 유형의 의견은 없어요.</div>')+``)}
-async function fbPeople(){if(!(await admLoad()))return admin();const g={};FB.forEach(x=>{(g[x.nick]=g[x.nick]||[]).push(x)});const ns=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
- let h=`<h2>개인별 의견</h2><p class="tag">${ns.length}명이 의견을 남겼어요.</p>`;
- h+=ns.length?ns.map(n=>`<div class="card pc" onclick="fbPerson(decodeURIComponent('${encodeURIComponent(n)}'))"><div class="al"><b>${esc(n)}</b><span class="mut">${g[n].length}개 · 최근 ${fd(g[n][0].t)}</span></div><div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${[...new Set(g[n].map(x=>x.k))].map(chip).join('')}</div></div>`).join(''):'<div class="card mut">아직 의견이 없어요.</div>';
- h+=``;show(ADMX+h)}
+async function fbTypes(){if(!(await fbReady('유형별 의견')))return;const cnt={};FBT.forEach(t=>cnt[t[0]]=0);FB.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
+ show(nSub(`유형별 의견 ${FB.length}`,`<div class="fb-bars">${FBT.map(t=>`<button onclick="fbType('${t[0]}')"><span>${t[1]}</span><u><i class="${t[3]>=3?'fb-hot':''}" data-w="${Math.round(cnt[t[0]]/mx*100)}" style="width:0"></i></u><b>${cnt[t[0]]}</b>${NI(NP.ch,18,2.2)}</button>`).join('')}</div>`,{cls:'fb-list'}),'nw:t');animBars()}
+async function fbType(k){const t=FT(k)||FBT[5];if(!(await fbReady(t[1])))return;const L=FB.filter(x=>x.k==t[0]);
+ show(nSub(`${t[1]} ${L.length}`,L.length?`<div class="fb-rows">${L.map(x=>fbRow(x)).join('')}</div>`:'<p class="nw-none">이 유형의 의견은 없어요.</p>',{cls:'fb-list'}),'nw:t'+k)}
+async function fbPeople(){if(!(await fbReady('개인별 의견')))return;const g={};FB.forEach(x=>{(g[x.nick]=g[x.nick]||[]).push(x)});const ns=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+ show(nSub(`개인별 의견 ${ns.length}명`,ns.length?`<div class="fb-rows">${ns.map(n=>`<button class="fb-row" onclick="fbPerson(decodeURIComponent('${nwQ(n)}'))"><span class="fb-h"><b>${esc(n)}</b><small>${g[n].length}개 · 최근 ${fbWhen(g[n][0].t)}</small></span><span class="fb-t">${[...new Set(g[n].map(x=>x.k))].map(k=>FBS[k]).join(' · ')}</span>${NI(NP.ch,18,2.2)}</button>`).join('')}</div>`:'<p class="nw-none">아직 의견이 없어요.</p>',{cls:'fb-list'}),'nw:p')}
 async function selView(){if(!OWNER)return admin();if(!(await admLoad()))return admin();const AP=ADM.filter(r=>r.nick&&r.nick!==ADM_NICK),has=AP.filter(r=>Array.isArray((r.R||{})._sel)),no=AP.filter(r=>!Array.isArray((r.R||{})._sel)),nm=n=>n.split('|').join(' ');
  let h=`<h2>선택과목 현황</h2><p class="tag">${has.length}명이 골랐고, ${no.length}명은 아직이에요.</p>`;
  SUBJ.flat().filter(x=>!COMMON.includes(x[0])).map(x=>({n:x[0],L:has.filter(r=>r.R._sel.includes(x[0]))})).sort((a,b)=>b.L.length-a.L.length).forEach(o=>{h+=`<div class="card"><div class="al"><b>${esc(nm(o.n))}</b><span class="mut">${o.L.length}명</span></div>${o.L.length?`<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${o.L.map(r=>`<span class="chp" style="background:#e8e1d3;color:#444">${esc(r.nick)}</span>`).join('')}</div>`:''}</div>`});
  h+=`<h3 class="sec">사람별</h3>`+has.sort((a,b)=>a.nick.localeCompare(b.nick,'ko')).map(r=>{const L=r.R._sel.filter(n=>!COMMON.includes(n));return `<div class="card"><div class="al"><b>${esc(r.nick)}</b><span class="mut">${L.length}개</span></div><div class="mut" style="margin-top:6px;font-size:14px">${L.map(n=>esc(nm(n))).join(' · ')||'없음'}</div></div>`}).join('');
  if(no.length)h+=`<div class="card mut">아직 안 골랐어요: ${no.map(r=>esc(r.nick)).join(', ')}</div>`;
  show(ADMX+h)}
-async function fbPerson(n){if(!(await admLoad()))return admin();const L=FB.filter(x=>x.nick==n);
- show(ADMX+`<h2>${esc(n)}</h2><p class="tag">의견 ${L.length}개 · 최신순</p>`+L.map(fbCard).join('')+``)}
+async function fbPerson(n){if(!(await fbReady(esc(n))))return;const L=FB.filter(x=>x.nick==n);
+ show(nSub(`${esc(n)} ${L.length}`,L.length?`<div class="fb-rows">${L.map(x=>fbRow(x,{noName:1})).join('')}</div>`:'<p class="nw-none">남긴 의견이 없어요.</p>',{cls:'fb-list'}),'nw:p'+n)}
 async function adminOne(n){if(!(await admLoad()))return admin();const r=ADM.find(x=>x.nick==n);if(!r)return admin();const X=r.R||{},TT=X._t||{},TD=Object.keys(TT).filter(k=>TT[k]>=1),tot=TD.reduce((a,k)=>a+TT[k],0);
  let h=`<h2>${esc(r.nick)}</h2><p class="tag">${r.R&&r.R._rn?'실명 '+esc(r.R._rn)+' · ':''}${OWNER&&r.R&&r.R._sid?'학번 '+esc(r.R._sid)+' · ':''}최근 활동 ${fd(r.t)}</p>${OWNER&&Array.isArray(X._sel)?`<div class="card mut" style="margin:0 0 12px;font-size:14px">선택과목 · ${X._sel.filter(n=>!COMMON.includes(n)).map(n=>esc(n.split('|').join(' '))).join(' · ')||'없음'}</div>`:''}${SUBMODE?'':`<div class="row" style="margin:0 0 12px"><button class="b" onclick="noticeForm(decodeURIComponent('${encodeURIComponent(r.nick)}'))">${esc(r.nick)} 님에게 알림 보내기</button></div>`}`;
  h+=`<div class="pg2"><div class="card st2"><span>총 공부 시간</span><b>${fmtT(tot)}</b><small>오늘 ${fmtT(TT[dkey()]||0)}</small></div><div class="card st2"><span>공부한 날</span><b>${TD.length}일</b><small>${TD.length?'마지막 '+TD.sort().slice(-1)[0].slice(5).replace('-','/'):'기록 없음'}</small></div></div>`;
@@ -1910,6 +1964,8 @@ function setR(r){const prev=CURR;if(prev!==r){SCRS[pgKey(prev)]=scY();const m=r.
     // 공지를 올린 뒤: 글쓰기·관리자 화면 기록을 걷어 내고 [과목 선택 → 공지]만 남김
     if(k>=1&&k+1<HI){const d=k+1-HI,sub=r!='board';HST.length=k+2;HST[k+1]='board';if(sub)HST[k+2]=r;HI=k+1;IGN++;window._igt=setTimeout(()=>IGN=0,700);window.addEventListener('popstate',()=>{try{history.replaceState({r:'board',i:k+1},'',curU('board'));if(sub){history.pushState({r,i:k+2},'',t)}HI=sub?k+2:k+1;svH()}catch(e){}},{once:true});history.go(d)}
     else{HST[HI]=r;history.replaceState({r,i:HI},'',t)}}
+   else if(LS()&&/^(board|inbox)(\/|$)/.test(r)&&/^(board|inbox)(\/|$)/.test(prev)){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
+   else if(r.startsWith('admin/r/')&&prev.startsWith('admin/r/')){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(prev==''||prev=='quiz'||prev=='result'||!actOK()){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(r.startsWith('note/')&&prev.startsWith('note/')){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(r.startsWith('note/')&&prev!==parentOf(r)){const par=parentOf(r);HST[HI]=par;history.replaceState({r:par,i:HI},'',curU(par));HI++;HST.length=HI;HST[HI]=r;history.pushState({r,i:HI},'',t)}
@@ -1919,7 +1975,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(!r)return null;if(k=='subjects')return null;
  if(k=='tong')return 'subj/영어';if(k=='prob'||k=='notes')return 'subj/'+v;if(k=='note'){const ps=v.split('/');ps.pop();ps.pop();return 'subj/'+ps.join('/')}
  if(k=='sel')return Array.isArray(R._sel)?'subjects':null;
- if(k=='all'||k=='leader'||k=='pdf'||k=='tree')return 'subjects';if(k=='inbox')return 'board';if(k=='board')return v?'board':'subjects';if(k=='guide')return 'profile';
+ if(k=='all'||k=='leader'||k=='pdf'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';if(k=='guide')return 'profile';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
  if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;
