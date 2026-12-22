@@ -38,7 +38,7 @@ body::before,body::after{display:none!important}
 .pdoc .nb .nim img{max-width:380px;max-height:78mm;width:auto}.pdoc .nb .nfg svg{max-width:310px}
 .pdoc .vcd{padding:9px 0}.pdoc .vch b{font-size:14.2px}.pdoc .vch i,.pdoc .vcd em{font-size:12px}.pdoc .vcd p{font-size:12.6px;margin-top:3px}
 /* 어휘 정리는 두 단 */
-.pdoc .voc{columns:2;column-gap:9mm}.pdoc .voc .k-h{column-span:all;margin-bottom:9px}.pdoc .voc .k-v{break-inside:avoid}
+.pdoc .voc{columns:2;column-gap:9mm}.pdoc .voc .k-h{column-span:all;margin-bottom:9px}.pdoc .voc .k-h+.no-bk{margin-top:0}.pdoc .voc .k-v{break-inside:avoid}
 /* 쪽 나누기 */
 .pdoc :is(.k-h,.k-hs,.k-h2){break-after:avoid}.pdoc :is(tr,li,figure,.nkey,.ntip,.ndef,.nvs>div,.nfl,.tli,.ngc,.nwc,.ncs,.nqt,.vcd,.nh,.nh2,.jln,.zln,.jei,.zei,.jsw,.zsw,.jpat,.zpat,.zid,.zpc){break-inside:avoid}.pdoc thead{display:table-header-group}.pdoc p{orphans:2;widows:2}
 .pdoc .keep{break-inside:avoid}
@@ -63,6 +63,8 @@ function build([n,css]){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),T=[];while(w.nextNode())if(!w.currentNode.parentNode.closest('svg,style'))T.push(w.currentNode);
  T.forEach(t=>{const e=esc(t.data),x=e.replace(/(.)⃗/gu,'<span class="vec">$1</span>').replace(/[₀-₉ₐₓₛₙᵧ₊₋]+/gu,s=>'<sub>'+cv(s,SUB)+'</sub>').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵐᴺ]+/gu,s=>'<sup>'+cv(s,SUP)+'</sup>');if(x!=e){const f=document.createElement('span');f.innerHTML=x;t.replaceWith(...f.childNodes)}});
  const s2=document.createElement('style');s2.textContent=`.vec{position:relative;display:inline-block}.vec::after{content:'→';position:absolute;left:0;right:0;top:-.72em;font-size:.62em;line-height:1;text-align:center}.pdoc :is(sub,sup){font-size:.72em;line-height:0}`;document.head.appendChild(s2);
+ // 그림 속 벡터 화살표는 글꼴에 없어서 직접 그림
+ document.querySelectorAll('svg text').forEach(t=>{const s=t.textContent;if(!s.includes('\u20d7'))return;const at=[];let o='';for(const c of s)c=='\u20d7'?at.push(o.length-1):o+=c;t.textContent=o;const z=parseFloat(getComputedStyle(t).fontSize),f=getComputedStyle(t).fill;at.forEach(i=>{const a=t.getStartPositionOfChar(i),b=t.getEndPositionOfChar(i),y=a.y-z*.86,e=b.x+z*.06,h=z*.13,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${a.x} ${y}H${e}M${e-h} ${y-h}L${e} ${y}L${e-h} ${y+h}`);p.setAttribute('style',`fill:none;stroke:${f};stroke-width:${z*.07}`);if(t.getAttribute('transform'))p.setAttribute('transform',t.getAttribute('transform'));t.after(p)})});
  // 한 쪽의 1/3보다 낮은 블록은 쪽 사이에서 잘리지 않게
  document.querySelectorAll('.pdoc .no-bk').forEach(e=>{if(e.offsetHeight<340)e.classList.add('keep')});
  return L.map(x=>x.u+'-'+x.k)}
