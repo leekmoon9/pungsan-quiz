@@ -1,5 +1,5 @@
-// 필기를 A4 PDF로 출력 (앱의 지금 필기 디자인 그대로: 남색, 모눈 제목 자리, 흰 본문)
-// 색: THEME=beige 처럼 앱 색 이름을 주면 바뀜(기본 navy)
+// 필기를 A4 PDF로 출력 (앱의 지금 필기 디자인 그대로: 베이지, 모눈 제목 자리, 흰 본문)
+// 색: 앱 기본색(beige). THEME=navy 처럼 앱 색 이름을 주면 바뀜
 // 로컬 서버 없이 저장소 파일을 바로 읽는다. 글꼴 때문에 인터넷은 필요하다
 // 사용: node tools/note_pdf.js <저장할 폴더> [과목 ...]   과목을 안 쓰면 필기가 있는 과목 전부 (예: node tools/note_pdf.js ../pdf-out 정치 경제)
 const {chromium}=require('playwright'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
@@ -77,7 +77,7 @@ const open=async b=>{const p=await(await b.newContext({viewport:{width:794,heigh
  const p0=await open(b),all=await p0.evaluate(()=>SUBJ.flat().map(x=>x[0]).filter(n=>Object.values(NOTE[n]||{}).some(o=>!o.demo)));await p0.context().close();
  const key=s=>s.replace(/[|\s]/g,''),list=want.length?want.map(w=>all.find(n=>key(n)==key(w))||(()=>{throw Error('필기가 없는 과목: '+w)})()):all;let bad=0;
  const one=async n=>{const fin=path.join(dir,key(n)+'.pdf'),out=fin+'.part',p=await open(b);let pages=null;
-  try{const ids=await p.evaluate(build,[n,CSS,process.env.THEME||'navy']);await fonts(p);await p.emulateMedia({media:'print'});
+  try{const ids=await p.evaluate(build,[n,CSS,process.env.THEME||'beige']);await fonts(p);await p.emulateMedia({media:'print'});
    for(let t=0;t<2;t++){if(t)await p.evaluate(g=>{for(const k in g)document.querySelector(`.pcu a[href="#m${k}"] b`).textContent=g[k]},pages);await p.pdf({path:out,preferCSSPageSize:true,printBackground:true,outline:true,tagged:true});
     const d=execFileSync('pdfinfo',['-dests',out],{encoding:'utf8'}),got={};for(const m of d.matchAll(/^\s*(\d+)\s.*"m(\d+-\d+)"/gm))got[m[2]]=+m[1];
     const miss=ids.filter(i=>!got[i]);if(miss.length)throw Error('쪽 번호를 못 찾은 단원: '+miss.join(', '));if(t&&JSON.stringify(got)!=JSON.stringify(pages))throw Error('목차 쪽 번호가 맞지 않아요');pages=got}
