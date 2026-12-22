@@ -165,9 +165,10 @@ function sync_(){const on=WD_ON();if(on===APPLIED)return;APPLIED=on;if(on&&!docu
 // 가로 화면(태블릿·PC)에서는 소식에서도 옆 메뉴를 그대로 둔다. 메뉴를 그릴 때만 탭으로 쳐서 밀어넘기기에는 영향이 없다
 const WIDE=matchMedia(LSQ);
 const onNews=()=>/^(board|inbox)$/.test(CURR||'');
+const onNewsW=()=>/^(board|inbox)(\/\d+)?$/.test(CURR||'');
 {const f=updBk;updBk=function(){sync_();if(CURR!='wds')document.body.classList.remove('wdses');
- f()}}
-WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNews())updBk()});
+ const side=WD_ON()&&WIDE.matches&&!!NICK&&onNewsW();if(side)TBR.push(CURR);try{f()}finally{if(side)TBR.pop()}}}
+WIDE.addEventListener('change',()=>{if(WD_ON()&&NICK&&onNewsW())updBk()});
 {const f=tbKey;tbKey=()=>/^(words$|wd)/.test(CURR||'')?'word':f()}
 {const f=parentOf;parentOf=r=>r=='words'?'subjects':r=='wd/zh'?'words':r=='wds'?'wd/zh':f(r)}
 {const f=go2;go2=r=>{if(WD_ON()&&NICK&&selOK()){if(r=='words')return wordsPage();
