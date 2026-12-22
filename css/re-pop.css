@@ -106,14 +106,6 @@ html body.n.n #ptr .pi{width:44px;height:44px;margin:0 0 10px;padding:0;justify-
 html body.n.n #ptr .pi svg{width:30px;height:30px}
 html body.n.n #ptr .rg,html body.n.n #ptr .ar{stroke:var(--ac)}
 
-/* ===== 처음 안내(tour) ===== */
-html body.n.n #tour.mdw{background:var(--bg)}
-html body.n.n #tour .tdots i{background:var(--t3)}
-html body.n.n #tour .tdots i.on{background:var(--ac)}
-html body.n.n #tour .tbd h2{color:var(--ink)}
-html body.n.n #tour .tp{color:var(--sub)}
-html body.n.n #tour .trow .b:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){flex:1;min-height:52px;height:52px;border:0!important;border-radius:16px!important;background:var(--ac)!important;color:#fff!important;box-shadow:none!important;font-size:16px;font-weight:800}
-html body.n.n #tour .trow .b.g:not(.sbm):not(.dlb):not(.admb):not(.msd):not(.zz){background:var(--mb)!important;color:var(--ac)!important}
 
 /* ===== 설문조사 창(#svw) ===== */
 html body.n.n #svw.ysvw{background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 8%,transparent) 1px,transparent 1px);background-size:26px 26px;color:var(--ink)}

@@ -636,30 +636,8 @@ body.tbon #app{padding-bottom:104px}
 .mdc .gch{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.mdc .gch button{grid-column:span 2;padding:8px 0;white-space:nowrap}.mdc .gch button:nth-child(4){grid-column:2/4}.mdc .gch button:nth-child(5){grid-column:4/6}
 .mdc .gch+.row{margin-top:24px!important}
 
-.mdw.tour{background-color:var(--bg);background-image:linear-gradient(rgba(122,106,80,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,106,80,.07) 1px,transparent 1px);background-size:24px 24px;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(18px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch;justify-content:space-between;animation:none;z-index:80}
-.tour .tdots{display:flex;gap:6px;justify-content:center;margin-top:6px}.tour .tdots i{width:7px;height:7px;border-radius:99px;background:var(--bd);transition:width .25s,background .25s}.tour .tdots i.on{width:22px;background:var(--ink)}
-.tour .tbd{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:420px;width:100%;margin:0 auto}
-.tour .tbd.r{animation:tinr .28s ease-out both}.tour .tbd.l{animation:tinl .28s ease-out both}
-@keyframes tinr{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes tinl{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
-.tour h2{margin:0;font-size:28px;text-align:center;line-height:1.25}
-.tour .tp{margin:0;text-align:center;color:var(--mut);font-size:15px;line-height:1.6}
-.tour .tsl{display:flex;flex-direction:column;gap:10px}
-.tour .tst{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--bd);border-radius:18px;padding:14px 16px}
-.tour .tst>i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fffdf8;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px}
-.tour .tst>i.em{background:color-mix(in srgb,var(--ink) 7%,var(--card));font-size:19px}
-.tour .tst>svg{flex:none;width:30px;height:30px;color:var(--ink)}
 
-.tour .tst span{display:flex;flex-direction:column;gap:2px;text-align:left}.tour .tst b{font-size:16px}.tour .tst small{font-size:13px;color:var(--mut);line-height:1.4}
-.tour .tar{text-align:center;color:var(--mut);font-size:18px;line-height:1;margin:-2px 0}
-.tour .trow{display:flex;gap:10px;max-width:420px;width:100%;margin:0 auto}
-.tour .trow .b{flex:1;border-radius:999px;padding:15px;font-weight:800;border:0;box-shadow:none;font-size:16px}
-.tour .trow .b.g{background:color-mix(in srgb,#2a2620 7%,var(--card));color:#6f6656}.tour .trow .b:not(.g){background:#2a2620;color:#fffdf8}
 
-.tour .tcap{font-size:13px;color:var(--mut);margin:0 4px 7px;line-height:1.5;word-break:keep-all;text-wrap:balance}.tour .tp{word-break:keep-all;text-wrap:balance}.tour .tcap,.tour .tp{text-align-last:auto}
-.tour .tpill{display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,253,248,.7);border:1.5px solid var(--bd);box-shadow:0 4px 14px rgba(90,70,40,.12)}
-.tour .tpill span{flex:1;height:46px;border-radius:999px;display:grid;place-items:center;color:#7a7264}.tour .tpill span.on{background:var(--pbg);color:var(--ink);box-shadow:0 1px 6px rgba(90,70,40,.16)}.tour .tpill svg{width:26px;height:26px}
-.tour .tin{display:flex;flex-direction:column;gap:10px}.tour .tin .card{margin:0;padding:14px 16px}.tour .tin h4{margin:0 0 10px;font-size:15px}.tour .tin ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}.tour .tin li{display:flex;align-items:center;gap:10px;font-size:14px}.tour .tin li>i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fffdf8;font:800 12px/22px inherit;font-style:normal;text-align:center}.tour .tin .ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--pbg);vertical-align:middle;margin:0 2px}.tour .tin .ic svg{width:17px;height:17px}.tour .tin .dots{font-size:17px;line-height:1}.tour .tfb{display:flex;flex-direction:column;align-items:center}
-.tour .tbd{gap:16px}
 /* ===== UX 법칙 반영 (v144) ===== */
 /* 근접성: 현황 숫자는 따로, 누르는 곳은 따로 */
 
@@ -789,9 +767,6 @@ body.tbon #app{padding-bottom:104px}
 .lkw .pvwl b{text-align:left}
 .pvdr.pvdi{margin-bottom:10px}
 /* 처음 안내: 과목 홈 미리보기 */
-.tour .tsh{display:flex;flex-direction:column;gap:8px;pointer-events:none}.tour .tsh .lh1{margin:0}
-.tour .lrow,.tour .lmock{pointer-events:none}
-.tour .ntg.fbk{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none;border:0;margin:0}
 
 /* ===== 리더보드 v162: 내 순위 카드(A안), 빨강 대신 먹색·파랑, 내 표시는 형광펜 노랑 ===== */
 

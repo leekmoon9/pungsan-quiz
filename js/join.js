@@ -10,7 +10,14 @@ const IC={
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 // 소개·고르기에 쓰는 실제 화면 그림: img/jn/<p|l>-<이름>.webp (세로 p, 가로 l)
-const INTRO=[['nm1','필기로 정리하고, 문제로 확인해요'],['wrong','틀린 문제는 다시 풀어요'],['lb','같은 학년 친구들과 함께 공부해요']];
+// 처음 안내: 한 장에 [그림, 제목, 줄(아이콘, 이름, 설명)]. 앱 설치 안내는 브라우저로 열었을 때만 나온다
+const inApp=()=>typeof isApp==='function'&&isApp();
+const LIC={note:'<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><path d="M8.500 8.500h7M8.500 12h7M8.500 15.500h4"/>',mock:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',again:'<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 4.500V9h4.500"/>',star:'<path d="M12 4l2.400 5 5.400.7-4 3.800 1 5.400L12 16.300 7.200 18.900l1-5.400-4-3.800 5.400-.7z"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/>',dots:'<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'};
+const LI=k=>NI((typeof TBI!=='undefined'&&TBI[k])||NP[k]||LIC[k]||'',24,2);
+const INTRO=()=>[
+ {im:'subj',t:'필기를 읽고 문제를 풀어요',l:[['note','필기와 문제','단원마다 필기를 읽고 바로 문제를 풀어요'],['mock','모의고사',`문제를 ${typeof MK_PCT!=='undefined'?MK_PCT:60}% 이상 풀면 열려요`],['again','오답노트','틀린 문제가 모여요. 다시 맞히면 빠져요'],['star','별표','헷갈리는 문제에 눌러 두고 나중에 다시 봐요']]},
+ {im:'th-navy',cls:' bt',t:wide()?'왼쪽 탭으로 옮겨 다녀요':'아래 탭으로 옮겨 다녀요',l:[['home','학습','과목을 골라 공부해요'],['word','단어','외우고 바로 시험을 봐요'],['lb','리더보드','같은 학년 친구들과 순위를 겨뤄요'],['st','통계','오늘의 목표와 공부 기록을 봐요'],['pf','프로필','앱 색, 필기 방식, 알림을 바꿔요'],['bell','소식','홈 위쪽 종에서 공지와 답장을 봐요'],['chat','피드백','홈 위쪽 말풍선으로 보내면 답장이 와요']]},
+ ...(inApp()?[]:[{icon:1,t:'홈 화면에 추가해 주세요',l:[['share','아이폰 · 사파리','<b>공유</b>를 누르고 <b>홈 화면에 추가</b>'],['dots','안드로이드 · 크롬','오른쪽 위 <b>메뉴</b>를 누르고 <b>앱 설치</b>'],['st','통계와 목표','앱으로 열어야 볼 수 있어요'],['bell','공부 알림','공부를 안 한 날 저녁에 알려 줘요. 앱에서만 와요']]}])];
 const wide=()=>typeof LS==='function'&&LS();
 const pic=n=>`<div class="jn-ph${wide()?' w':''}"><img src="img/jn/${wide()?'l':'p'}-${n}.webp" alt=""></div>`;
 const NMI=['<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6 9h3M6 12h3M15 9h3M15 12h3"/>','<rect x="3" y="5" width="8" height="14" rx="1.500" fill="currentColor" fill-opacity=".25"/><rect x="13" y="5" width="8" height="14" rx="1.500"/><path d="M15.500 9H19M15.500 12H19M15.500 15H18"/>'];
@@ -34,7 +41,7 @@ const Q={
  grade:{q:'학년이 어떻게 되시나요?',l:'학년'},
  sel:{q:'어떤 과목을 듣나요?',l:'선택과목',h:'독서와 작문, 영어, 미적분은 자동으로 들어가요.'},
  nick:{q:'풍산학습에서 쓸 닉네임을 정해 주세요',l:'닉네임',h:'12자까지 쓸 수 있고, 리더보드에 이 이름으로 보여요.'},
- pin:{q:'숫자 비밀번호 4자리를 입력해 주세요',l:'비밀번호',h:'다른 기기에서 들어올 때 닉네임과 함께 써요.'},
+ pin:{q:'숫자 비밀번호 4자리를 입력해 주세요',l:'비밀번호',h:'다른 기기에서 들어올 때도 써요. 잊으면 기록을 찾을 수 없으니 꼭 기억해 주세요.'},
  th:{q:'앱 색을 골라 주세요'},
  nm:{q:'필기를 어떻게 볼까요?'}
 };
@@ -61,10 +68,11 @@ function hiHTML(){
  <div class="jn-cta"><button class="jn-btn" onclick="joinGo('intro')">시작하기</button><button class="jn-link" onclick="joinGo('login')">이미 계정이 있어요</button></div>`;
 }
 function introHTML(){
- const [im,t]=INTRO[J.ii],last=J.ii===INTRO.length-1;
- return `<header class="jn-top"><button class="jn-bk" aria-label="뒤로" onclick="joinBack()">${IC.back}</button><div class="jn-dots">${INTRO.map((_,i)=>`<i class="${i===J.ii?'on':''}"></i>`).join('')}</div><button class="jn-skip" onclick="joinGo('ask')">건너뛰기</button></header>
- <div class="jn-intro"><h2>${t}</h2>${pic(im)}</div>
- <div class="jn-cta"><button class="jn-btn" onclick="${last?"joinGo('ask')":'joinNextIntro()'}">${last?'가입 시작하기':'다음'}</button></div>`;
+ const P=INTRO(),p=P[J.ii=Math.min(J.ii,P.length-1)],last=J.ii===P.length-1;
+ return `<header class="jn-top"><button class="jn-bk" aria-label="뒤로" onclick="joinBack()">${IC.back}</button><div class="jn-dots">${P.map((_,i)=>`<i class="${i===J.ii?'on':''}"></i>`).join('')}</div><button class="jn-skip" onclick="joinGo('ask')">건너뛰기</button></header>
+ <div class="jn-intro"><h2>${p.t}</h2>${p.icon?'<div class="jn-app"><img src="logo-192.png" alt=""><span>풍산 학습</span></div>':`<div class="jn-pk${p.cls||''}">${pic(p.im)}</div>`}</div>
+ <section class="jn-ex"><ul class="jn-li">${p.l.map(([k,b,t])=>`<li>${LI(k)}<div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ul>
+ <div class="jn-cta"><button class="jn-btn" onclick="${last?"joinGo('ask')":'joinNextIntro()'}">${last?'가입 시작하기':'다음'}</button></div></section>`;
 }
 function fieldHTML(k,cur){
  const v=J.v,L=Q[k].l;let body='';
@@ -125,7 +133,7 @@ window.joinBack=function(){if(!J)return false;if(J.busy||J.scr==='done')return t
  if(J.scr!=='ask')return false;
  J.err='';if(J.at>0){J.at--;draw();return true}
  if(J.mode==='login'){J.mode='new';J.scr='hi';draw();return true}
- if(J.mode==='new'){J.scr='intro';J.ii=INTRO.length-1;draw();return true}
+ if(J.mode==='new'){J.scr='intro';J.ii=INTRO().length-1;draw();return true}
  if(J.cancel){joinClose();return true}return false};
 window.joinSchool=function(open=1){J.sheet=!!open;J.noFocus=1;draw();J.noFocus=0};
 window.joinSetSchool=function(s){J.v.school=s;J.sheet=false;draw()};
