@@ -670,51 +670,37 @@ const lbRange=p=>p==0?wkR(0):p==1?wkR(-1):['0000-00-00','9999-99-99'];
 // 학년별 순위: LBG null이면 내 학년(없으면 통합), 0이면 통합. LBGX=서버가 아직 학년 필터를 모르면 1
 let LBG=null,LBGX=0;const LBGL={0:'통합',1:'1학년',2:'2학년',3:'3학년'},lbg=()=>LBG===null?(+R._grade||0):LBG;
 const LBK=['time','streak','q'],lbKey=()=>KCH.lb+'_'+(KCH.lb==1?0:LBP)+'_'+(LBGX?0:lbg());
-const lbFmt=(c,n)=>{if(c==0){const h=Math.floor(n/3600),m=Math.round(n%3600/60);return `<span class="lbv">${h?`<b>${h}</b><i>시간</i>`:''}${m||!h?`<b>${m}</b><i>분</i>`:''}</span>`}return `<span class="lbv"><b>${n}</b><i>${c==1?'일':'문제'}</i></span>`};
-const MEDAL=['#e8b923','#aeb4bd','#c98a4b'];
 const ADMX='<i class="admx" hidden></i>'; // 관리자 화면 표시 (관리자 전용 색 규칙의 범위)
 const MKLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
-const CROWN='<svg class="lcr" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z" fill="#e8b923" stroke="#8a6a00" stroke-width="1.200" stroke-linejoin="round"/></svg>';
-const lbTx=(c,n)=>{if(c==0){const h=Math.floor(n/3600),m=Math.round(n%3600/60);return (h?h+'시간 ':'')+(m||!h?m+'분':'')}return n+(c==1?'일':'문제')};
-// 내 순위 카드: 공부 시간 탭의 '이번 주'만 '다음 순위까지 남은 양'을 보여 줌. 기록이 없으면 0으로 표시
-function lbMe(c,L,my){
- if(my<0)return `<div class="lbm2"><div class="lbmh"><i class="lav" style="--avc:${avc(NICK)}">${esc([...NICK][0]||'?')}</i><div class="lbmn"><small>내 순위</small><b>${esc(NICK)}</b>${lbFmt(c,0)}</div><div class="lbmr"><b>-</b></div></div></div>`;
- const me=L[my],up=my>0?L[my-1]:null,dn=L[my+1];
- let g='';
- if(c==0&&LBP==0&&(up||dn)){const tx=up?`<b>${my}위</b>까지 <b>${lbTx(c,Math.max(1,up.n-me.n))}</b> 남았어요`:`2위보다 <b>${lbTx(c,me.n-dn.n)}</b> 앞서요`;
-  g=`<div class="lbmg"><span>${tx}</span><div class="lbmbr"><div class="lbmb"><i style="width:${up?Math.max(6,Math.min(100,Math.round(me.n/up.n*100))):100}%"></i></div>${lbFmt(c,me.n)}</div></div>`}
- return `<div class="lbm2"><div class="lbmh"><i class="lav" style="--avc:${avc(me.nick)}">${esc([...me.nick][0]||'?')}</i><div class="lbmn"><small>내 순위</small><b>${esc(me.nick)}</b>${g?'':lbFmt(c,me.n)}</div><div class="lbmr"><b>${my+1}<i>위</i></b></div></div>${g}</div>`}
-function leaderHTML(){const c=KCH.lb,L=LBC[lbKey()];let b='';
- if(!DB||!NICK)b+=`<div class="card kmt">서버에 연결되면 순위를 볼 수 있어요.</div>`;
- else if(L===undefined)b+=skMsgs(5);
- else{const my=L.findIndex(x=>x.nick==NICK),mx=(L[0]&&L[0].n)||1,ME=' <em class="lbme">나</em>';
-  b+='<div class="lbl">'+lbMe(c,L,my);  b+=`<div class="lbp">${[1,0,2].map(i=>{const x=L[i];if(!x)return `<div class="p${i+1} emp"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav"></i><b>빈 자리</b></div>`;return `<div class="p${i+1}${x.nick==NICK?' me':''}"><u style="background:${MEDAL[i]}">${i+1}</u><i class="lav" style="--avc:${avc(x.nick)};box-shadow:0 0 0 3px ${MEDAL[i]}">${esc([...x.nick][0]||'?')}</i><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><strong>${lbFmt(c,x.n)}</strong></div>`}).join('')}</div>`;
-  const RW=(x,i)=>`<div class="lbr${x.nick==NICK?' me':''}"><i>${i+1}</i><i class="lav sm" style="--avc:${avc(x.nick)}">${esc([...x.nick][0]||'?')}</i><div class="lbb"><b>${esc(x.nick)}${x.nick==NICK?ME:''}</b><s><u style="width:${Math.max(4,Math.round(x.n/mx*100))}%"></u></s></div>${lbFmt(c,x.n)}</div>`;
-  b+=L.slice(3,7).map((x,i)=>RW(x,i+3)).join('')+'</div><div class="lbq">';
-  b+=L.slice(7).map((x,i)=>RW(x,i+7)).join('');
-  if(L.length&&L.length<4)b+=`<p class="lbfew">아직 ${L.length}명이 참여했어요. 공부할수록 순위가 채워져요.</p>`;b+='</div>'}
- let hd=kHead('<h2>리더보드</h2>',[],'lb');
- {const CV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- hd=hd.replace('<div class="ki"></div>',`<div class="ki">${c!=1?`<button class="lbsel" onclick="lbMenu(this)" aria-haspopup="menu">${['이번 주','지난주','전체'][LBP]}${CV}</button>`:''}${LBGX?'':`<button class="lbsel lbgs" onclick="lbGMenu(this)" aria-haspopup="menu" aria-label="학년 고르기">${LBGL[lbg()]}${CV}</button>`}</div>`)}
- return kPage('lb',hd,b)}
-function lbMenu(b){const w=b.parentElement,o=w.querySelector('.lbdd');if(o){o.remove();if(!o.dataset.g)return}
- w.insertAdjacentHTML('beforeend',`<div class="lbdd" role="menu">${['이번 주','지난주','전체'].map((x,i)=>`<button role="menuitem" class="${i==LBP?'on':''}" onclick="lbPer(${i})">${x}</button>`).join('')}</div>`);
- setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.lbdd,.lbsel')){const d=document.querySelector('.lbdd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
-function lbPer(i){if(i==LBP)return;LBP=i;KV++;leader()}
-function lbGMenu(b){const w=b.parentElement,o=w.querySelector('.lbdd');if(o){o.remove();if(o.dataset.g)return}
- w.insertAdjacentHTML('beforeend',`<div class="lbdd lbgd" data-g="1" role="menu">${[1,2,3,0].map(g=>`<button role="menuitem" class="${g==lbg()?'on':''}" onclick="lbGr(${g})">${LBGL[g]}</button>`).join('')}</div>`);
- setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.lbdd,.lbsel')){const d=document.querySelector('.lbdd');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
-function lbGr(g){if(g==lbg())return;LBG=g;KV++;leader()}
-async function lbLoad(){const k=lbKey(),c=KCH.lb,[a,b]=lbRange(c==1?2:LBP);if(!DB||!NICK)return;try{const g=LBGX?0:lbg(),q=Object.assign(whoP(),{p_w0:a,p_w1:b,p_kind:LBK[c]});if(g)q.p_grade=g;let {data,error}=await DB.rpc('lb_rank',q);if(error&&g&&/PGRST202|function/i.test((error.code||'')+' '+(error.message||''))){LBGX=1;delete q.p_grade;({data,error}=await DB.rpc('lb_rank',q));if(!error){LBC[lbKey()]=Array.isArray(data)?data:[];KV++;return}}if(error)throw 0;LBC[k]=Array.isArray(data)?data:[]}catch(e){if(LBC[k]===undefined)LBC[k]=[]}KV++}
-// 가로 화면: 왼쪽(내 순위·시상대) 아래 빈 곳을 다음 순위로 채우고, 나머지는 오른쪽에서 스크롤
-function lbFit(){const l=document.querySelector('.kb>.lbl'),q=document.querySelector('.kb>.lbq');if(!l||!q)return;
- [...l.querySelectorAll(':scope>.lbr.lbf')].reverse().forEach(r=>{r.classList.remove('lbf');q.prepend(r)});
- if(!LS())return;
- l.style.paddingBottom='0';let n=0;
- while(q.firstElementChild&&q.firstElementChild.classList.contains('lbr')){const r=q.firstElementChild;r.classList.add('lbf');l.appendChild(r);if(l.scrollHeight>l.clientHeight+1){r.classList.remove('lbf');q.prepend(r);break}n++}
- l.style.paddingBottom=''}
-addEventListener('resize',()=>{if(CURR=='leader')lbFit()});
-async function leader(){show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit);const k=lbKey();await lbLoad();if(CURR!='leader'||KNV||lbKey()!=k)return;show(leaderHTML(),kKey('lb'));requestAnimationFrame(lbFit)}
+const lbTx=(c,n)=>{if(c==0){const t=Math.round(n/60),h=Math.floor(t/60),m=t%60;return (h?h+'시간 ':'')+(m||!h?m+'분':'')}return n+(c==1?'일':'문제')};
+const lbT=(c,n)=>{if(c==0){const t=Math.round(n/60),h=Math.floor(t/60),m=t%60;return (h?`${h}<i>시간</i> `:'')+(m||!h?`${m}<i>분</i>`:'')}return `${n}<i>${c==1?'일':'문제'}</i>`};
+const LBPL=['이번 주','지난주','전체'];
+// 내 순위 상자: 세로는 목록 위(lb-p), 가로는 시상대와 떨어진 왼쪽 맨 아래(lb-w). 기록이 없으면 0으로 표시
+function lbMe(c,L,my,w){const me=L[my];let g='';
+ if(my>=0&&c==0&&LBP==0){if(my>0)g=`${my}위까지 <strong>${lbTx(c,Math.max(60,me.n&&L[my-1].n-me.n))}</strong>`;else if(L[1])g=`2위보다 <strong>${lbTx(c,me.n-L[1].n)}</strong> 앞서요`}
+ return `<div class="lb-me lb-${w?'w':'p'}">${w?'<span>내 순위</span>':''}<b aria-label="내 순위 ${my<0?'없음':my+1+'위'}">${my<0?'-':my+1}<i>위</i></b><p>${g}</p><em>${lbT(c,my<0?0:me.n)}</em></div>`}
+function lbPod(c,L){return `<div class="lb-pod">${[1,0,2].map(i=>{const x=L&&L[i],me=x&&x.nick==NICK;return `<div class="lb-q${i+1}${x?'':' lb-no'}"><h3>${x?esc(x.nick):L?'빈 자리':''}${me?'<u>나</u>':''}</h3><em>${x?lbT(c,x.n):'&nbsp;'}</em><b>${i+1}</b></div>`}).join('')}</div>`}
+function leaderHTML(){const c=KCH.lb,L=LBC[lbKey()],on=DB&&NICK;let l='',s='';const msg=(t,b='')=>`<div class="lb-msg"><p>${t}</p>${b}</div>`;
+ if(!on)s=msg('서버에 연결되면 순위를 볼 수 있어요.');
+ else if(L===undefined){l=lbPod(c);s=`<div class="lb-sk" aria-label="불러오는 중">${Array.from({length:5},()=>`<div>${SKL('100%',18)}</div>`).join('')}</div>`}
+ else if(L.err)s=msg('순위를 불러오지 못했어요.','<button class="n-bt" onclick="lbRetry()">다시 불러오기</button>');
+ else{const my=L.findIndex(x=>x.nick==NICK),mx=(L[0]&&L[0].n)||1;
+  l=lbPod(c,L)+lbMe(c,L,my,1);s=lbMe(c,L,my,0);
+  if(L.length>3)s+=`<ol class="lb-list">${L.slice(3).map((x,i)=>`<li class="${x.nick==NICK?'lb-my':''}"><b>${i+4}</b><span>${esc(x.nick)}</span><u><i style="width:${Math.max(4,Math.round(x.n/mx*100))}%"></i></u><em>${lbT(c,x.n)}</em></li>`).join('')}</ol>`;
+  else s+=msg(L.length?`아직 ${L.length}명이 참여했어요. 공부할수록 순위가 채워져요.`:'아직 기록이 없어요. 공부하면 순위가 채워져요.')}
+ const sel=(g,t,a)=>`<button class="n-dd lb-sel" aria-haspopup="menu" aria-label="${a}: ${t}" onclick="lbMenu(this,${g})">${t}${NI(NP.dn,16,2.4)}</button>`;
+ const right=(c!=1?sel(0,LBPL[LBP],'기간 고르기'):'')+(LBGX?'':sel(1,LBGL[lbg()],'학년 고르기'));
+ return kPage('lb',kHead('리더보드',right,'lb'),`<div class="n-l lb-l">${l}</div><section class="n-sh">${s}</section>`)}
+function lbMenu(b,g){const w=b.parentElement,o=w.querySelector('.lb-menu');if(o){o.remove();if(+o.dataset.g==g)return}
+ const it=g?[1,2,3,0].map(v=>[LBGL[v],v==lbg(),`lbGr(${v})`]):LBPL.map((t,i)=>[t,i==LBP,`lbPer(${i})`]);
+ w.insertAdjacentHTML('beforeend',`<div class="lb-menu" data-g="${g}" role="menu">${it.map(([t,on,f])=>`<button role="menuitem" class="${on?'on':''}" onclick="${f}">${t}</button>`).join('')}</div>`);
+ setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.lb-menu,.lb-sel')){const d=document.querySelector('.lb-menu');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
+function lbClose(){const d=document.querySelector('.lb-menu');if(d)d.remove()}
+function lbPer(i){lbClose();if(i==LBP)return;LBP=i;KV++;leader()}
+function lbGr(g){lbClose();if(g==lbg())return;LBG=g;KV++;leader()}
+function lbRetry(){delete LBC[lbKey()];KV++;leader()}
+async function lbLoad(){const k=lbKey(),c=KCH.lb,[a,b]=lbRange(c==1?2:LBP);if(!DB||!NICK)return;try{const g=LBGX?0:lbg(),q=Object.assign(whoP(),{p_w0:a,p_w1:b,p_kind:LBK[c]});if(g)q.p_grade=g;let {data,error}=await DB.rpc('lb_rank',q);if(error&&g&&/PGRST202|function/i.test((error.code||'')+' '+(error.message||''))){LBGX=1;delete q.p_grade;({data,error}=await DB.rpc('lb_rank',q));if(!error){LBC[lbKey()]=Array.isArray(data)?data:[];KV++;return}}if(error)throw 0;LBC[k]=Array.isArray(data)?data:[]}catch(e){if(LBC[k]===undefined){LBC[k]=[];LBC[k].err=1}}KV++}
+async function leader(){show(leaderHTML(),kKey('lb'));const c=KCH.lb,p=LBP,g=LBG;await lbLoad();if(CURR!='leader'||KNV||KCH.lb!=c||LBP!=p||LBG!==g)return;const y=scY();lbClose();show(leaderHTML(),kKey('lb'));scTo(y)}
 const ICN_MORE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
 function pvMenu(b,id){const w=b.parentElement,o=w.querySelector('.pvdd');if(o){o.remove();return}
  w.insertAdjacentHTML('beforeend',`<div class="pvdd" role="menu"><button role="menuitem" onclick="this.parentElement.remove();rdWho(${id})">읽은 사람</button><button role="menuitem" onclick="postForm(${id})">고치기</button><button role="menuitem" class="dng" onclick="this.parentElement.remove();postDel(${id})">지우기</button></div>`);
@@ -818,22 +804,22 @@ async function postDel(id){if(!(await askBox('공지를 지울까요?','지운 �
  try{const r=await DB.rpc('admin_post_del',{p_key:AK(),p_id:id});if(r.error||r.data!==true)throw 0;POSTS=(POSTS||[]).filter(x=>x.id!=id);soonMsg('공지를 지웠어요.');board()}catch(e){soonMsg('지우지 못했어요. 다시 시도해 주세요.')}}
 
 // ================= 사용법 =================
-function guide(){const S=(n,t,body,img)=>`<section class="gds" id="gd${n}"><div class="gdh"><span class="gdn">${n}</span><h3>${t}</h3></div><div class="gdb">${body}</div>${img?`<div class="gdi${Array.isArray(img)?' two':''}">${[].concat(img).map(x=>`<img src="guide/${x}.jpg" alt="" loading="lazy">`).join('')}</div>`:''}</section>`;
- let h=`<h2>사용법</h2><p class="tag">처음이라면 위에서부터 차례로 읽어 보세요.</p>`;
- h+=`<nav class="gdx">${['시작하기','앱 설치','과목 고르기','공부하기','문제 풀기','모의고사','오답노트','통계·달력','공지','메시지함·알림','피드백','프로필'].map((t,i)=>`<a href="#gd${i+1}" onclick="event.preventDefault();document.getElementById('gd${i+1}').scrollIntoView({behavior:'smooth',block:'start'})">${i+1}. ${t}</a>`).join('')}</nav>`;
- h+=S(1,'닉네임으로 시작하기','<p>닉네임과 <b>숫자 4자리 비밀번호</b>를 정해요. 다른 폰에서도 같은 닉네임·비밀번호로 들어오면 기록이 그대로 이어져요.</p><p class="gdw">비밀번호를 잊으면 기록을 찾을 수 없어요.</p>','g_start');
- h+=S(2,'앱으로 설치하기',`<p>홈 화면에 추가하면 앱처럼 쓸 수 있어요. <b>전체 통계, 공부 달력, 폰 알림</b>은 앱에서만 돼요.</p><ul><li>아이폰: 사파리 <b>공유</b> → <b>홈 화면에 추가</b></li><li>안드로이드: 크롬 메뉴 <b>⋮</b> → <b>앱 설치</b></li></ul>${isApp()?'<p class="gdok">지금 앱으로 쓰고 있어요 👍</p>':'<button class="b gdbt" onclick="installApp()">앱으로 설치하기</button>'}`);
+function guide(){const S=(n,t,body,img)=>`<section class="pf-gs" id="gd${n}"><div class="pf-gh"><span class="pf-gn">${n}</span><h3>${t}</h3></div><div class="pf-gb">${body}</div>${img?`<div class="pf-gi${Array.isArray(img)?' pf-two':''}">${[].concat(img).map(x=>`<img src="guide/${x}.jpg" alt="" loading="lazy">`).join('')}</div>`:''}</section>`;
+ let h=`<p class="pf-q">처음이라면 위에서부터 차례로 읽어 보세요.</p>`;
+ h+=`<nav class="pf-gx">${['시작하기','앱 설치','과목 고르기','공부하기','문제 풀기','모의고사','오답노트','통계·달력','공지','메시지함·알림','피드백','프로필'].map((t,i)=>`<a href="#gd${i+1}" onclick="event.preventDefault();document.getElementById('gd${i+1}').scrollIntoView({behavior:'smooth',block:'start'})">${i+1}. ${t}</a>`).join('')}</nav>`;
+ h+=S(1,'닉네임으로 시작하기','<p>닉네임과 <b>숫자 4자리 비밀번호</b>를 정해요. 다른 폰에서도 같은 닉네임·비밀번호로 들어오면 기록이 그대로 이어져요.</p><p class="pf-gw">비밀번호를 잊으면 기록을 찾을 수 없어요.</p>','g_start');
+ h+=S(2,'앱으로 설치하기',`<p>홈 화면에 추가하면 앱처럼 쓸 수 있어요. <b>전체 통계, 공부 달력, 폰 알림</b>은 앱에서만 돼요.</p><ul><li>아이폰: 사파리 <b>공유</b> → <b>홈 화면에 추가</b></li><li>안드로이드: 크롬 메뉴 <b>⋮</b> → <b>앱 설치</b></li></ul>${isApp()?'<p class="pf-gok">지금 앱으로 쓰고 있어요 👍</p>':'<button class="n-go" onclick="installApp()">앱으로 설치하기</button>'}`);
  h+=S(3,'과목 고르기','<p>풍산 학습 첫 화면에서 과목을 눌러요. 진행도 막대가 있는 과목이 열린 과목이고, <b>준비 중</b> 과목은 곧 열려요.</p><p>화면 맨 아래 탭바: <b>집</b>(학습) · <b>카드</b>(단어) · <b>트로피</b>(리더보드) · <b>막대</b>(전체 통계) · <b>사람</b>(프로필)</p><p><b>카드</b>(단어)에서는 중국어 단어를 발음 들으며 외우고 바로 시험 볼 수 있어요. 소식은 첫 화면 위쪽 <b>종</b>에서 봐요.</p><p><b>트로피</b>(리더보드)에서는 친구들과 공부 시간·연속 학습·문제 수 순위를 비교하고, 맨 위 카드에서 내 순위를 볼 수 있어요.</p><p>탭마다 위에 칩(내 과목·다른 과목·전체 등)이 있어요. 칩을 누르거나 화면을 옆으로 밀면 다음 칩으로, 마지막 칩에서 더 밀면 옆 탭으로 넘어가요.</p>','g_subj');
  h+=S(4,'공부하기 (필기)','<p>과목에 들어가 <b>공부하기</b>를 누르면 교과서 핵심을 정리한 필기가 나와요. <b>형광펜</b>은 꼭 외울 내용, 그림·지도·표는 교과서 자료를 다시 정리한 거예요.</p><ul><li><b>교과서 원문 보기</b>: 그 단원의 교과서 쪽을 바로 볼 수 있어요.</li><li>필기 맨 아래 버튼으로 <b>그 단원 문제</b>를 바로 풀 수 있어요.</li><li>화면 아래 <b>이어서 공부하기</b> 버튼을 누르면 하던 곳부터 이어서 볼 수 있어요.</li></ul>',['g_learn','g_note']);
  h+=S(5,'문제 풀기','<p><b>문제 풀기</b>의 <b>단원별 문제</b>에서 단원을 펼쳐 골라요. 중단원마다 <b>기본 문제</b>와 자료를 읽고 푸는 <b>실전 문제</b>가 있어요.</p><p>다 풀고 <b>제출</b>하면 정답과 해설이 나와요. <b>처음 푼 결과만</b> 진행도와 통계에 들어가요.</p>','g_quiz');
  h+=S(6,'모의고사','<p>과목마다 <b>5회분</b>이 있어요. 회차당 <b>25문항 내외 · 50분 · 100점 만점</b>이고, 학력평가처럼 자료·사례·&lt;보기&gt;를 분석하는 문제예요.</p><ul><li>그 과목 <b>문제를 60% 이상 풀면</b> 열려요. 맞혔는지는 상관없어요. (11월 23일부터는 모두 열려요.)</li><li>위쪽에 <b>남은 시간</b>이 나오고, 50분을 넘기면 초과 시간이 표시돼요. 제출하면 점수와 오답이 바로 나와요.</li><li>모의고사 화면에서 회차 목록과 평균·최고 점수·유형별 정답률을 함께 볼 수 있어요. 공부와 문제를 다 끝내 열리면 과목 홈 맨 위로 올라와요.</li></ul>','g_mock');
  h+=S(7,'오답노트','<p>틀린 문제는 과목 홈 <b>복습</b>의 <b>오답노트</b>에 모이고, 헷갈려서 별표를 누른 문제는 <b>별표 문제</b>에 모여요. 다시 풀어서 맞히면 <b>고친 오답</b>으로 바뀌어요. <b>취약</b> 표시가 붙은 유형은 오답부터 고치는 게 좋아요.</p>','g_wrong');
  h+=S(8,'전체 통계 · 공부 달력','<p>아래 탭바의 <b>막대</b>(전체 통계)는 칩으로 나뉘어 있어요. <b>요약</b>은 오늘의 목표·기말 진도·이번 주 공부, <b>기록</b>은 친구들과 비교·요일별 패턴·나의 기록, <b>성적</b>은 정답률·모의고사 점수·약점 유형, <b>과목별</b>은 과목마다 자세히, <b>달력</b>은 날짜별 공부 시간이에요. (앱 전용)</p><p><b>오늘의 목표</b>는 하루 첫 접속 때 정해요. 정하면 그날은 바꿀 수 없고, 안 정했으면 다시 들어올 때마다 물어봐요.</p>','g_stats');
- h+=S(9,'공지','<p>첫 화면 위쪽 <b>종</b>(소식)에서 시험 안내는 <b>공지</b> 칩, 앱 소식은 <b>업데이트</b> 칩에 모여 있어요. 아직 안 열어 본 글이 있으면 <b class="gdr">빨간 점</b>이 생겨요. 글이 마음에 들면 날짜 옆 <b>하트</b>를 눌러 주세요.</p>','g_board');
+ h+=S(9,'공지','<p>첫 화면 위쪽 <b>종</b>(소식)에서 시험 안내는 <b>공지</b> 칩, 앱 소식은 <b>업데이트</b> 칩에 모여 있어요. 아직 안 열어 본 글이 있으면 <b class="pf-gr">빨간 점</b>이 생겨요. 글이 마음에 들면 날짜 옆 <b>하트</b>를 눌러 주세요.</p>','g_board');
  h+=S(10,'메시지함 · 알림','<p><b>종</b>(소식)의 <b>메시지</b> 칩이 메시지함이에요. 새 공지 알림, 피드백 답장, 관리자가 보낸 알림이 와요. 숫자는 읽지 않은 메시지 수예요. 휴지통을 누르면 골라서 지울 수 있어요.</p><p>프로필에서 <b>폰 알림</b>을 켜 두면 메시지가 올 때 폰으로도 알려 줘요.</p>','g_inbox');
  h+=S(11,'피드백 보내기','<p>정답이 이상하거나 불편한 점, 추가했으면 하는 과목이 있으면 홈 화면 위쪽 <b>말풍선</b>(피드백) 버튼을 눌러 유형을 골라 보내 주세요. 고쳐지면 소식의 메시지 칩으로 답장이 와요.</p>');
  h+=S(12,'프로필','<p>아래 탭바의 <b>사람</b>(프로필)에서 닉네임·비밀번호를 바꾸고 폰 알림을 켤 수 있어요. 그날 공부를 안 하면 저녁에 오는 <b>공부 알림</b>도 여기서 끄고 켤 수 있어요.</p>','g_profile');
- h+=`<div class="row"><button class="b" onclick="subjects()">학습하러 가기</button></div>`;show(h)}
+ h+=`<button class="n-go" onclick="subjects()">학습하러 가기</button>`;show(nSub('사용법',h,{cls:'pf-guide'}))}
 
 // ================= 관리자 =================
 let FB=[];
@@ -924,7 +910,7 @@ const AVC=['#8fb8ec','#9bd3ae','#f3c969','#f0a35e','#c9a7e8','#e9978f','#7fcfc6'
 const avc=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 // 필기 PDF 받기 (관리자·보조 관리자 전용): 파일은 암호화되어 있고, 열쇠는 서버가 관리자/보조 관리자 키를 확인한 뒤에만 줌
 const PDFL=[[0,'한국지리탐구',5979496],[1,'현대사회와윤리',5554253],[2,'경제',4311956],[3,'정치',3791350],[4,'미적분',1984962],[5,'동아시아역사기행',5788007],[6,'역학과에너지',6111752],[7,'물질과에너지',4716697],[8,'세포와물질대사',3928022],[9,'행성우주과학',6061609]];
-const pdfSec=()=>STAFF()?`<div class="hub pdh">${hbBtn('#e58f8f',ICN_BK,'필기 PDF 받기','관리자 전용 · 과목별 파일','pdfPage()')}</div>`:'';
+const pdfSec=()=>STAFF()?pfGo('필기 PDF 받기','과목별 파일','pdfPage()'):'';
 function pdfPage(){if(!STAFF())return;show(ADMX+`<h2>필기 PDF 받기</h2><p class="tag">관리자·보조 관리자만 받을 수 있어요. 받기를 누르면 파일이 내려받아져요.</p>`+PDFL.map(([i,n,z])=>`<div class="card pdr"><div><b>${esc(n)}</b><span class="mut">${(z/1048576).toFixed(1)}MB</span></div><button class="b" id="pdb${i}" onclick="pdfGet(${i})">받기</button></div>`).join(''))}
 let PDK=null;
 async function pdfGet(i){const b=document.getElementById('pdb'+i),it=PDFL.find(x=>x[0]==i);if(!b||!it||b.disabled||!STAFF())return;b.disabled=true;b.textContent='받는 중…';
@@ -1389,45 +1375,13 @@ function socGo(n,u,k,opt){const segs=[];const nm=n.split('|').join(' ');opt=opt|
 function subj(n){if(!hasC(n)&&!STAFF()&&CUR[n]){soon();return subjects()}if(NEWS(n))return learnHome(n);return subjects()}
 function sd2Strip(TT){let strip='';for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5),k=dkey(d),v=TT[k]||0,a=v>=1?Math.min(1,.25+v/3600):0;strip+=`<div class="sd2" title="${k}"><i style="background:${v>=1?`rgba(91,127,168,${a})`:'var(--bd)'}"></i><small>${d.getDate()}</small></div>`}return `<div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">최근 2주 공부</div><div class="strip">${strip}</div></div>`}
 // 전체 통계: 요약 · 과목별 · 달력
-let SVMORE=false;
 function allWeak(){const out=[];SUBJ.flat().forEach(([n,c])=>{if(!CUR[n])return;const tg={};CUR[n].forEach(U=>U.m.forEach(M=>M.q.forEach(q=>{const x=R[q.id];if(!x)return;const k=q.g||((CUR[n].length>1?U.n+' · ':'')+M.n);const t=tg[k]=tg[k]||{n:0,c:0};t.n++;if(x.ok)t.c++})));
  Object.keys(tg).forEach(k=>{if(tg[k].c<tg[k].n)out.push({s:n,col:SC[c],k,...tg[k]})})});
  return out.sort((a,b)=>a.c/a.n-b.c/b.n||b.n-a.n).slice(0,6)}
-function svRow(n,c,o,ix){const col=SC[c],qs=CUR[n]?socQ(n):[],x=st(qs),a=ach(n,o),un=qs.filter(q=>R[q.id]&&!R[q.id].ok).filter(isUnf).length;
- return `<button class="svt sv1" id="svt${ix}" style="--sc:${col}" onclick="svTog(${ix})" aria-expanded="false"><span class="svn">${esc(n.split('|').join(' '))}</span><span class="svr"><b>${a}%</b><span class="chev">›</span></span><span class="bar"><i style="width:${a}%;background:${col}"></i></span><small class="svq">${!qs.length?'문제 준비 중':x.n?`정답률 ${x.r}% · ${x.n}문제 풀이${un?` · 남은 오답 ${un}`:''}`:'아직 푼 문제가 없어요'}</small></button><div class="svp" id="svp${ix}"><div class="svi">${svBody(n,col)}</div></div>`}
-function svMore(b){SVMORE=!SVMORE;const w=document.getElementById('svm');if(w)w.hidden=!SVMORE;b.classList.toggle('on',SVMORE)}
-let CALH=0;
-function calHTML(dir){if(!CALM){const d=new Date();CALM=[d.getFullYear(),d.getMonth()]}const [y,mo]=CALM,t=R._t||{};
- const first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),tk=dkey(),rows=Math.ceil((first+n)/7);
- const avail=CALH||Math.max(320,innerHeight-250),ch=Math.max(52,Math.floor((avail-74)/rows-4));
- let g='';['일','월','화','수','목','금','토'].forEach((w,i)=>g+=`<div class="cw${i==0?' su':i==6?' sa2':''}">${w}</div>`);
- for(let i=0;i<first;i++)g+='<div></div>';
- for(let d=1;d<=n;d++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=t[k]||0;
-  g+=`<div class="cd${v>=1?' on':''}${k==tk?' td':''}" style="min-height:${ch}px"><b>${d}</b>${v>=1?`<small>${fmtT(v,1)}</small>`:''}</div>`}
- return `<div class="cal card kcal"><div class="ch"><button class="lk" aria-label="이전 달" onclick="calSlide(-1)">‹</button><b>${y}년 ${mo+1}월</b><button class="lk" aria-label="다음 달" onclick="calSlide(1)">›</button></div><div class="cgw"><div class="cg${dir>0?' pgn':dir<0?' pgp':''}" id="cg">${g}</div></div></div>`}
 // 전체 통계 요약: 기말 진도 · 이번 주 · 요일 패턴 · 나의 기록
 const dAdd=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
 const dDiff=(a,b)=>{const u=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};return u(b)-u(a)};
 const WDN=['일','월','화','수','목','금','토'];
-function dltH(a,b,f){const d=a-b;if(!b&&!a)return '';if(Math.abs(d)<(f?60:1))return '<em class="dlt">지난주와 같아요</em>';return `<em class="dlt ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${f?f(Math.abs(d)):Math.abs(d)}</em> <small>지난주보다</small>`}
-function examHTML(){const td=dkey();if(td>DD_END)return '';const SEL=Array.isArray(R._sel)?R._sel:[];let tot=0,dn=0;
- SUBJ.flat().forEach(([n])=>{if(!CUR[n]||!(COMMON.includes(n)||SEL.includes(n)))return;const qs=socQ(n);tot+=qs.length;dn+=qs.filter(q=>R[q.id]).length});
- if(!tot)return '';const left=tot-dn,days=dDiff(td,DD_EX),pc=Math.round(dn/tot*100);
- const g=left<=0?'내 과목 문제를 <b>모두 풀었어요!</b> 오답노트로 마무리해요.':days<=0?`오늘 시험이에요. 남은 <b>${left}문제</b>는 약점 위주로 봐요.`:`남은 <b>${left}문제</b> · 하루 <b>${Math.ceil(left/days)}문제</b>씩 풀면 시험 전에 끝나요.`;
- return `<div class="card xcd"><div class="xh"><span>${DD_NAME}까지 · 내 과목 진도</span><b>${days>0?'D-'+days:'D-DAY'}</b></div><div class="xp">${pc}%<small>${dn} / ${tot}문제</small></div><div class="xb"><i style="width:${pc}%"></i></div><div class="xg">${g}</div></div>`}
-function weekHTML(){const t=R._t||{},q=R._lbq||{},td=dkey(),wd=(new Date().getDay()+6)%7,mon=dAdd(td,-wd),pm=dAdd(mon,-7);
- let tw=0,lw=0,tq=0,lq=0,dd=0;for(let i=0;i<=wd;i++){const a=dAdd(mon,i),b=dAdd(pm,i);tw+=t[a]||0;lw+=t[b]||0;tq+=q[a]||0;lq+=q[b]||0;if(dayOK(a))dd++}
- const cur=streakN(),best=bestRun();
- return `<h3 class="sec">이번 주</h3><div class="wk4"><div class="card"><span>공부 시간</span><b>${fmtT(tw)}</b><small>${dltH(tw,lw,fmtT)}</small></div><div class="card"><span>푼 문제</span><b>${tq}문제</b><small>${dltH(tq,lq,x=>x+'문제')}</small></div><div class="card"><span>공부한 날</span><b>${dd} / ${wd+1}일</b><small>월요일부터 오늘까지</small></div><div class="card"><span>연속 학습</span><b>🔥 ${cur}일</b><small>최고 기록 ${best}일</small></div></div>`}
-function bestRun(){const ks=Object.keys(Object.assign({},R._t||{},R._lbq||{})).filter(dayOK).sort();let b=0,c=0,pv=null;ks.forEach(k=>{c=pv&&dDiff(pv,k)==1?c+1:1;b=Math.max(b,c);pv=k});return b}
-function wdayHTML(){const t=R._t||{},td=dkey(),sum=[0,0,0,0,0,0,0];let any=0;
- for(let i=1;i<=28;i++){const k=dAdd(td,-i),[y,m,d]=k.split('-').map(Number),w=new Date(y,m-1,d).getDay();sum[w]+=t[k]||0;if(t[k])any=1}
- if(!any)return '';const av=sum.map(x=>x/4),mx=Math.max(...av,1),top=av.indexOf(Math.max(...av)),ord=[1,2,3,4,5,6,0];
- const we=(av[0]+av[6])/2,wk=(av[1]+av[2]+av[3]+av[4]+av[5])/5;
- return `<h3 class="sec">요일별 공부 패턴</h3><div class="card"><div class="mut" style="font-size:13px">최근 4주 평균 · <b style="color:var(--tx)">${WDN[top]}요일</b>에 가장 많이 공부해요${we<wk*.5?' · 주말엔 쉬는 편이에요':''}</div><div class="wdc">${ord.map(w=>`<div class="${w==top?'top':''}"><em>${av[w]>=60?Math.round(av[w]/60)+'분':''}</em><i style="height:${Math.max(3,Math.round(av[w]/mx*100))}%"></i><small>${WDN[w]}</small></div>`).join('')}</div></div>`}
-function recHTML(){const t=R._t||{},q=R._lbq||{};const bt=Object.keys(t).sort((a,b)=>t[b]-t[a])[0],bq=Object.keys(q).sort((a,b)=>q[b]-q[a])[0];
- const md=k=>{const [,m,d]=k.split('-').map(Number);return m+'월 '+d+'일'};
- return `<h3 class="sec">나의 기록</h3><div class="card rcd"><div><i>🔥</i><b>${bestRun()}일</b><small>최장 연속 학습</small></div><div><i>⏱️</i><b>${bt&&t[bt]>=60?fmtT(t[bt]):'-'}</b><small>${bt&&t[bt]>=60?md(bt)+' 최고 공부':'하루 최고 공부'}</small></div><div><i>✏️</i><b>${bq&&q[bq]?q[bq]+'문제':'-'}</b><small>${bq&&q[bq]?md(bq)+' 최다 풀이':'하루 최다 풀이'}</small></div></div>`}
 // ===== 처음 시작 안내: 새 계정으로 처음 들어오면 한 번, 한 장씩 넘겨 보고 '시작하기'를 누르면 선택과목 고르기로 =====
 const TIC=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TBI[k][0]}</svg>`;
 const TST=(ic,b,sm)=>`<div class="tst">${ic}<span><b>${b}</b><small>${sm}</small></span></div>`;
@@ -1479,49 +1433,98 @@ function goalGate(){if(GASK||document.hidden||document.getElementById('join')||!
  if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;R._gask=dkey();save();goalAsk()}
 setInterval(goalGate,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(goalGate,700)});
+// 전체 통계 화면 틀: 왼쪽(가로는 흰 상자, 세로는 위 숫자) + 흰 종이
+const stBig=s=>{const t=Math.round(s/60),h=Math.floor(t/60);return (h?`${h}<i>시간</i> `:'')+`${t%60}<i>분</i>`};
+const stHM=s=>{const t=Math.max(1,Math.round(s/60));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const stHead=(t,big,sub,more='')=>`<div class="st-wk"><h2>${t}</h2><strong>${big}</strong>${sub?`<p>${sub}</p>`:''}${more}</div>`;
+const stSec=(t,body,x='',id='')=>`<section class="st-sec"${id?` id="${id}"`:''}><div class="st-h"><h3>${t}</h3>${x}</div>${body}</section>`;
+const stN3=a=>`<dl class="st-n3">${a.map(([t,v,s])=>`<div><dt>${t}</dt><dd>${v}</dd>${s?`<small>${s}</small>`:''}</div>`).join('')}</dl>`;
+const stBar=p=>`<span class="n-bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>`;
+// 7칸 막대. v는 초, on은 진하게 칠할 칸
+function stB7(v,lab,on){const mx=Math.max(...v,1);return `<div class="st-b7">${v.map((x,i)=>`<div class="${i==on?'on':''}${x?'':' st-z'}" style="--v:${(x/mx).toFixed(4)}"><u>${x?`<em>${stHM(x)}</em>`:''}<i></i></u><span>${lab[i]}</span></div>`).join('')}</div>`}
+function stGoal(){const g=goalToday(),k=dkey(),tq=(R._lbq||{})[k]||0,tm=Math.floor(((R._t||{})[k]||0)/60);
+ if(!g)return stSec('오늘의 목표','<p class="st-p">아직 오늘 목표를 안 정했어요. 하루에 한 번만 정할 수 있고, 정하면 오늘은 바꿀 수 없어요.</p><button class="n-go" onclick="goalAsk()">오늘 목표 정하기</button>');
+ const it=[];if(g.q)it.push(['문제',tq,g.q,'']);if(g.m)it.push(['시간',tm,g.m,'분']);
+ return stSec('오늘의 목표',it.map(([a,v,m,u])=>`<div class="st-gl"><span>${a}</span>${stBar(v/m*100)}<b>${v}<i>/${m}${u}</i></b></div>`).join(''),it.every(x=>x[1]>=x[2])?'<em class="st-ok">모두 달성</em>':'')}
+function examHTML(){const td=dkey();if(td>DD_END)return '';const SEL=Array.isArray(R._sel)?R._sel:[];let tot=0,dn=0;
+ SUBJ.flat().forEach(([n])=>{if(!CUR[n]||!(COMMON.includes(n)||SEL.includes(n)))return;const qs=socQ(n);tot+=qs.length;dn+=qs.filter(q=>R[q.id]).length});
+ if(!tot)return '';const left=tot-dn,days=dDiff(td,DD_EX),pc=Math.round(dn/tot*100);
+ const g=left<=0?'내 과목 문제를 <b>모두 풀었어요!</b> 오답노트로 마무리해요.':days<=0?`오늘 시험이에요. 남은 <b>${left}문제</b>는 약점 위주로 봐요.`:`남은 <b>${left}문제</b> · 하루 <b>${Math.ceil(left/days)}문제</b>씩 풀면 시험 전에 끝나요.`;
+ return stSec(`${DD_NAME}까지 · 내 과목 진도`,`<div class="st-gl"><span>${pc}%</span>${stBar(pc)}<b>${dn}<i>/${tot}</i></b></div><p class="st-p">${g}</p>`,`<em class="st-ok">${days>0?'D-'+days:'D-DAY'}</em>`)}
+function bestRun(){const ks=Object.keys(Object.assign({},R._t||{},R._lbq||{})).filter(dayOK).sort();let b=0,c=0,pv=null;ks.forEach(k=>{c=pv&&dDiff(pv,k)==1?c+1:1;b=Math.max(b,c);pv=k});return b}
+// 내 과목(공통 + 선택) 중 문제가 있는 과목
+const stMine=()=>SUBJ.flat().filter(([n])=>CUR[n]&&(COMMON.includes(n)||(R._sel||[]).includes(n)));
+const stCv=n=>COVER[n]?cvI(n):`<span class="st-nc">${esc(sNm(n).slice(0,2))}</span>`;
+function stSum(){const t=R._t||{},q=R._lbq||{},td=dkey(),wd=(new Date().getDay()+6)%7,mon=dAdd(td,-wd),pm=dAdd(mon,-7);
+ let tw=0,lw=0,tq=0,lq=0,dd=0;const v=[0,0,0,0,0,0,0];for(let i=0;i<=wd;i++){const a=dAdd(mon,i),b=dAdd(pm,i);v[i]=t[a]||0;tw+=t[a]||0;lw+=t[b]||0;tq+=q[a]||0;lq+=q[b]||0;if(dayOK(a))dd++}
+ const d=tw-lw,df=!tw&&!lw?'':Math.abs(d)<60?'지난주와 같아요':`지난주보다 <b>${fmtT(Math.abs(d))}</b> ${d>0?'더':'덜'} 했어요`;
+ const left=stHead('이번 주 공부',stBig(tw),df,stB7(v,['월','화','수','목','금','토','일'].map((x,i)=>i==wd?'오늘':x),wd));
+ const sj=stMine().map(([n])=>{const x=st(socQ(n));return x.n?`<button onclick="stGo('${n}')">${stCv(n)}<b>${esc(sNm(n))}</b><span>${x.n}문제</span><em>${x.r}<i>%</i></em>${NI(NP.ch,18,2.2)}</button>`:''}).join('');
+ const sh=stGoal()+examHTML()+`<section class="st-sec">${stN3([['푼 문제',`${tq}<i>문제</i>`,tq==lq?'':`지난주보다 ${tq>lq?'+':'−'}${Math.abs(tq-lq)}`],['공부한 날',`${dd}<i>일</i>`,`${wd+1}일 중`],['연속 학습',`${streakN()}<i>일</i>`,`최고 ${bestRun()}일`]])}</section>`
+  +stSec('과목별 정답률',sj?`<div class="st-sl">${sj}</div>`:'<p class="st-p">문제를 풀면 여기에 보여요.</p>');
+ return [left,sh]}
+function wdayHTML(){const t=R._t||{},td=dkey(),sum=[0,0,0,0,0,0,0];let any=0;
+ for(let i=1;i<=28;i++){const k=dAdd(td,-i),[y,m,d]=k.split('-').map(Number),w=new Date(y,m-1,d).getDay();sum[w]+=t[k]||0;if(t[k])any=1}
+ if(!any)return '<p class="st-cap">기록이 쌓이면 요일별 패턴이 보여요.</p>';
+ const av=sum.map(x=>x/4),ord=[1,2,3,4,5,6,0],top=av.indexOf(Math.max(...av)),we=(av[0]+av[6])/2,wk=(av[1]+av[2]+av[3]+av[4]+av[5])/5;
+ return `<p class="st-cap">최근 4주 평균 · <b>${WDN[top]}요일</b>에 가장 많이 공부해요${we<wk*.5?' · 주말엔 쉬는 편이에요':''}</p>`+stB7(ord.map(w=>av[w]>=60?av[w]:0),ord.map(w=>WDN[w]),ord.indexOf(top))}
+function recHTML(){const t=R._t||{},q=R._lbq||{};const bt=Object.keys(t).sort((a,b)=>t[b]-t[a])[0],bq=Object.keys(q).sort((a,b)=>q[b]-q[a])[0];
+ const md=k=>{const [,m,d]=k.split('-').map(Number);return m+'월 '+d+'일'},ht=bt&&t[bt]>=60,hq=bq&&q[bq];
+ return stSec('나의 기록',stN3([['최장 연속',`${bestRun()}<i>일</i>`],['하루 최고 공부',ht?stBig(t[bt]):'-',ht?md(bt):''],['하루 최다 풀이',hq?`${q[bq]}<i>문제</i>`:'-',hq?md(bq):'']]))}
 // 친구 평균과 비교 (서버: lb_avg)
 let AVGC=null,AVGT=0;
 function avgHTML(){const t=R._t||{},q=R._lbq||{},td=dkey(),wd=(new Date().getDay()+6)%7,mon=dAdd(td,-wd);let mt=0,mq=0;for(let i=0;i<=wd;i++){const a=dAdd(mon,i);mt+=t[a]||0;mq+=q[a]||0}
- const A=AVGC;let body;
- if(!A)body=`<div class="mut" style="font-size:13px">${DB?'불러오는 중…':'인터넷에 연결되면 보여요.'}</div>`;
- else if(A.n<3)body=`<div class="mut" style="font-size:13px">이번 주 공부한 친구가 3명 이상이면 보여요.</div>`;
- else{const row=(l,v,mx,f,cls)=>`<div class="avr${cls}"><span>${l}</span><div class="ab"><i style="width:${mx?Math.max(2,Math.round(v/mx*100)):0}%"></i></div><b>${f(v)}</b></div>`;
+ const A=AVGC;let body;const p=x=>`<p class="st-p">${x}</p>`;
+ if(!A)body=p(DB?'불러오는 중…':'인터넷에 연결되면 보여요.');
+ else if(A.err)body=p('불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.');
+ else if(A.n<3)body=p('이번 주 공부한 친구가 3명 이상이면 보여요.');
+ else{const row=(l,v,mx,f,cls)=>`<div class="st-av${cls}"><span>${l}</span>${stBar(mx?Math.max(2,v/mx*100):0)}<b>${f(v)}</b></div>`;
   const xt=Math.max(mt,A.t,1),xq=Math.max(mq,A.q,1),rt=A.t?mt/A.t:0;
-  body=`<div class="mut" style="font-size:13px;margin-bottom:8px">이번 주 공부한 친구 ${A.n}명 평균 · ${mt>=A.t?`<b style="color:var(--ok)">평균보다 ${rt>=1.05?rt.toFixed(1)+'배 ':''}많이 했어요</b>`:`<b style="color:var(--no)">평균까지 ${fmtT(A.t-mt)} 남았어요</b>`}</div>`
-   +`<div class="avh">공부 시간</div>`+row('나',mt,xt,fmtT,'')+row('평균',A.t,xt,fmtT,' av')
-   +`<div class="avh">푼 문제</div>`+row('나',mq,xq,x=>x+'문제','')+row('평균',Math.round(A.q),xq,x=>Math.round(x)+'문제',' av')}
- return `<h3 class="sec">친구들과 비교</h3><div class="card" id="avgc">${body}</div>`}
+  body=p(`이번 주 공부한 친구 ${A.n}명 평균 · ${mt>=A.t?`<b class="st-go">평균보다 ${rt>=1.05?rt.toFixed(1)+'배 ':''}많이 했어요</b>`:`<b class="st-red">평균까지 ${fmtT(A.t-mt)} 남았어요</b>`}`)
+   +`<h4>공부 시간</h4>`+row('나',mt,xt,fmtT,'')+row('평균',A.t,xt,fmtT,' st-o')
+   +`<h4>푼 문제</h4>`+row('나',mq,xq,x=>x+'문제','')+row('평균',Math.round(A.q),xq,x=>Math.round(x)+'문제',' st-o')}
+ return stSec('친구들과 비교',body,'','avgc')}
 async function avgLoad(){if(!DB||!NICK||Date.now()-AVGT<60000)return;AVGT=Date.now();const [a,b]=wkR(0);
- try{const {data,error}=await DB.rpc('lb_avg',Object.assign(whoP(),{p_w0:a,p_w1:b}));if(error)throw 0;AVGC=data||{n:0,t:0,q:0}}catch(e){AVGC={n:0,t:0,q:0};AVGT=0}
+ try{const {data,error}=await DB.rpc('lb_avg',Object.assign(whoP(),{p_w0:a,p_w1:b}));if(error)throw 0;AVGC=data||{n:0,t:0,q:0}}catch(e){AVGC={err:1};AVGT=0}
  const el=document.getElementById('avgc');if(el&&kChips('st')[KCH.st]=='기록'){const w=document.createElement('div');w.innerHTML=avgHTML();el.replaceWith(w.querySelector('#avgc'))}}
 // 모의고사 점수 그래프
 function mkPct(n,r){const qs=mkR(n,r),pt=qs.some(q=>q.pt);if(pt){const T=qs.reduce((a,q)=>a+(q.pt||0),0);return T?Math.round(mkPts(n,r)/T*100):0}return Math.round(qs.filter(q=>R[q.id]&&R[q.id].ok).length/qs.length*100)}
-function mkGraphHTML(){const out=[];SUBJ.flat().forEach(([n,c])=>{if(!MOCK[n])return;const rs=MOCK[n].map((M,r)=>M.hd?null:r).filter(r=>r!=null);const pts=rs.map(r=>mkDone(n,r)?mkPct(n,r):null);if(!pts.some(v=>v!=null))return;
-  const W=300,H=74,N=rs.length,x=i=>N>1?12+i*(W-24)/(N-1):W/2,y=v=>20+(100-v)/100*(H-26),dn=pts.map((v,i)=>[v,i]).filter(a=>a[0]!=null),last=dn[dn.length-1][0],first=dn[0][0],d=last-first;
+function mkGraphHTML(){const out=[];SUBJ.flat().forEach(([n])=>{if(!MOCK[n])return;const rs=MOCK[n].map((M,r)=>M.hd?null:r).filter(r=>r!=null);const pts=rs.map(r=>mkDone(n,r)?mkPct(n,r):null);if(!pts.some(v=>v!=null))return;
+  const W=300,H=74,N=rs.length,x=i=>N>1?14+i*(W-28)/(N-1):W/2,y=v=>20+(100-v)/100*(H-26),dn=pts.map((v,i)=>[v,i]).filter(a=>a[0]!=null),last=dn[dn.length-1][0],d=last-dn[0][0];
   const path=dn.map(([v,i],j)=>(j?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
-  out.push(`<div class="mksl"><div class="mh"><b>${esc(n.split('|').join(' '))}</b><span>최근 ${last}점${dn.length>1&&d?` · <em class="dlt ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)}</em>`:''}</span></div><svg viewBox="0 0 ${W} ${H+16}"><line x1="0" x2="${W}" y1="${y(100)}" y2="${y(100)}" stroke="var(--ln)" stroke-dasharray="3 4"/><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="var(--ln)" stroke-dasharray="3 4"/><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ln)"/><path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((v,i)=>`${v!=null?`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--ink)"/><text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tx)">${v}</text>`:`<circle cx="${x(i)}" cy="${y(0)}" r="3" fill="none" stroke="var(--bd)"/>`}<text x="${x(i)}" y="${H+12}" text-anchor="middle" font-size="10" fill="var(--mut)">${i+1}회</text>`).join('')}</svg></div>`)});
- if(!out.length)return '';return `<h3 class="sec">모의고사 점수</h3><div class="card mkg2">${out.join('')}</div>`}
-function statsHTML(dir){const c=KCH.st,nm=kChips('st')[c];let b='';
- if(nm=='요약'){b+=goalHTML()+examHTML()+weekHTML()}
- else if(nm=='기록'){setTimeout(avgLoad,30);const t=R._t||{},days=Object.keys(t).filter(k=>t[k]>=1),tot=days.reduce((a,k)=>a+t[k],0),td=t[dkey()]||0;
-  b+=avgHTML();
-  b+=`<h3 class="sec">전체 공부</h3><div class="pg2"><div class="card st2"><span>총 공부 시간</span><b>${fmtT(tot)}</b><small>오늘 ${fmtT(td)}</small></div><div class="card st2"><span>공부한 날</span><b>${days.length}일</b><small>이번 달 ${Object.keys(t).filter(k=>t[k]>=1&&k.slice(0,7)==dkey().slice(0,7)).length}일</small></div></div>`;
-  b+=wdayHTML()+recHTML()}
- else if(nm=='성적'){const qs=allQ(),s=st(qs),wk=allWeak();
-  b+=`<h3 class="sec">정답률</h3><div class="card"><div class="tag">전체 정답률</div><div class="big" style="color:var(--ink)">${s.r==null?'-':s.r+'%'}</div><div class="mut">${s.n}문제 풀이 · ${s.c}문제 정답</div></div>`+mkGraphHTML();
-  b+=`<h3 class="sec">전체 약점 유형</h3><div class="card awk">${!wk.length?`<div class="mut svx">${s.n?'틀린 유형이 없어요.':'문제를 풀면 여기에 보여요.'}</div>`:wk.map(w=>`<div class="svk"><div class="awh"><span class="aws" style="--sc:${w.col}">${esc(w.s.split('|').join(' '))}</span><b class="no-t">${esc(w.k)}</b><span class="mut">${w.c}/${w.n} 정답</span></div>${TIPS[w.k]?`<div class="mut">${MX(esc(TIPS[w.k]))}</div>`:''}</div>`).join('')}</div></div>`}
- else if(nm=='과목별'){const ALL=SUBJ.flat(),SEL=Array.isArray(R._sel)?R._sel:[],my=x=>COMMON.includes(x[0])||SEL.includes(x[0]),M=ALL.filter(my),O=ALL.filter(x=>!my(x));
-  b+=`<div class="svg sv1g">`+M.map((x,i)=>svRow(x[0],x[1],x[2],i)).join('')+`</div>`;
-  if(O.length){b+=`<button class="sgmore${SVMORE?' on':''}" onclick="svMore(this)"><span>다른 과목 보기</span><small>${O.length}과목</small><span class="chev">›</span></button><div id="svm"${SVMORE?'':' hidden'}><div class="svg">`;
-   O.forEach(([n,cc,o],j)=>{const ix=M.length+j,a=ach(n,o),col=SC[cc];
-    b+=`<button class="svt" id="svt${ix}" style="--sc:${col}" onclick="svTog(${ix})" aria-expanded="false"><span class="svn">${esc(n.split('|').join(' '))}</span><span class="svr"><b>${a}%</b><span class="chev">›</span></span><span class="bar"><i style="width:${a}%;background:${col}"></i></span></button>`;
-    if(j%2==1||j==O.length-1)for(let k=j-(j%2);k<=j;k++)b+=`<div class="svp" id="svp${M.length+k}"><div class="svi">${svBody(O[k][0],SC[O[k][1]])}</div></div>`});
-   b+=`</div></div>`}}
- else b+=calHTML(dir);
- return kPage('st',kHead('<h2>전체 통계</h2>',[],'st'),b)}
-function allStats(dir){if(!isApp()){setTimeout(webSt,50);return subjects()}show(statsHTML(dir),kKey('st'));const nm=kChips('st')[KCH.st];if(nm=='달력')calBind();if(nm=='기록')avgLoad()}
+  out.push(`<div class="st-mk"><div><b>${esc(sNm(n))}</b><span>최근 ${last}점${dn.length>1&&d?` · <em class="${d>0?'st-go':'st-red'}">${d>0?'▲':'▼'} ${Math.abs(d)}</em>`:''}</span></div><svg viewBox="0 0 ${W} ${H+18}">${[100,50,0].map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"${v?' stroke-dasharray="3 4"':''}/>`).join('')}<path d="${path}" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((v,i)=>`${v!=null?`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--ac)"/><text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">${v}</text>`:`<circle cx="${x(i)}" cy="${y(0)}" r="3" fill="#fff" stroke="var(--t3)"/>`}<text x="${x(i)}" y="${H+14}" text-anchor="middle" font-size="11.5" fill="var(--sub)">${i+1}회</text>`).join('')}</svg></div>`)});
+ return out.length?stSec('모의고사 점수',out.join('')):''}
+function stRec(){setTimeout(avgLoad,30);const t=R._t||{},days=Object.keys(t).filter(k=>t[k]>=1),tot=days.reduce((a,k)=>a+t[k],0),td=t[dkey()]||0;
+ return [stHead('총 공부 시간',stBig(tot),`오늘 <b>${fmtT(td)}</b>`,wdayHTML()),
+  avgHTML()+stSec('전체 공부',stN3([['총 공부 시간',stBig(tot)],['공부한 날',`${days.length}<i>일</i>`],['이번 달',`${days.filter(k=>k.slice(0,7)==dkey().slice(0,7)).length}<i>일</i>`]]))+recHTML()]}
+function stScore(){const qs=allQ(),s=st(qs),wk=allWeak(),un=qs.filter(q=>R[q.id]&&!R[q.id].ok).filter(isUnf).length;
+ const left=stHead('전체 정답률',s.r==null?'-':s.r+'<i>%</i>',`<b>${s.n}문제</b> 풀이 · ${s.c}문제 정답`,stN3([['푼 문제',`${s.n}<i>문제</i>`],['맞힌 문제',`${s.c}<i>문제</i>`],['남은 오답',`${un}<i>문제</i>`]]));
+ return [left,mkGraphHTML()+stSec('전체 약점 유형',!wk.length?`<p class="st-p">${s.n?'틀린 유형이 없어요.':'문제를 풀면 여기에 보여요.'}</p>`:wk.map(w=>`<div class="st-wk1"><small>${esc(sNm(w.s))}</small><div><b>${esc(w.k)}</b><span>${w.c}/${w.n} 정답</span></div>${TIPS[w.k]?`<p>${MX(esc(TIPS[w.k]))}</p>`:''}</div>`).join(''))]}
+let SVMORE=false,SVOPEN='';
+function stGo(n){SVOPEN=n;kNav('st',kIdx('st','과목별'));setTimeout(()=>{SVOPEN=''},900)}
+function svRow(n,ix){const qs=CUR[n]?socQ(n):[],x=st(qs),o=SUBJ.flat().find(v=>v[0]==n)[2],a=ach(n,o),un=qs.filter(q=>R[q.id]&&!R[q.id].ok).filter(isUnf).length,op=SVOPEN==n;
+ return `<button class="st-sj${op?' on':''}" id="svt${ix}" onclick="svTog(${ix})" aria-expanded="${op}">${stCv(n)}<span class="st-sn"><b>${esc(sNm(n))}</b><small>${!qs.length?'문제 준비 중':x.n?`정답률 ${x.r}% · ${x.n}문제 풀이${un?` · 남은 오답 ${un}`:''}`:'아직 푼 문제가 없어요'}</small>${stBar(a)}</span><em>${a}<i>%</i></em>${NI(NP.ch,18,2.2)}</button><div class="st-sp${op?' on':''}" id="svp${ix}">${svBody(n)}</div>`}
+function svMore(b){SVMORE=!SVMORE;const w=document.getElementById('svm');if(w)w.hidden=!SVMORE;b.classList.toggle('on',SVMORE);b.setAttribute('aria-expanded',SVMORE)}
+function stSubs(){const ALL=SUBJ.flat().map(x=>x[0]),my=n=>COMMON.includes(n)||(R._sel||[]).includes(n),M=ALL.filter(my),O=ALL.filter(n=>!my(n)),more=SVMORE||O.includes(SVOPEN);
+ const qs=[].concat(...stMine().map(([n])=>socQ(n))),s=st(qs),pc=qs.length?Math.round(s.n/qs.length*100):0,un=qs.filter(q=>R[q.id]&&!R[q.id].ok).filter(isUnf).length;
+ const left=stHead('내 과목 진도',`${pc}<i>%</i>`,`<b>${s.n}문제</b> 풀었어요 · 전체 ${qs.length}문제`,stBar(pc)+stN3([['내 과목',`${M.length}<i>개</i>`],['정답률',s.r==null?'-':`${s.r}<i>%</i>`],['남은 오답',`${un}<i>문제</i>`]]));
+ let h=stSec('내 과목',M.map((n,i)=>svRow(n,i)).join(''));
+ if(O.length)h+=`<button class="st-more${more?' on':''}" aria-expanded="${more}" onclick="svMore(this)"><b>다른 과목 보기</b><span>${O.length}과목</span>${NI(NP.dn,18,2.4)}</button><div id="svm"${more?'':' hidden'}>${O.map((n,j)=>svRow(n,M.length+j)).join('')}</div>`;
+ return [left,h]}
+function calHTML(dir){if(!CALM){const d=new Date();CALM=[d.getFullYear(),d.getMonth()]}const [y,mo]=CALM,t=R._t||{};
+ const first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),tk=dkey(),rows=Math.ceil((first+n)/7);
+ let g='';['일','월','화','수','목','금','토'].forEach((w,i)=>g+=`<div class="st-cw${i==0?' st-su':i==6?' st-sa':''}">${w}</div>`);
+ for(let i=0;i<first;i++)g+='<div></div>';
+ for(let d=1;d<=n;d++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=t[k]||0;
+  g+=`<div class="st-cd${v>=1?' on':''}${k==tk?' td':''}"><b>${d}</b>${v>=1?`<small>${fmtT(v,1)}</small>`:''}</div>`}
+ return `<div class="st-cal"><div class="st-ch"><button aria-label="이전 달" onclick="calSlide(-1)">${NI(NP.bk,22,2.4)}</button><h3>${y}년 ${mo+1}월</h3><button aria-label="다음 달" onclick="calSlide(1)">${NI(NP.ch,22,2.4)}</button></div><div class="cgw st-cgw"><div class="st-cg${dir>0?' st-nx':dir<0?' st-pv':''}" id="cg" style="--r:${rows}">${g}</div></div></div>`}
+function stCalHead(){const [y,mo]=CALM,t=R._t||{},p=y+'-'+String(mo+1).padStart(2,'0'),days=Object.keys(t).filter(k=>k.slice(0,7)==p&&t[k]>=1),tot=days.reduce((a,k)=>a+t[k],0),mx=days.reduce((a,k)=>Math.max(a,t[k]),0);
+ return stHead(`${mo+1}월 공부`,stBig(tot),days.length?`<b>${days.length}일</b> 공부했어요`:'이 달에는 기록이 없어요',stN3([['하루 평균',days.length?stBig(tot/days.length):'-'],['하루 최고',mx?stBig(mx):'-'],['연속 학습',`${streakN()}<i>일</i>`]]))}
+function statsHTML(dir){const nm=kChips('st')[KCH.st];let p;
+ if(nm=='요약')p=stSum();else if(nm=='기록')p=stRec();else if(nm=='성적')p=stScore();else if(nm=='과목별')p=stSubs();else{const c=calHTML(dir);p=[stCalHead(),c]}
+ return kPage('st',kHead('통계','','st'),`<div class="n-l st-l st-t${KCH.st}">${p[0]}</div><section class="n-sh">${p[1]}</section>`)}
+function allStats(dir){if(!isApp()){setTimeout(webSt,50);return subjects()}const y=CURR=='stats'&&LK==kKey('st')?scY():0;show(statsHTML(dir),kKey('st'));if(y)scTo(y);const nm=kChips('st')[KCH.st];if(nm=='달력')calBind();if(nm=='기록')avgLoad()}
 function calBind(){const el=document.getElementById('cg');if(!el)return;
- {const top=el.getBoundingClientRect().top+scrollY,tb=document.getElementById('tbr'),bot=tb&&tb.offsetParent!==null?innerHeight-tb.getBoundingClientRect().top:20,av=Math.round(innerHeight-top-bot-14);if(Math.abs(av-CALH)>8&&av>200){CALH=av;const rows=Math.ceil(el.querySelectorAll('.cd,.cg>div:not(.cw)').length/7)||5,ch=Math.max(52,Math.floor((CALH-74)/rows-4));el.querySelectorAll('.cd').forEach(d=>d.style.minHeight=ch+'px')}}
  let sx=null,sy=0,dx=0,hz=null,busy=false;const W=()=>el.offsetWidth||300;
  const out=d=>{busy=true;el.style.transition='transform .2s cubic-bezier(.4,0,.8,.6)';el.style.transform=`translateX(${d>0?-100:100}%)`;setTimeout(()=>calGo(d),190)};
  window.calSlide=out;
@@ -1531,15 +1534,14 @@ function calBind(){const el=document.getElementById('cg');if(!el)return;
  el.addEventListener('touchcancel',()=>{sx=null;el.style.transition='transform .25s';el.style.transform=''})}
 function svWeak(n){const tg={},lab={};CUR[n].forEach(U=>U.m.forEach(M=>M.q.forEach(q=>{const x=R[q.id];if(!x)return;const k=q.g||((CUR[n].length>1?U.n+' · ':'')+M.n);const t=tg[k]=tg[k]||{n:0,c:0};t.n++;if(x.ok)t.c++})));
  return Object.keys(tg).filter(k=>tg[k].c<tg[k].n).sort((a,b)=>tg[a].c/tg[a].n-tg[b].c/tg[b].n).slice(0,3).map(k=>({k,...tg[k]}))}
-function svBody(n,col){const qs=CUR[n]?socQ(n):[];if(!qs.length)return `<div class="mut svx">아직 문제가 준비되지 않았어요.</div>`;
+function svBody(n){const qs=CUR[n]?socQ(n):[],p=t=>`<p class="st-p">${t}</p>`;if(!qs.length)return p('아직 문제가 준비되지 않았어요.');
  const x=st(qs),wr=qs.filter(q=>R[q.id]&&!R[q.id].ok),un=wr.filter(isUnf),wk=svWeak(n);
- let h=`<div class="svs"><span>정답률</span><b style="color:${col}">${x.r==null?'-':x.r+'%'}</b><small>${x.n?`${x.n}문제 풀이 · ${x.c}문제 정답`:'아직 푼 문제가 없어요'}</small></div>`;
- h+=`<button class="svw" onclick="wrongPage('${n}')"><span><b>오답노트</b><small>${wr.length?(un.length?`남은 오답 ${un.length}문제`:'오답을 모두 고쳤어요'):'아직 틀린 문제가 없어요'}</small></span>${un.length?`<span class="wnc">${un.length}</span>`:''}<span class="chev">›</span></button>`;
- if(NEWS(n)){const mc=mkCnt(n),mr=MOCK[n]?mkRate(n):null;h+=`<div class="svm" style="--uc:${col}"><span>모의고사</span><b>${mc}/${mkN(n)}회</b><small>${!MOCK[n]?'준비 중':mr==null?(mkOpen(n)?'아직 안 풀었어요':'아직 잠겨 있어요'):`정답률 ${mr}%`}</small></div>`}
- h+=`<div class="svh">보완할 영역</div>`;
- h+=!x.n?`<div class="mut svx">문제를 풀면 여기에 보여요.</div>`:!wk.length?`<div class="mut svx">틀린 영역이 없어요.</div>`:wk.map(w=>`<div class="svk"><div><b class="no-t">${esc(w.k)}</b> <span class="mut">${w.c}/${w.n} 정답</span></div>${TIPS[w.k]?`<div class="mut">${MX(esc(TIPS[w.k]))}</div>`:''}</div>`).join('');
+ let h=`<div class="st-kv"><span>정답률</span><b>${x.r==null?'-':x.r+'%'}</b><small>${x.n?`${x.n}문제 풀이 · ${x.c}문제 정답`:'아직 푼 문제가 없어요'}</small></div>`;
+ if(NEWS(n)){const mc=mkCnt(n),mr=MOCK[n]?mkRate(n):null;h+=`<div class="st-kv"><span>모의고사</span><b>${mc}/${mkN(n)}회</b><small>${!MOCK[n]?'준비 중':mr==null?(mkOpen(n)?'아직 안 풀었어요':'아직 잠겨 있어요'):`정답률 ${mr}%`}</small></div>`}
+ h+=`<button class="st-wr" onclick="wrongPage('${n}')"><b>오답노트</b><small>${wr.length?(un.length?`남은 오답 ${un.length}문제`:'오답을 모두 고쳤어요'):'아직 틀린 문제가 없어요'}</small>${NI(NP.ch,18,2.2)}</button><h4>보완할 영역</h4>`;
+ h+=!x.n?p('문제를 풀면 여기에 보여요.'):!wk.length?p('틀린 영역이 없어요.'):wk.map(w=>`<div class="st-wk1"><div><b>${esc(w.k)}</b><span>${w.c}/${w.n} 정답</span></div>${TIPS[w.k]?`<p>${MX(esc(TIPS[w.k]))}</p>`:''}</div>`).join('');
  return h}
-function svTog(ix){document.querySelectorAll('.svt').forEach(b=>{const on=b.id=='svt'+ix&&b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',on);b.classList.toggle('on',on);document.getElementById('svp'+b.id.slice(3)).classList.toggle('on',on)})}
+function svTog(ix){document.querySelectorAll('.st-sj').forEach(b=>{const on=b.id=='svt'+ix&&b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',on);b.classList.toggle('on',on);document.getElementById('svp'+b.id.slice(3)).classList.toggle('on',on)})}
 
 function soon(){const o=document.getElementById('toast');if(o)o.remove();const t=document.createElement('div');t.id='toast';t.className='toast tl';t.innerHTML=LOCK+'<span>아직 개설 전입니다.</span>';document.body.appendChild(t);setTimeout(()=>t.remove(),2250)}
 // ---- 객관식 보기 섞기: 사용자·문제 묶음마다 다르게, 정답 위치가 한쪽에 몰리지 않게 ----
@@ -1738,25 +1740,34 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
  w.innerHTML=`<div class="mdc"><h3>${title}</h3>${msg?`<p>${msg}</p>`:'<div style="height:10px"></div>'}<div class="row" style="margin:0"><button class="b g" data-v="0">취소</button><button class="b" data-v="1">${ok||'확인'}</button></div></div>`;
  w.onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v===undefined&&e.target!==w)return;w.remove();res(v==='1')};document.body.appendChild(w)})}
 let PFOK=false,PFSHOW=false,CALM=null;
-function pfGate(next){show(`<div class="fbw"><h2>비밀번호 확인</h2><p class="tag">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><div class="card" style="max-width:320px;margin:10px auto"><input type="text" class="pw" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" style="text-align:center;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')"></div></div>`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
+function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
 const APPV='v289';
-function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();show(pfHTML(),kKey('pf'));soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
+function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
-const svSec=()=>ADMINMODE||!window.svOpen?'':`<div class="hub hub1">${hbBtn('#7fbf9a',ICN_CLIP,'설문조사',svDone()?'참여 완료 · 감사합니다':'1분이면 끝나요','svOpen()')}</div>`;
-// 내 정보 맨 위 카드: 아바타·닉네임·연속 학습·이번 주 공부·푼 문제
-function pfTop(){const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
- const sv=Object.keys(R).filter(k=>k[0]!='_'&&R[k]&&typeof R[k]=='object'&&'ok' in R[k]).length,h=Math.floor(wk/3600),m=Math.round(wk%3600/60);
- return `<div class="pfh2"><i class="lav" style="--avc:${avc(NICK)}">${esc([...NICK][0]||'?')}</i><div class="pfn"><b>${esc(NICK)}</b><small>선택과목 ${(R._sel||[]).length}개</small></div><div class="pfs"><div><b>${streakN()}<i>일</i></b><small>연속 학습</small></div><div><b>${h?h+'<i>시간</i> ':''}${m}<i>분</i></b><small>이번 주 공부</small></div><div><b>${sv}<i>문제</i></b><small>푼 문제</small></div></div></div>`}
-function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=ch[KCH.pf],pend=STAFF()&&admLoad.ok?(FB||[]).filter(x=>x.st!='done').length:0;let b='';
+const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
+const svSec=()=>ADMINMODE||!window.svOpen?'':pfGo('설문조사',svDone()?'참여 완료':'1분이면 끝나요','svOpen()');
+function pfTog(label,on,fn,note=''){return `<div class="pf-rw"><span>${label}</span><b>${note}</b><button class="pf-tg${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${label}" ${fn?`onclick="${fn}"`:'disabled'}><i></i></button></div>`}
+// 학교·학년 바꾸기: 가입 때 쓰는 화면을 그대로 (그만두고 돌아올 수 있음)
+function pfGrade(){if(typeof joinOpen=='function')joinOpen('grade',{cancel:true,onDone:()=>{LBG=null;KV++;profile()}})}
+function pfSee(){if(!PFOK)return pfShow();const e=document.getElementById('pv');e.textContent=e.textContent=='••••'?PIN:'••••'}
+function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=ch[KCH.pf],pend=STAFF()&&admLoad.ok?(FB||[]).filter(x=>x.st!='done').length:0;
  if(nm=='관리자')return admPage(ch,pend);
- b=pfTop()+`<div class="card pf"><div class="pr"><span>닉네임</span><b>${esc(NICK)}</b>${ADMINMODE||SUBMODE?`<span class="mut" style="font-size:13px;white-space:nowrap">${SUBMODE?'':'관리자 '}고정</span>`:'<button class="lk" onclick="pfNick()">변경하기</button>'}</div>
- ${ADMINMODE||SUBMODE?'':`<div class="pr"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="lk" onclick="if(!PFOK)return pfShow();const e=document.getElementById('pv');e.textContent=e.textContent=='••••'?PIN:'••••'">보기</button><button class="lk" onclick="pfPin()">변경하기</button></div>`}<div class="pr"><span>폰 알림</span><b class="swt">${notiState()}</b>${notiState()=='켜짐'?'<button class="sw2 on" disabled aria-label="폰 알림 켜짐"></button>':'<button class="sw2" onclick="notiFromProfile()" aria-label="폰 알림 켜기"></button>'}</div>${ADMINMODE?'':`<div class="pr"><span>공부 알림</span><b class="swt">${R._nagoff?'꺼짐':'켜짐'}</b><button class="sw2${R._nagoff?'':' on'}" onclick="nagTog()" aria-label="공부 알림 ${R._nagoff?'켜기':'끄기'}"></button></div>`}</div>
- <div class="card pf" id="pfsel"><div class="pr"><span>선택과목</span><b class="pfsl">${Array.isArray(R._sel)?R._sel.map(n=>`<span>${n.split('|').join(' ')}</span>`).join('')||'없음':'아직 안 골랐어요'}</b><button class="lk" onclick="pickSel()">바꾸기</button></div><div class="pr"><span>홈 화면 모양</span><b class="hmsg">${[[1,'목록'],[0,'책장']].map(([i,t])=>`<button class="${(R._hm===0?0:1)==i?'on':''}" aria-pressed="${(R._hm===0?0:1)==i}" onclick="hmSet(${i})">${t}</button>`).join('')}</b></div><div class="pr"><span>크리스마스 테마</span><b class="swt">${xtOn()?'켜짐':'꺼짐'}</b><button class="sw2${xtOn()?' on':''}" onclick="xtToggle()" aria-label="크리스마스 테마"></button></div>${xtOn()?`<div class="pr"><span>눈 내리기</span><b class="swt">${xsOn()?'켜짐':'꺼짐'}</b><button class="sw2${xsOn()?' on':''}" onclick="xsToggle()" aria-label="눈 내리는 효과"></button></div>`:''}</div>
- ${svSec()}
- <p class="mut" style="text-align:center;font-size:12px;margin-top:18px">앱 버전 ${APPV}</p>`;
- return kPage('pf',kHead(`<h2>${esc(NICK)}</h2>`,[],'pf',ch.map(x=>x=='관리자'?pend:0)),b)}
-function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;show(pfHTML(),kKey('pf'));animBars()}
+ const t=R._t||{},td=dkey(),wd=(new Date().getDay()+6)%7;let wk=0;for(let i=0;i<=wd;i++)wk+=t[dAdd(td,-i)]||0;
+ const sv=Object.keys(R).filter(k=>k[0]!='_'&&R[k]&&typeof R[k]=='object'&&'ok' in R[k]).length,fix=ADMINMODE||SUBMODE,sc=R._school||'',gr=R._grade?R._grade+'학년':'';
+ const who=`<div class="pf-who"><h2>${esc(NICK)}</h2>${sc||gr?`<p>${esc((sc+' '+gr).trim())}</p>`:''}</div><dl class="pf-nums"><div><dt>연속 학습</dt><dd>${streakN()}<i>일</i></dd></div><div><dt>이번 주 공부</dt><dd>${stBig(wk)}</dd></div><div><dt>푼 문제</dt><dd>${sv}<i>문제</i></dd></div></dl>`;
+ const sel=Array.isArray(R._sel)?R._sel:null;
+ const bk=c=>`<section class="pf-bk ${c}"><h3>선택과목</h3><button class="n-bt" onclick="pickSel()">바꾸기</button>${sel&&sel.length?`<div>${sel.map(n=>COVER[n]?`<img src="${COVER[n]}" alt="${esc(sNm(n))}">`:`<span>${esc(sNm(n))}</span>`).join('')}</div>`:`<p>${sel?'없음':'아직 안 골랐어요'}</p>`}</section>`;
+ const th=thNow(),nv=nmNow(),ns=notiState();
+ const rows=`<div class="pf-gp"><div class="pf-rw"><span>앱 색</span><b>${THS.find(x=>x[0]==th)[1]}</b><div class="pf-sws">${THS.map(x=>`<button class="pf-c-${x[0]}${x[0]==th?' on':''}" aria-label="${x[1]}" aria-pressed="${x[0]==th}" onclick="thSet('${x[0]}');profile()">${x[0]==th?NI(NP.ck,20,3):''}</button>`).join('')}</div></div>
+<div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['쭉','한 장씩','나란히'][i]}</button>`).join('')}</div></div>
+${pfTog('크리스마스 테마',xtOn(),'xtToggle()')}${xtOn()?pfTog('눈 내리기',xsOn(),'xsToggle()'):''}</div>
+<div class="pf-gp"><div class="pf-rw"><span>닉네임</span><b>${esc(NICK)}</b>${fix?`<small>${SUBMODE?'':'관리자 '}고정</small>`:'<button class="n-bt" onclick="pfNick()">변경</button>'}</div>
+${fix?'':`<div class="pf-rw"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="n-bt" onclick="pfSee()">보기</button><button class="n-bt" onclick="pfPin()">변경</button></div>
+<div class="pf-rw"><span>학교·학년</span><b>${esc((sc.replace('고등학교','고')+' '+gr).trim()||'안 정함')}</b><button class="n-bt" onclick="pfGrade()">변경</button></div>`}</div>
+<div class="pf-gp">${pfTog('폰 알림',ns=='켜짐',ns=='켜짐'?'':'notiFromProfile()',ns=='켜짐'||ns=='꺼짐'?'':ns)}${ADMINMODE?'':pfTog('공부 알림',!R._nagoff,'nagTog()')}${svSec()}${pdfSec()}<p class="pf-ver">앱 버전 ${APPV}</p></div>`;
+ return kPage('pf',nSeg('pf',ch.map(x=>x=='관리자'?pend:0)),`<div class="n-l pf-l"><div class="pf-in">${who}${bk('pf-w')}</div></div><section class="n-sh">${bk('pf-p')}${rows}</section>`).replace('n-pg n-s-pf',`n-pg n-s-pf pf-me${ch.length>1?' pf-2':''}`)}
+function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;const y=document.querySelector('#app:not(.kpv) .pf-me')?scY():0;show(pfHTML(),kKey('pf'));if(y)scTo(y);animBars()}
 const ICN_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>';
 const RSI={chk:'<path d="M5 12.5 10 17l9-10"/>',re:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',msg:'<path d="M4 5.5h16v10.5H9l-5 3.5z"/>',usr:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.4-5.3 6.5-5.3 1.6 0 3 .5 4.1 1.3"/><path d="m16 15 5 5m0-5-5 5"/>'};
 // 프로필 아래 초기화 모음 (관리자만)
@@ -1770,21 +1781,22 @@ function calGo(d){const [y,mo]=CALM;let ny=y,nm=mo+d;if(nm<0){nm=11;ny--}if(nm>1
 function cal(m,dir){if(m)CALM=m;KCH.st=kIdx('st','달력');return allStats(dir)}
 let NKT=null,NKOK=false;
 function pfShow(){pfGate('show')}
-function pfNick(){if(!PFOK)return pfGate('nick');NKOK=false;show(`<div class="fbw"><h2>닉네임 변경</h2><p class="tag">지금 닉네임: <b>${esc(NICK)}</b></p><div class="card" style="max-width:340px;margin:10px auto;width:100%;box-sizing:border-box"><input type="text" id="nn" maxlength="12" placeholder="새 닉네임 (최대 12자)" style="text-align:center" oninput="nkChk()"><div id="ns" class="mut" style="margin-top:8px;min-height:20px;font-size:14px"></div></div><div class="row" style="max-width:340px;margin:0 auto;width:100%"><button class="b" id="nb" disabled onclick="nkSave()">변경하기</button></div></div>`)}
+const pfForm=(title,body)=>show(nSub(title,`<div class="pf-fm">${body}</div>`,{cls:'pf-sub'}));
+function pfNick(){if(!PFOK)return pfGate('nick');NKOK=false;pfForm('닉네임 변경',`<p class="pf-q">지금 닉네임: <b>${esc(NICK)}</b></p><input type="text" class="pf-inp" id="nn" maxlength="12" placeholder="새 닉네임 (최대 12자)" aria-label="새 닉네임" oninput="nkChk()"><div id="ns" class="pf-msg" aria-live="polite"></div><button class="n-go" id="nb" disabled onclick="nkSave()">변경하기</button>`)}
 function nkChk(){const v=document.getElementById('nn').value.trim(),st=document.getElementById('ns'),b=document.getElementById('nb');NKOK=false;b.disabled=true;clearTimeout(NKT);
- if(!v){st.textContent='';return}if(v===NICK){st.innerHTML='<span class="no-t">지금 쓰는 닉네임이에요.</span>';return}
- if(!DB){st.innerHTML='<span class="no-t">서버에 연결되지 않아 바꿀 수 없어요.</span>';return}
- st.textContent='확인 중…';NKT=setTimeout(async()=>{try{const {data,error}=await DB.rpc('nick_available',{p_nick:v});if(document.getElementById('nn').value.trim()!==v)return;if(error)throw error;
-  if(data===true){NKOK=true;b.disabled=false;st.innerHTML='<span class="ok-t">사용할 수 있는 닉네임이에요.</span>'}else st.innerHTML='<span class="no-t">이미 사용 중인 닉네임이에요.</span>'}catch(e){st.innerHTML='<span class="no-t">확인하지 못했어요. 잠시 뒤 다시 해 주세요.</span>'}},350)}
+ if(!v){st.textContent='';return}if(v===NICK){st.innerHTML='<span class="pf-no">지금 쓰는 닉네임이에요.</span>';return}
+ if(!DB){st.innerHTML='<span class="pf-no">서버에 연결되지 않아 바꿀 수 없어요.</span>';return}
+ st.textContent='확인 중…';NKT=setTimeout(async()=>{try{const {data,error}=await DB.rpc('nick_available',{p_nick:v});const i=document.getElementById('nn');if(!i||i.value.trim()!==v)return;if(error)throw error;
+  if(data===true){NKOK=true;b.disabled=false;st.innerHTML='<span class="pf-ok">사용할 수 있는 닉네임이에요.</span>'}else st.innerHTML='<span class="pf-no">이미 사용 중인 닉네임이에요.</span>'}catch(e){st.innerHTML='<span class="pf-no">확인하지 못했어요. 잠시 뒤 다시 해 주세요.</span>'}},350)}
 async function nkSave(){const v=document.getElementById('nn').value.trim(),b=document.getElementById('nb');if(!NKOK)return;if(!(await askBox('닉네임을 바꿀까요?',`<b>${esc(NICK)}</b> → <b>${esc(v)}</b><br>다른 기기에서도 새 닉네임으로 들어와야 해요.`,'바꾸기')))return;b.disabled=true;b.textContent='바꾸는 중…';
  try{const {data,error}=await DB.rpc('player_rename',{p_nick:NICK,p_pin:PIN,p_new:v});if(error)throw error;
   if(data==='ok'){const old=NICK;NICK=v;ls('last',v);ls('rec:'+v,JSON.stringify(R));ls('rec:'+old,null);soonMsg('닉네임을 바꿨어요.');return profile()}
   if(data==='taken'){soonMsg('방금 다른 사람이 쓰기 시작한 닉네임이에요.');return nkChk()}soonMsg('바꾸지 못했어요. 다시 해 주세요.')}catch(e){soonMsg('바꾸지 못했어요. 다시 해 주세요.')}b.disabled=false;b.textContent='변경하기'}
-function pfPin(){if(!PFOK)return pfGate('pin');show(`<div class="fbw"><h2>비밀번호 변경</h2><p class="tag">새 비밀번호를 두 번 입력해 주세요.</p><div class="card" style="max-width:340px;margin:10px auto;width:100%;box-sizing:border-box"><input type="text" class="pw" autocomplete="off" id="p1" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="새 비밀번호 4자리" style="text-align:center;letter-spacing:4px" oninput="this.value=this.value.replace(/\D/g,'');pnChk()"><div style="height:8px"></div><input type="text" class="pw" autocomplete="off" id="p2" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="한 번 더 입력" style="text-align:center;letter-spacing:4px" oninput="this.value=this.value.replace(/\D/g,'');pnChk()"><div id="ps" class="mut" style="margin-top:8px;min-height:20px;font-size:14px"></div></div><div class="row" style="max-width:340px;margin:0 auto;width:100%"><button class="b" id="pb" disabled onclick="pnSave()">변경하기</button></div></div>`)}
+function pfPin(){if(!PFOK)return pfGate('pin');const f=(id,t)=>`<input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="${t}" aria-label="${t}" oninput="this.value=this.value.replace(/\D/g,'');pnChk()">`;pfForm('비밀번호 변경',`<p class="pf-q">새 비밀번호를 두 번 입력해 주세요.</p>${f('p1','새 비밀번호 4자리')}${f('p2','한 번 더 입력')}<div id="ps" class="pf-msg" aria-live="polite"></div><button class="n-go" id="pb" disabled onclick="pnSave()">변경하기</button>`)}
 function pnChk(){const a=document.getElementById('p1').value,b=document.getElementById('p2').value,st=document.getElementById('ps'),bt=document.getElementById('pb');bt.disabled=true;
  if(a.length<4){st.textContent='';return}if(b.length<4){st.textContent='확인을 위해 한 번 더 입력해 주세요.';return}
- if(a!==b){st.innerHTML='<span class="no-t">두 비밀번호가 달라요.</span>';return}if(a===PIN){st.innerHTML='<span class="no-t">지금 비밀번호와 같아요.</span>';return}
- st.innerHTML='<span class="ok-t">두 비밀번호가 같아요.</span>';bt.disabled=!DB}
+ if(a!==b){st.innerHTML='<span class="pf-no">두 비밀번호가 달라요.</span>';return}if(a===PIN){st.innerHTML='<span class="pf-no">지금 비밀번호와 같아요.</span>';return}
+ st.innerHTML='<span class="pf-ok">두 비밀번호가 같아요.</span>';bt.disabled=!DB}
 async function pnSave(){const a=document.getElementById('p1').value,bt=document.getElementById('pb');if(!(await askBox('비밀번호를 바꿀까요?','다음부터는 새 비밀번호로 들어와야 해요.<br>다른 기기에서도 새 비밀번호를 써 주세요.','바꾸기')))return;bt.disabled=true;bt.textContent='바꾸는 중…';
  try{const {data,error}=await DB.rpc('player_repin',{p_nick:NICK,p_pin:PIN,p_new:a});if(error)throw error;if(data===true){PIN=a;ls('pin',a);soonMsg('비밀번호를 바꿨어요.');return profile()}}catch(e){}
  soonMsg('바꾸지 못했어요. 다시 해 주세요.');bt.disabled=false;bt.textContent='변경하기'}
@@ -1973,6 +1985,7 @@ window.addEventListener('popstate',e=>{if(location.hash=='#admin')return;const s
  if(LEAVE){LEAVE=0;HI=s.i;goR(s.r);return}
  const md=document.querySelector('.mdw');if(md){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();const c=md.querySelector('[data-v="0"]');if(c)c.click();else md.remove();return}
  if(document.getElementById('svw')){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();svClose();return}
+ const jn=document.getElementById('join');if(jn&&jn.dataset.x){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();joinBack();return}
  const tv=document.querySelector('.tbv');if(tv){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();tv.remove();return}
  if(CURR=='quiz'&&SS&&document.querySelector('.qz,.qpr')){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();exitQuiz();return}
  HI=s.i;if(s.r==='__x'){askExit();return}if(!NICK){history.back();return}goR(s.r)});
