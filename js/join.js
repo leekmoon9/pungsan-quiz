@@ -16,7 +16,7 @@ const LIC={note:'<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><path 
 const LI=k=>NI((typeof TBI!=='undefined'&&TBI[k])||NP[k]||LIC[k]||'',24,2);
 const INTRO=()=>[
  {im:'subj',t:'필기를 읽고 문제를 풀어요',l:[['note','필기와 문제','단원마다 필기를 읽고 바로 문제를 풀어요'],['mock','모의고사',`문제를 ${typeof MK_PCT!=='undefined'?MK_PCT:60}% 이상 풀면 열려요`],['again','오답노트','틀린 문제가 모여요. 다시 맞히면 빠져요'],['star','별표','헷갈리는 문제에 눌러 두고 나중에 다시 봐요']]},
- {im:'th-navy',cls:' bt',t:wide()?'왼쪽 탭으로 옮겨 다녀요':'아래 탭으로 옮겨 다녀요',l:[['home','학습','과목을 골라 공부해요'],['word','단어','외우고 바로 시험을 봐요'],['lb','리더보드','같은 학년 친구들과 순위를 겨뤄요'],['st','통계','오늘의 목표와 공부 기록을 봐요'],['pf','프로필','앱 색, 필기 방식, 알림을 바꿔요'],['bell','소식','홈 위쪽 종에서 공지와 답장을 봐요'],['chat','피드백','홈 위쪽 말풍선으로 보내면 답장이 와요']]},
+ {im:'th-beige',cls:' bt',t:wide()?'왼쪽 탭으로 옮겨 다녀요':'아래 탭으로 옮겨 다녀요',l:[['home','학습','과목을 골라 공부해요'],['word','단어','외우고 바로 시험을 봐요'],['lb','리더보드','같은 학년 친구들과 순위를 겨뤄요'],['st','통계','오늘의 목표와 공부 기록을 봐요'],['pf','프로필','앱 색, 필기 방식, 알림을 바꿔요'],['bell','소식','홈 위쪽 종에서 공지와 답장을 봐요'],['chat','피드백','홈 위쪽 말풍선으로 보내면 답장이 와요']]},
  ...(inApp()?[]:[{icon:1,t:'홈 화면에 추가해 주세요',l:[['share','아이폰 · 사파리','<b>공유</b>를 누르고 <b>홈 화면에 추가</b>'],['dots','안드로이드 · 크롬','오른쪽 위 <b>메뉴</b>를 누르고 <b>앱 설치</b>'],['st','통계와 목표','앱으로 열어야 볼 수 있어요'],['bell','공부 알림','공부를 안 한 날 저녁에 알려 줘요. 앱에서만 와요']]}])];
 const wide=()=>typeof LS==='function'&&LS();
 const pic=n=>`<div class="jn-ph${wide()?' w':''}"><img src="img/jn/${wide()?'l':'p'}-${n}.webp" alt=""></div>`;
@@ -165,7 +165,7 @@ async function finish(){
  if(J.mode==='grade'||J.mode==='look'){const c=J.mode==='look';apply();if(!c)return done();const cb=J.onDone;joinClose();if(cb)cb();return}
  if(typeof joinAuth!=='function'){return done()}
  J.busy=true;draw();
- const r=await joinAuth(v.nick.trim(),v.pin,J.mode,J.mode==='new'?{_school:v.school,_grade:v.grade,_sel:v.grade===2?v.sel.slice():[],_th:v.th,_nm:v.nm}:null);
+ const r=await joinAuth(v.nick.trim(),v.pin,J.mode,J.mode==='new'?{_school:v.school,_grade:v.grade,_sel:v.grade===2?v.sel.slice():[],_th:v.th,_bg:1,_nm:v.nm}:null);
  J.busy=false;
  if(!r||!r.ok){J.err=(r&&r.msg)||'잠시 후 다시 시도해 주세요.';J.v.pin='';if(r&&r.step){const i=steps().indexOf(r.step);if(i>=0)J.at=i}draw();return}
  if(J.mode==='login'){
