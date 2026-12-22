@@ -159,7 +159,7 @@ KCH.word=0;TBL.word='단어';
 TBI.word='<rect x="4" y="6.500" width="12.500" height="14" rx="2.500"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V17M7.500 11.500h5.500M7.500 15.500h3.500"/>';
 TABF.word=()=>wordsPage();KHTML.word=()=>wordsHTML();
 {const f=kChips;kChips=t=>t=='word'?['단어']:f(t)}
-// 관리자에게만: 소식 탭 자리를 단어 탭으로 바꾼다 (TBK와 TBR은 같은 순서)
+// 소식 탭 자리를 단어 탭으로 바꾼다 (TBK와 TBR은 같은 순서)
 let APPLIED=false;
 function sync_(){const on=WD_ON();if(on===APPLIED)return;APPLIED=on;if(on&&!document.getElementById('wdfont')){const l=document.createElement('link');l.id='wdfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap';document.head.appendChild(l)}TBK[1]=on?'word':'noti';TBR[1]=on?'words':'board';const t=document.getElementById('tbr');if(t)t.remove()}
 // 가로 화면(태블릿·PC)에서는 소식에서도 옆 메뉴를 그대로 둔다. 메뉴를 그릴 때만 탭으로 쳐서 밀어넘기기에는 영향이 없다

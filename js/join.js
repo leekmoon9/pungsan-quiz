@@ -43,7 +43,7 @@ window.joinOpen=function(mode='new',opt={}){
  J={mode,scr:mode==='new'&&!opt.skipIntro?'hi':'ask',ii:0,at:0,v:{school:SCHOOLS[0],grade:0,sel:[],nick:'',pin:'',th:typeof thNow==='function'?thNow():'navy',nm:typeof nmNow==='function'?nmNow():1},err:'',busy:false,onDone:opt.onDone||null};
  if(mode==='grade'&&typeof R!=='undefined'){if(R._school)J.v.school=R._school}
  J.cancel=!!opt.cancel; // 프로필에서 바꿀 때: 뒤로 눌러 그만둘 수 있음
- draw();if(J.cancel)root().dataset.x=1;
+ draw();
 };
 window.joinClose=function(){const w=document.getElementById('join');if(w)w.remove();document.body.classList.remove('jnon');J=null};
 function draw(){
@@ -118,10 +118,15 @@ window.joinGo=function(s){
 };
 window.joinJump=function(k){const i=steps().indexOf(k);if(i<0||i===J.at)return;J.at=i;J.err='';J.fresh=1;draw();J.fresh=0};
 window.joinNextIntro=function(){J.ii++;draw()};
-window.joinBack=function(){
- if(J.scr==='intro'){if(J.ii>0){J.ii--;draw()}else{J.scr='hi';draw()}return}
- if(J.scr==='ask'){J.err='';if(J.at>0){J.at--;draw()}else if(J.mode==='login'){J.mode='new';J.scr='hi';draw()}else if(J.mode==='new'){J.scr='intro';J.ii=INTRO.length-1;draw()}else if(J.cancel)joinClose()}
-};
+// 돌려주는 값: 한 단계 뒤로 갔으면 true, 더 돌아갈 곳이 없으면 false(휴대폰 뒤로 가기가 '앱을 종료할까요?'를 물음)
+window.joinBack=function(){if(!J)return false;if(J.busy||J.scr==='done')return true;
+ if(J.sheet){J.sheet=false;draw();return true}
+ if(J.scr==='intro'){if(J.ii>0)J.ii--;else J.scr='hi';draw();return true}
+ if(J.scr!=='ask')return false;
+ J.err='';if(J.at>0){J.at--;draw();return true}
+ if(J.mode==='login'){J.mode='new';J.scr='hi';draw();return true}
+ if(J.mode==='new'){J.scr='intro';J.ii=INTRO.length-1;draw();return true}
+ if(J.cancel){joinClose();return true}return false};
 window.joinSchool=function(open=1){J.sheet=!!open;J.noFocus=1;draw();J.noFocus=0};
 window.joinSetSchool=function(s){J.v.school=s;J.sheet=false;draw()};
 window.joinGrade=function(g){const old=J.v.grade;J.v.grade=g;if(g!==old)J.v.sel=[];const S=steps();if(S[J.at]==='grade'){draw();setTimeout(()=>{if(J&&steps()[J.at]==='grade')joinNext()},220)}else draw()};

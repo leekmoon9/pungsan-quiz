@@ -1,5 +1,5 @@
 /* 새 가입 절차(js/join.js). 환영·소개는 책상(격자) 위, 질문은 흰 종이 전체. 질문은 위로 하나씩 쌓인다 */
-body.jnon{overflow:hidden}
+body.jnon{overflow:hidden}html body.n.n.jnon .mdw{z-index:100}
 body.jnon>#tbr,body.jnon>#bk{visibility:hidden}
 #join{--ink:#16181a;--sub:#565c66;--mute:#6a707c;--line:#dfe2ea;--flat:#eef0f4;--e:cubic-bezier(.23,1,.32,1);
  position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:var(--ink);

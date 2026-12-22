@@ -1853,13 +1853,19 @@ const actOK=()=>!(navigator.userActivation&&!navigator.userActivation.isActive);
 const CWM=(()=>{try{return 'CloseWatcher' in window&&history.length<=1&&!/iPhone|iPad|iPod/.test(navigator.userAgent)}catch(e){return false}})();
 let CWO=null;
 function cwArm(){if(!CWM||CWO)return;try{CWO=new CloseWatcher();CWO.onclose=()=>{CWO=null;setTimeout(cwArm,0);cwBack()}}catch(e){}}
-function cwBack(){if(document.getElementById('svw'))return svClose();const md=document.querySelector('.mdw');if(md){const c=md.querySelector('[data-v="0"]');if(c)c.click();else md.remove();return}
- if(document.querySelector('.bsw.on'))return accClose();
- const tv=document.querySelector('.tbv');if(tv){tv.remove();return}
- if(CURR=='quiz'&&SS&&document.querySelector('.n-qz'))return exitQuiz();
- if(!NICK||CURR==''||CURR=='subjects')return askExit();const par=parentOf(CURR);if(par===null)return askExit();goR(par)}
+// 화면 위에 떠 있는 것(그림 크게 보기·아래에서 올라온 창·확인 창·설문·가입·교과서 원문)과 푸는 중인 문제는 뒤로 가기가 먼저 닫는다. 닫은 게 있으면 true
+function ovBack(){const q=x=>document.querySelector(x),im=q('.imz');if(im){im.remove();return true}
+ if(q('.bsw.on')){accClose();return true}
+ const M=document.querySelectorAll('.mdw'),md=M[M.length-1];if(md){const c=md.querySelector('[data-v="0"]');if(c)c.click();else md.remove();return true}
+ if(document.getElementById('svw')){svClose();return true}
+ if(document.getElementById('join'))return joinBack();
+ const tv=q('.tbv');if(tv){tv.remove();return true}
+ if(CURR=='quiz'&&SS&&q('.n-qz')){exitQuiz();return true}
+ return false}
+function cwBack(){if(ovBack())return;
+ if(!NICK||CURR==''||CURR=='subjects'||document.getElementById('join'))return askExit();const par=parentOf(CURR);if(par===null)return askExit();goR(par)}
 function armH(){if(CWM){cwArm();return}if(HST[0]==='__x')return;try{history.replaceState({r:'__x',i:0},'',location.pathname+location.search);HST=['__x',CURR];HI=1;history.pushState({r:CURR,i:1},'',curU(CURR));svH()}catch(e){}}
-document.addEventListener('pointerdown',()=>{if(NICK)armH()},true);document.addEventListener('keydown',()=>{if(NICK)armH()},true);
+const armN=()=>{if(NICK||document.getElementById('join'))armH()};document.addEventListener('pointerdown',armN,true);document.addEventListener('keydown',armN,true);
 async function askExit(){if(EXQ)return;EXQ=true;const ok=await askBox('앱을 종료할까요?','','종료');EXQ=false;
  if(ok){try{window.close()}catch(e){}setTimeout(()=>soonMsg('뒤로 가기를 한 번 더 누르면 종료돼요.'),300)}else if(CWM){}else{IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward()}}
 function goUp(){if(CURR=='quiz'&&SS&&document.querySelector('.n-qz'))return exitQuiz();
@@ -1936,14 +1942,9 @@ function pgKey(r){const i=TBR.indexOf(r);return i>=0?r+':'+KCH[TBK[i]]:r}
 function goR(r){ROUTING=true;try{go2(r)}finally{ROUTING=false}updBk();const y=SCRS[pgKey(r)];if(y>0){scTo(y);setTimeout(()=>{if(CURR==r&&Math.abs(scY()-y)>2&&!document.querySelector('.mdw'))scTo(y)},260)}}
 window.addEventListener('popstate',e=>{if(location.hash=='#admin')return;const s=e.state;
  if(IGN){IGN--;if(s&&typeof s.i=='number')HI=s.i;return}
- if(document.querySelector('.bsw.on')){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();accClose();return}
  clearTimeout(window._igt);if(!s||typeof s.i!='number')return;
  if(LEAVE){LEAVE=0;HI=s.i;goR(s.r);return}
- const md=document.querySelector('.mdw');if(md){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();const c=md.querySelector('[data-v="0"]');if(c)c.click();else md.remove();return}
- if(document.getElementById('svw')){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();svClose();return}
- const jn=document.getElementById('join');if(jn&&jn.dataset.x){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();joinBack();return}
- const tv=document.querySelector('.tbv');if(tv){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();tv.remove();return}
- if(CURR=='quiz'&&SS&&document.querySelector('.n-qz')){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();exitQuiz();return}
+ if(ovBack()){IGN++;window._igt=setTimeout(()=>IGN=0,700);history.forward();return}
  HI=s.i;if(s.r==='__x'){askExit();return}if(!NICK){history.back();return}goR(s.r)});
 const H=(f,mk)=>function(...a){setR(mk(...a));return f.apply(this,a)};
 home=H(home,()=>'');allSubs=H(allSubs,()=>'all');subjects=H(subjects,()=>'subjects');
