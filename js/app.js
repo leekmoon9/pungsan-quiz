@@ -194,7 +194,7 @@ const kPage=(t,head,body)=>`<div class="n-pg n-s-${t}"><div class="n-top">${head
 // 뒤로가기가 있는 화면: 책상 위 머리글 + 흰 종이 한 장 (cls로 화면별 모양)
 const nSub=(title,body,o={})=>`<div class="n-pg n-sub ${o.cls||''}"><div class="n-top"><header class="n-hd">${nBack(o.back)}<h1>${title}</h1><div class="n-r">${o.right||''}</div></header>${o.seg||''}</div><div class="n-bd">${o.left||''}<section class="n-sh">${body}</section></div></div>`;
 // 지금 화면에서 스크롤되는 곳: 가로는 흰 종이, 세로는 창
-const nSc=()=>LS()?document.querySelector('#app:not(.kpv) .n-sh'):null;
+const nSc=()=>LS()||document.querySelector('.n-fix')?document.querySelector('#app:not(.kpv) .n-sh'):null;
 const scY=()=>{const e=nSc();return e?e.scrollTop:scrollY},scTo=(y,sm)=>{const e=nSc(),o={top:y,behavior:sm&&!RDM()?'smooth':'auto'};(e||window).scrollTo(o)};
 const kKey=t=>'k:'+t+':'+KCH[t];
 function kChipOn(c){document.querySelectorAll('#app .n-seg button').forEach((b,i)=>{b.classList.toggle('on',i==c);b.setAttribute('aria-selected',i==c)})}
@@ -207,7 +207,6 @@ const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹�
 function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2]}
 // 필기 보는 방식: 1 쭉 내려 읽기(기본) 2 한 장씩 넘기기 3 교과서와 나란히
 const NMS=[[1,'쭉 내려 읽기'],[2,'한 장씩 넘기기'],[3,'교과서와 나란히']],nmNow=()=>{const v=+R._nm;return v==2||v==3?v:1};
-async function nmSet(v){R._nm=v;save();return true}
 function thSet(v){ls('th',v);if(NICK){R._th=v;save()}thApply(v)}
 thApply();
 let KV=0;const KC={};
@@ -1121,73 +1120,6 @@ function learnHome(n){const D=lhData(n),c=lhCta(n,D),CK=NBI('<path d="M5 12.500l
  const nm=n.split('|').join(' ');
  show(`<div class="sz" style="${sVar(n)}"><div class="szt"><div class="szh">${cvH(n)}<div class="r"><div class="ti"><h2${nm.length>4?' class="lo"':''}>${n.split('|').map(esc).join('<wbr> ')}</h2><span class="pg"><span class="hzr"><i data-w="${D.prog}" style="width:0"></i></span>${D.prog}%</span></div><div class="szs"><span>필기<b>${D.seen}/${D.nn}</b></span><span>푼 문제<b>${D.sol}/${D.qs.length}</b></span><span>정답률<b>${D.acc==null?'-':D.acc+'%'}</b></span></div></div></div></div>
  <div class="szb"><div class="szl">${mk}<div class="szg">${mini('오답노트',D.uq,`wrongPage('${n}')`)}${mini('별표 문제',D.stn,`starPage('${n}')`)}${VOCAB[n]?mini(VOCAB[n].lb||'단어집','',`vocabPage('${n}')`):''}</div>${c?`<button class="szc" onclick="${c[2]}"><span><b>${c[0]}</b><small>${esc(c[1])}</small></span><i>${ARW}</i></button>`:''}</div><div class="szn">${units}</div>${n=='영어'?`<div class="szx">${tongSecs(sCol(n))}</div>`:''}${!KLB[n]&&D.qs.length?`<div class="szx"><button class="key sza" onclick="socGo('${n}')">과목 전체 풀기<span>${D.sol}/${D.qs.length}</span>${CHEV}</button></div>`:''}</div></div>`);animBars()}
-function noteView(n,u,k){u=+u;k=+k;const U=CUR[n]&&CUR[n][u],M=U&&U.m[k];if(!M||!NEWS(n))return subjects();
- if(noteOf(n,u,k)){R._ln=R._ln||{};R._ln[n]=[u,k];R._lw=n;save()}
- const col=sCol(n),nm=n.split('|').join(' '),o=noteOf(n,u,k)||(STAFF()?NOTE_DEMO:null);if(!o)return subj(n);const nx=nextNote(n,u,k),pg=(o.pg&&o.pg.length)||(o.pt&&o.pt.length),ps=PASSG(n);
- const S=nbSecs(o.b),T=S.filter(x=>x.t),body=S.map((x,i)=>`<section class="nbs" data-s="${i}">${x.h}</section>`).join(''),czN=!o.demo&&/<mark>|<b class="ntr">/.test(body),hasV=!!(o.v&&o.v.length),multi=T.length>1,key=n+'|'+u+'|'+k;
- if(NBP.key!=key)NBP={key,i:0};if(NBP.i>=T.length)NBP.i=0;
- let h=`<header class="nbar"><button class="nbk" onclick="goUp()" aria-label="뒤로">${NBI('<path d="M15 5l-7 7 7 7"/>')}</button><span class="nbw">${esc(nm)}</span>${pg||czN?`<div class="nbl">${pg?`<button class="nbb" onclick="tbOpen('${n}',${u},${k})">${ICN_BOOK}<span>${TBW(n)} 원문 보기</span></button>`:''}${czN?`<button class="nbb" id="czb" onclick="czTog()" aria-pressed="${NCZ}">${ICN_CZ}<span>${NCZ?'빈칸 암기 끄기':'빈칸 암기'}</span></button>`:''}</div>`:''}</header>`;
- h+=`<div class="nbt"><div class="nbx"><h2>${esc(ps?U.n:M.n)}</h2>${multi?`<div class="nbv" id="nbv" role="group" aria-label="보기 방식"><button data-m="all" onclick="nbMode('all')">전체로 보기</button><button data-m="one" onclick="nbMode('one')">단락으로 보기</button></div>`:''}${hasV?`<div class="nbv" role="tablist"><button class="on" id="ntt0" role="tab" onclick="ntTab(0)">필기</button><button id="ntt1" role="tab" onclick="ntTab(1)">어휘 정리 ${o.v.length}</button></div>`:''}</div></div>`;
- h+=`<div class="nbm nbx" style="--nc:${col};--nd:${nbInk(col)}">${multi?`<nav class="nbc" id="nbc" aria-label="단락">${T.map((x,i)=>`<button data-i="${i}" onclick="nbGo(${i})">${x.no?`<b>${x.no}</b>`:''}<span>${ntIn(x.t)}</span></button>`).join('')}</nav>`:''}<div class="nbd">`;
- if(o.demo)h+=`<div class="prn">디자인 미리보기예요. 관리자에게만 보이고, 교과서를 받으면 실제 필기로 바뀌어요.</div>`;
- h+=`<article class="nb${NCZ&&czN?' cz':''}" onclick="czTap(event)">${body}</article>`;
- if(hasV)h+=`<div class="ntv" id="ntv" hidden><p class="ntvi">고2 기준으로 헷갈릴 수 있는 낱말만 골랐어요.</p>${o.v.map(x=>`<div class="vcd"><div class="vch"><b>${esc(x[0])}</b><i>${esc(x[1])}</i></div><p class="vcm">${esc(x[2])}</p>${x[4]?`<p class="vcg"><em>지문</em>${esc(x[4])}</p>`:''}<p class="vcx"><em>예문</em>${esc(x[3])}</p></div>`).join('')}</div>`;
- if(multi)h+=`<div class="nbp" id="nbp" hidden></div>`;
- h+=`<div class="ntf"><button class="b ntq" onclick="socGo('${n}',${u},${ps?'undefined':k},{note:1})">${ps?'이 지문 문제 풀기':'문제 풀기'}</button>${!ps&&k==U.m.length-1&&!o.demo?`<button class="ntn" onclick="endUnit('${n}',${u})">${uLab(U,u)} 학습 끝내기<span><i class="cki"></i></span></button>`:nx?`<button class="ntn" onclick="noteView('${n}',${nx[0]},${nx[1]})">${ps?'다음 지문 공부하기':'다음 단원 학습하기'}<span>→</span></button>`:''}</div></div></div>`;
- show(h,'nt|'+n+'|'+u+'|'+k);nbDraw();nbFit();try{document.fonts.ready.then(nbFit)}catch(e){}document.querySelectorAll('.nb img').forEach(im=>{if(!im.complete)im.addEventListener('load',nbFitSoon)});ntEnd(n,u,k);czBar()}
-// ===== 필기 화면: 전체로 보기 / 단락으로 보기, 가로에서는 펼친 두 쪽 =====
-let NBP={key:'',i:0},NBF=0;
-const NBI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const nbOne=()=>ls('nbone')==='1'&&!!document.getElementById('nbv');
-// 과목 색에서 흰 종이 위 글자로 쓸 수 있는 진한 색 만들기 (대비 6:1 이상)
-const nbInk=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),mx=Math.max(...v),mn=Math.min(...v),d=mx-mn;let H=0,l=(mx+mn)/2;const S0=d?d/(1-Math.abs(2*l-1)):0;if(d)H=mx==v[0]?((v[1]-v[2])/d+6)%6:mx==v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4;const s=Math.min(.5,S0);
- const rgb=l=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+H*2)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return [f(0),f(8),f(4)]},L=q=>q.map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0);
- while(l>.12&&1.05/(L(rgb(l))+.05)<6)l-=.01;return '#'+rgb(l).map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
-// 번호 있는 제목마다 한 단락. 번호 없는 제목은 앞 단락의 소제목으로 묶고, 번호가 하나도 없으면 제목마다 한 단락. 첫 제목 앞의 글은 첫 단락에 붙임
-function nbSecs(b){const P=h=>{const m=String(h).match(/^\s*(?:(\d{1,2})[.)]?\s+|([①-⑳])\s*)(.+)$/);return m?[m[1]?+m[1]:m[2].charCodeAt(0)-9311,m[3]]:[0,String(h)]};
- const H=b.filter(x=>x[0]=='h').map(x=>P(x[1])[0]),any=H.some(x=>x),ns=H.filter(x=>x),inc=any&&ns.every((x,i)=>!i||x>ns[i-1]),S=[];let pre='',c=null,q=0;
- b.forEach(x=>{if(x[0]=='h'){const [no,t]=P(x[1]);if(no||!any||!c){q++;const N=any&&!no?'':String(inc?no:q).padStart(2,'0');c={t,no:N,h:pre+`<h3 class="nh">${N?`<b>${N}</b>`:''}<span>${ntIn(t)}</span></h3>`};pre='';S.push(c);return}c.h+=`<h3 class="nh nhs"><span>${ntIn(t)}</span></h3>`;return}
-  const z=ntBlock(x).replace('<span>★ 시험 포인트</span>','<span>시험 포인트</span>');if(c)c.h+=z;else pre+=z});
- if(!S.length)S.push({t:'',no:'',h:pre});return S}
-function nbDraw(){const one=nbOne(),S=[...document.querySelectorAll('.nbs')],c=document.getElementById('nbc'),w=document.querySelector('.nbm'),f=document.querySelector('.ntf'),p=document.getElementById('nbp');if(!w)return;w.classList.toggle('one',one);
- document.querySelectorAll('#nbv button').forEach(b=>{const on=(b.dataset.m=='one')==one;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});S.forEach((e,i)=>e.hidden=one&&i!=NBP.i);
- if(f)f.hidden=one&&NBP.i<S.length-1;if(p){p.hidden=!one;if(one){const nm=i=>S[i].querySelector('.nh span').innerHTML;p.innerHTML=(NBP.i?`<button class="nbpv" onclick="nbGo(${NBP.i-1})">이전 단락</button>`:'')+(NBP.i<S.length-1?`<button class="nbnx" onclick="nbGo(${NBP.i+1})"><small>다음 단락</small><span>${nm(NBP.i+1)}</span></button>`:'')}}
- nbMark(NBP.i);if(c&&one){const b=c.children[NBP.i];c.scrollLeft=b.offsetLeft-20}}
-function nbMark(i){const c=document.getElementById('nbc');if(c)[...c.children].forEach((b,j)=>{b.classList.toggle('on',i==j);if(i==j){b.setAttribute('aria-current','true');if(c.scrollWidth>c.clientWidth+2)c.scrollTo({left:b.offsetLeft-12,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
-const nbTop=()=>{const b=document.querySelector('.nbar'),m=document.querySelector('.nbm');return m.getBoundingClientRect().top+scrollY-(b?b.offsetHeight:0)};
-function nbNow(){const y=(document.querySelector('.nbar')||{offsetHeight:0}).offsetHeight+90;let k=0;document.querySelectorAll('.nbs').forEach((e,i)=>{if(!e.hidden&&e.getBoundingClientRect().top<=y)k=i});return k}
-function nbGo(i){NBP.i=i;if(nbOne()){nbDraw();nbFit();czBar();const t=nbTop();if(scrollY>t)window.scrollTo(0,t);const e=document.querySelectorAll('.nbs')[i];e.classList.remove('nbin');void e.offsetWidth;e.classList.add('nbin');return}
- const e=document.querySelectorAll('.nbs')[i],b=document.querySelector('.nbar'),c=document.getElementById('nbc'),ch=c&&getComputedStyle(c).position=='sticky'?c.offsetHeight:0;window.scrollTo({top:e.getBoundingClientRect().top+scrollY-b.offsetHeight-ch-16,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function nbMode(m){const was=nbOne();if((m=='one')==was)return;if(!was)NBP.i=scrollY>nbTop()?nbNow():0;ls('nbone',m=='one'?'1':'0');nbDraw();nbFit();czBar();if(m=='one'){const t=nbTop();if(scrollY>t)window.scrollTo(0,t)}else if(NBP.i){const e=document.querySelectorAll('.nbs')[NBP.i];window.scrollTo(0,e.getBoundingClientRect().top+scrollY-document.querySelector('.nbar').offsetHeight-16)}}
-addEventListener('scroll',()=>{if(!document.body.classList.contains('ntz')||nbOne()||!document.getElementById('nbc'))return;nbMark(nbNow())},{passive:true});
-// 가로 화면: 블록 높이를 재서 화면 한 번에 들어오는 만큼 왼쪽 → 오른쪽으로 채우고, 넘치면 아래에 새로 펼침
-function nbFit(){const a=document.querySelector('.nb');if(!a)return;const S=[...a.querySelectorAll('.nbs')];S.forEach(s=>{if(s._b){s.replaceChildren(...s._b)}else s._b=[...s.children]});
- const on=matchMedia('(min-width:800px) and (orientation:landscape)').matches&&!a.hidden;a.classList.toggle('nb2',on);if(!on)return;
- const bar=document.querySelector('.nbar').offsetHeight,H=Math.max(440,innerHeight-bar-(nbOne()&&innerWidth<1100?60:0)-48);
- S.forEach(s=>{if(s.hidden||s._b.length<3)return;const B=s._b.slice(),hd=B.splice(0,B.findIndex(e=>e.matches('.nh'))+1);if(!B.length)return;s.classList.add('nbz');const ht=B.map((e,i)=>{const r=e.getBoundingClientRect();return (i<B.length-1?B[i+1].getBoundingClientRect().top:r.bottom)-r.top});s.classList.remove('nbz');
-  const stick=e=>e.matches('.nh,.nh2'),out=[];let i=0;const take=lim=>{const t=[];let x=0;while(i<B.length){if(t.length&&x+ht[i]>lim)break;x+=ht[i];t.push(i++)}while(i<B.length&&t.length>1&&stick(B[t[t.length-1]])){i=t.pop()}return t};
-  const sum=(x,y)=>ht.slice(x,y).reduce((p,v)=>p+v,0),bal=a0=>{let best=1e9,cut=0;for(let c=a0+1;c<B.length;c++){if(stick(B[c-1]))continue;const m=Math.max(sum(a0,c),sum(c,B.length));if(m<best-1){best=m;cut=c}}return cut?[[a0,cut,B.length],best]:[[a0,B.length,B.length],sum(a0,B.length)]};
-  while(i<B.length){if(sum(i,B.length)<=H*2){out.push(bal(i)[0]);break}const a0=i,l=take(H).length,c=a0+l;take(H);out.push([a0,c,i])}
-  // 마지막 펼침이 블록 하나뿐이면 앞 펼침과 합쳐 다시 나누고, 너무 길어지면 두 쪽에 걸쳐 놓음
-  const z=out[out.length-1];if(z&&z[1]==z[2]&&out.length>1){const pv=out[out.length-2],t=bal(pv[0]);if(t[1]<=H*1.3)out.splice(-2,2,t[0])}
-  s.replaceChildren(...hd,...out.map(([x,c,y])=>{const d=document.createElement('div');d.className='nbsp'+(c==y?' solo':'');[[x,c],[c,y]].forEach(([p,q])=>{if(p==q)return;const e=document.createElement('div');e.append(...B.slice(p,q));d.append(e)});return d}))})}
-function nbFitSoon(){clearTimeout(NBF);NBF=setTimeout(nbFit,120)}
-addEventListener('resize',()=>{if(document.body.classList.contains('ntz'))nbFitSoon()});
-function ntTab(i){const a=document.querySelector('.nb'),v=document.getElementById('ntv'),w=document.querySelector('.nbm');if(!a||!v)return;a.hidden=!!i;v.hidden=!i;w.classList.toggle('voc',!!i);['czb','czi','nbv'].forEach(d=>{const x=document.getElementById(d);if(x)x.style.display=i?'none':''});[0,1].forEach(j=>{const b=document.getElementById('ntt'+j);if(b){b.classList.toggle('on',j==i);b.setAttribute('aria-selected',j==i)}});if(!i)nbFit();window.scrollTo({top:0})}
-// ===== 빈칸 암기: 형광펜·빨간 글씨를 가리고 눌러서 확인 =====
-let NCZ=false;
-const ICN_CZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.300-3.900 5.300-5.800 9-5.800s6.700 1.900 9 5.800c-2.300 3.900-5.300 5.800-9 5.800S5.300 15.900 3 12z"/><circle cx="12" cy="12" r="2.700"/><path d="M4.500 4.500l15 15" stroke-width="2.300"/></svg>';
-const czEls=()=>[...document.querySelectorAll('.nbs:not([hidden]) mark,.nbs:not([hidden]) .ntr')].filter(e=>!e.parentElement.closest('mark,.ntr'));
-function czBar(){const old=document.getElementById('czi');if(old)old.remove();const a=document.querySelector('.nb.cz');if(!a)return;const L=czEls(),d=L.filter(e=>e.classList.contains('rv')).length;
- const w=document.createElement('div');w.id='czi';w.className='czi';w.innerHTML=`<b>${d} / ${L.length}</b><span>확인</span><button onclick="czAll(${d<L.length?1:0})">${d<L.length?'모두 보기':'다시 가리기'}</button>`;document.body.appendChild(w)}
-function czTog(){NCZ=!NCZ;const a=document.querySelector('.nb'),b=document.getElementById('czb');if(!a)return;a.classList.toggle('cz',NCZ);a.querySelectorAll('.rv').forEach(e=>e.classList.remove('rv'));
- if(b){b.setAttribute('aria-pressed',NCZ);b.querySelector('span').textContent=NCZ?'빈칸 암기 끄기':'빈칸 암기'}czBar();if(NCZ)soonMsg('가려진 곳을 눌러서 확인해 보세요.')}
-function czTap(ev){const a=ev.currentTarget;if(!a.classList.contains('cz'))return;let e=ev.target.closest('mark,.ntr');if(!e||!a.contains(e))return;while(e.parentElement.closest('mark,.ntr'))e=e.parentElement.closest('mark,.ntr');
- const on=!e.classList.contains('rv');e.classList.toggle('rv',on);e.querySelectorAll('mark,.ntr').forEach(x=>x.classList.toggle('rv',on));czBar()}
-function czAll(on){document.querySelectorAll('.nb.cz .nbs:not([hidden]) mark,.nb.cz .nbs:not([hidden]) .ntr').forEach(e=>e.classList.toggle('rv',!!on));czBar()}
-// 필기를 끝까지 내려 봤을 때만 '본 필기'로 셈
-function ntEnd(n,u,k){if(!noteOf(n,u,k)||(R._nv&&R._nv[n]&&R._nv[n][u+'-'+k]))return;const f=document.querySelector('.ntf');if(!f||!('IntersectionObserver' in window))return;
- const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(!document.body.contains(f))return;R._nv=R._nv||{};R._nv[n]=R._nv[n]||{};R._nv[n][u+'-'+k]=1;save()},{threshold:.6});setTimeout(()=>io.observe(f),400)}
 const uLab=(U,u)=>{const r=(U.n||'').split('.')[0].trim();return (/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+$/.test(r)?r:(u+1))+'단원'};
 const uDone=(n,u)=>{const qs=bigQ(n,u);return !!(R._nd&&R._nd[n+'|'+u])&&qs.length>0&&qs.every(q=>R[q.id])};
 const DNB='<span class="dnb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.7 4.7L19.5 6.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></svg>학습 완료</span>';
@@ -1276,7 +1208,7 @@ function tbOpen(n,u,k){const o=noteOf(n,u,k);if(o&&o.pt&&o.pt.length)return ptOp
  const w=document.createElement('div');w.className='tbv';w.oncontextmenu=e=>{e.preventDefault()};
  w.innerHTML=`<div class="tbh"><b>${TBW(n)} 원문</b><span class="tbc">${o.pg.length}쪽</span><button class="tbz" onclick="const v=this.closest('.tbv');v.classList.toggle('zm');this.textContent=v.classList.contains('zm')?'원래대로':'크게 보기'">크게 보기</button><button class="tbx" aria-label="닫기" onclick="this.closest('.tbv').remove()">✕</button></div>
  <div class="tbw" role="note">${WARN}<p><b>학습용으로만 보여 드리는 ${TBW(n)} 원문이에요.</b> 이 화면을 캡처하거나 복제해서 무단으로 배포하면 저작권법에 따라 처벌받을 수 있어요.</p></div>
- <div class="tbs">${tbPairs(o.pg).map(r=>`<div class="tbr${r.length>1?'':' one'}">${r.map(i=>`<figure><img src="${esc(o.pg[i])}" alt="교과서 원문 ${i+1}쪽" loading="lazy" draggable="false"></figure>`).join('')}</div>`).join('')}</div>`;document.body.appendChild(w)}
+ <div class="tbs">${tbPairs(o.pg).map(r=>`<div class="tbr${r.length>1?'':' one'}">${r.map(i=>`<figure><img src="${esc(o.pg[i])}" alt="교과서 원문 ${i+1}쪽" loading="lazy" draggable="false"></figure>`).join('')}</div>`).join('')}</div>`;document.body.appendChild(w);noOver(w,n,u,k)}
 // 교과서를 펼친 모습 그대로 짝수 쪽은 왼쪽, 홀수 쪽은 오른쪽에 묶음 (파일 이름 끝이 쪽 번호, 세로 화면에서는 한 장씩 보임)
 function tbPairs(pg){const N=pg.map(x=>{const m=String(x).match(/(\d+)\.\w+$/);return m?+m[1]:null}),R=[];for(let i=0;i<pg.length;i++){const a=N[i],b=N[i+1];if(i+1<pg.length&&(a==null||b==null||(a%2==0&&b==a+1)))R.push([i,++i]);else R.push([i])}return R}
 

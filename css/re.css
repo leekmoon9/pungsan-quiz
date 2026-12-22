@@ -70,7 +70,7 @@ html body.n .tbsl>main#app{min-height:100%}
 @media (orientation:landscape) and (max-height:499px){#tbr{bottom:calc(8px + var(--sb))}}
 body.jnon>#tbr{visibility:hidden}
 #bk{display:none!important}
-body.n:has(#app>.sz,#app>.qz,.nb) #bk:not([hidden]){display:grid!important;width:44px;height:44px;border:0;border-radius:15px;background:#fff;box-shadow:var(--lift);color:var(--ink)}
+body.n:has(#app>.sz,#app>.qz) #bk:not([hidden]){display:grid!important;width:44px;height:44px;border:0;border-radius:15px;background:#fff;box-shadow:var(--lift);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#tbr .tbp,.n-bar i,.n-gm{transition:none;animation:none}}
 /* ===== 가로 ===== */
 @media (min-width:900px) and (min-height:500px) and (orientation:landscape){
