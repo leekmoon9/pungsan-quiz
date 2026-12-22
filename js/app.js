@@ -128,7 +128,7 @@ function keyLink(){const w=document.createElement('div');w.className='mdw';
  w.innerHTML=`<div class="mdc"><h3>관리자 링크로 들어오기</h3><p>받은 관리자 링크를 통째로 붙여 넣어 주세요.<br>홈 화면 앱은 사파리와 저장 공간이 따로라서 한 번만 해 주면 돼요.</p><textarea id="akin" rows="3" placeholder="https://…#k=…" style="width:100%;box-sizing:border-box;font-size:14px;min-height:0;height:84px"></textarea><div class="row" style="margin:10px 0 0"><button class="b g" data-v="0">취소</button><button class="b" data-v="1">들어가기</button></div></div>`;
  w.onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v===undefined&&e.target!==w)return;if(v!=='1'){w.remove();return}
   const t=(document.getElementById('akin').value||'').trim(),m=t.match(/#([ks])=([A-Za-z0-9]{16,64})/);if(!m){soonMsg('관리자 링크가 아니에요. 링크 전체를 붙여 넣어 주세요.');return}
-  if(m[1]=='k')ls('ak',m[2]);else{if(ls('sk')!==m[2])ls('subnick',null);ls('sk',m[2])}ls('pin',null);try{sessionStorage.removeItem(KEY+'alive')}catch(e){}w.remove();location.replace(location.pathname+location.search)};
+  if(m[1]=='k'){ls('akoff',null);ls('ak',m[2])}else{if(ls('sk')!==m[2])ls('subnick',null);ls('sk',m[2])}ls('pin',null);try{sessionStorage.removeItem(KEY+'alive')}catch(e){}w.remove();location.replace(location.pathname+location.search)};
  document.body.appendChild(w);setTimeout(()=>{const a=document.getElementById('akin');if(a)a.focus()},50)}
 function ckGo(){const n=document.getElementById('nk'),p=document.getElementById('pn');document.getElementById('go').disabled=!(n&&n.value.trim()&&p&&/^\d{4}$/.test(p.value))}
 
@@ -982,7 +982,7 @@ async function fbPeople(){if(!(await fbReady('개인별 의견')))return;const g
 async function selView(){if(!OWNER)return admin();if(!(await adWait('선택과목 현황','selView()')))return;const AP=ADM.filter(r=>r.nick&&r.nick!==ADM_NICK),has=AP.filter(r=>Array.isArray((r.R||{})._sel)),no=AP.filter(r=>!Array.isArray((r.R||{})._sel)),nm=n=>n.split('|').join(' ');
  const left=`<div class="n-l ad-side"><dl class="ad-nums ad-flat"><div><dt>골랐어요</dt><dd>${has.length}<i>명</i></dd></div><div><dt>아직이에요</dt><dd>${no.length}<i>명</i></dd></div></dl>${no.length?`<h4>아직 안 고른 친구</h4><p class="ad-names">${no.map(r=>esc(r.nick)).join(', ')}</p>`:''}</div>`;
  const bySub=SUBJ.flat().filter(x=>!COMMON.includes(x[0])).map(x=>({n:x[0],L:has.filter(r=>r.R._sel.includes(x[0]))})).sort((a,b)=>b.L.length-a.L.length);
- const body=`<h3>과목별</h3>${bySub.map(o=>`<div class="ad-meter"><div><span>${esc(nm(o.n))}</span><b>${o.L.length}명</b></div>${adBar(has.length?Math.round(o.L.length/has.length*100):0)}${o.L.length?`<p class="ad-names">${o.L.map(r=>esc(r.nick)).join(', ')}</p>`:''}</div>`).join('')}<h3 class="ad-gap">사람별</h3>${has.length?has.sort((a,b)=>a.nick.localeCompare(b.nick,'ko')).map(r=>{const L=r.R._sel.filter(n=>!COMMON.includes(n));return `<div class="ad-who"><div><b>${esc(r.nick)}</b><small>${L.length}개</small></div><p>${L.map(n=>esc(nm(n))).join(' · ')||'없음'}</p></div>`}).join(''):adNone('아직 고른 친구가 없어요.')}`;
+ const body=`<h3>과목별</h3>${bySub.map(o=>`<div class="ad-meter"><div><span>${esc(nm(o.n))}</span><b>${o.L.length}명</b></div>${adBar(has.length?Math.round(o.L.length/has.length*100):0)}${o.L.length?`<p class="ad-names">${o.L.map(r=>esc(r.nick)).join(', ')}</p>`:''}</div>`).join('')}`;
  show(nSub('선택과목 현황',body,{cls:'ad-sub ad-two',left}));animBars()}
 async function fbPerson(n){if(!(await fbReady(esc(n))))return;const L=FB.filter(x=>x.nick==n);
  show(nSub(`${esc(n)} ${L.length}`,L.length?`<div class="fb-rows">${L.map(x=>fbRow(x,{noName:1})).join('')}</div>`:'<p class="nw-none">남긴 의견이 없어요.</p>',{cls:'fb-list'}),'nw:p'+n)}
@@ -1654,7 +1654,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v293';
+const APPV='v294';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1663,13 +1663,13 @@ function pfTog(label,on,fn,note=''){return `<div class="pf-rw"><span>${label}</s
 // 로그아웃: 서버에 저장된 것을 확인한 뒤에만 나간다(기록을 잃지 않게). 이 기기로 오던 알림도 끊는다.
 // 관리자가 일반 계정으로 바꿔 쓰는 중이면 그 계정을 목록에서 빼고 관리자 계정으로 돌아간다
 let LGO=false;
-async function logOut(){if(LGO||!NICK||ADMINMODE||SUBMODE)return;LGO=true;const who=NICK;
- try{if(!(await askBox('로그아웃할까요?',`다시 들어오려면 닉네임 <b>${esc(NICK)}</b>, 비밀번호 4자리가 필요해요.<small class="mdn">비밀번호가 헷갈리면 먼저 프로필에서 확인해 주세요.</small>`,'로그아웃')))return;
+async function logOut(){if(LGO||!NICK||SUBMODE)return;LGO=true;const who=NICK,adm=ADMINMODE;
+ try{if(!(await askBox('로그아웃할까요?',adm?'다시 들어오려면 <b>관리자 링크</b>가 필요해요.<small class="mdn">링크를 먼저 챙겨 두세요.</small>':`다시 들어오려면 닉네임 <b>${esc(NICK)}</b>, 비밀번호 4자리가 필요해요.<small class="mdn">비밀번호가 헷갈리면 먼저 프로필에서 확인해 주세요.</small>`,'로그아웃')))return;
   clearTimeout(tm);let ok=false;
-  try{if(await pull()){const {data,error}=await DB.rpc('player_save',{p_nick:NICK,p_pin:PIN,p_data:R});ok=!error&&data!==false;if(ok&&typeof ndPush=='function')await Promise.all(Object.keys(NDT).map(ndPush))}}catch(e){}
+  try{if(await pull()){const {data,error}=adm?await DB.rpc('admin_save',{p_key:AK(),p_data:R}):await DB.rpc('player_save',{p_nick:NICK,p_pin:PIN,p_data:R});ok=!error&&data!==false;if(ok&&typeof ndPush=='function')await Promise.all(Object.keys(NDT).map(ndPush))}}catch(e){}
   if(NICK!==who)return;if(!ok)return soonMsg('기록을 저장하지 못해서 로그아웃하지 않았어요.\n인터넷 연결을 확인해 주세요.',4500);
   try{if(canPush()){const g=await navigator.serviceWorker.getRegistration(),s=g&&await g.pushManager.getSubscription();if(s)await s.unsubscribe()}}catch(e){}
-  saveNow();if(ls('akp')){ls('acl',JSON.stringify(ACC().filter(x=>x.n!=who)));return accGo('@')}
+  saveNow();if(adm){ls('ak',null);ls('akp',null);ls('akoff','1');OWNER=false;ADMINMODE=false}else if(ls('akp')){ls('acl',JSON.stringify(ACC().filter(x=>x.n!=who)));return accGo('@')}
   ls('last',null);ls('pin',null);NICK='';PIN='';try{sessionStorage.removeItem(KEY+'ss')}catch(e){}location.replace(location.pathname+location.search)}finally{LGO=false}}
 // 학교·학년 바꾸기: 가입 때 쓰는 화면을 그대로 (그만두고 돌아올 수 있음)
 function pfGrade(){if(typeof joinOpen=='function')joinOpen('grade',{cancel:true,onDone:()=>{LBG=null;KV++;profile()}})}
@@ -1687,7 +1687,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
 <div class="pf-gp"><div class="pf-rw"><span>닉네임</span><b>${esc(NICK)}</b>${fix?`<small>${SUBMODE?'':'관리자 '}고정</small>`:'<button class="n-bt" onclick="pfNick()">변경</button>'}</div>
 ${fix?'':`<div class="pf-rw"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="n-bt" onclick="pfSee()">보기</button><button class="n-bt" onclick="pfPin()">변경</button></div>
 <div class="pf-rw"><span>학교·학년</span><b>${esc((sc.replace('고등학교','고')+' '+gr).trim()||'안 정함')}</b><button class="n-bt" onclick="pfGrade()">변경</button></div>`}</div>
-<div class="pf-gp">${pfTog('폰 알림',ns=='켜짐',ns=='켜짐'?'':'notiFromProfile()',ns=='켜짐'||ns=='꺼짐'?'':ns)}${ADMINMODE?'':pfTog('공부 알림',!R._nagoff,'nagTog()')}${svSec()}${fix?'':'<button class="pf-go pf-out" onclick="logOut()"><b>로그아웃</b></button>'}<p class="pf-ver">앱 버전 ${APPV}</p></div>`;
+<div class="pf-gp">${pfTog('폰 알림',ns=='켜짐',ns=='켜짐'?'':'notiFromProfile()',ns=='켜짐'||ns=='꺼짐'?'':ns)}${ADMINMODE?'':pfTog('공부 알림',!R._nagoff,'nagTog()')}${svSec()}${SUBMODE?'':'<button class="pf-go pf-out" onclick="logOut()"><b>로그아웃</b></button>'}<p class="pf-ver">앱 버전 ${APPV}</p></div>`;
  return kPage('pf',nSeg('pf',ch.map(x=>x=='관리자'?pend:0)),`<div class="n-l pf-l"><div class="pf-in">${who}${bk('pf-w')}</div></div><section class="n-sh">${bk('pf-p')}${rows}</section>`).replace('n-pg n-s-pf',`n-pg n-s-pf pf-me${ch.length>1?' pf-2':''}`)}
 function profile(){if(NICK&&!selOK())return pickSel();if(ADMINMODE||SUBMODE)PFOK=true;const y=document.querySelector('#app:not(.kpv) .pf-me')?scY():0;show(pfHTML(),kKey('pf'));if(y)scTo(y);animBars()}
 const ICN_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>';
@@ -1847,6 +1847,7 @@ function setR(r){const prev=CURR;if(prev!==r){SCRS[pgKey(prev)]=scY();const m=r.
    else if(LS()&&/^(board|inbox)(\/|$)/.test(r)&&/^(board|inbox)(\/|$)/.test(prev)){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(r.startsWith('admin/r/')&&prev.startsWith('admin/r/')){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(prev==''||prev=='quiz'||prev=='result'||!actOK()){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
+   else if(r.startsWith('admin/u/')&&prev!=='admin/m'){HI++;HST.length=HI;HST[HI]='admin/m';history.pushState({r:'admin/m',i:HI},'',curU('admin/m'));HI++;HST[HI]=r;history.pushState({r,i:HI},'',t)}
    else if(r.startsWith('note/')&&prev.startsWith('note/')){HST[HI]=r;history.replaceState({r,i:HI},'',t)}
    else if(r.startsWith('note/')&&prev!==parentOf(r)){const par=parentOf(r);HST[HI]=par;history.replaceState({r:par,i:HI},'',curU(par));HI++;HST.length=HI;HST[HI]=r;history.pushState({r,i:HI},'',t)}
    else{HI++;HST.length=HI;HST[HI]=r;history.pushState({r,i:HI},'',t)}}
@@ -1858,7 +1859,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
   if(k=='theme')return 'profile';if(k=='pdf')return 'admin';
  if(k=='all'||k=='leader'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
- if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
+ if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';if(/^u\/./.test(v))return 'admin/m';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
  if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;
  if(k=='wrong'||k=='star')return 'subj/'+v;if(k=='quiz'||k=='result'){if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.note)return 'note/'+SS.meta.note.join('/');if(SS&&SS.meta&&SS.meta.star)return 'star/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.wp)return 'wrong/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.pid&&!SS.meta)return 'menu/'+SS.pid;return 'subjects'}
  return 'subjects'}
@@ -1922,7 +1923,7 @@ result=(f=>function(){REPL=true;setR('result');const x=f.apply(this,arguments);s
  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<26&&history.length>1){sx=t.clientX;sy=t.clientY;dx=0;A.style.transition='none'}else sx=null},{passive:true});
  document.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0];dx=t.clientX-sx;if(Math.abs(t.clientY-sy)>Math.abs(dx)&&dx<30){sx=null;A.style.transform='';return}A.style.transform='translateX('+Math.max(0,dx*.6)+'px)'},{passive:true});
  document.addEventListener('touchend',()=>{if(sx==null)return;A.style.transition='transform .2s ease';A.style.transform='';if(dx>80){CWM?cwBack():history.back()}sx=null})})();
-async function boot(){{const m=location.hash.match(/^#s=([A-Za-z0-9]{16,64})$/);if(m){if(ls('sk')!==m[1]){ls('subnick',null)}ls('sk',m[1]);ls('pin',null);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}{const m=location.hash.match(/^#k=([A-Za-z0-9]{16,64})$/);if(m){ls('ak',m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}const FRESH=(()=>{try{const f=!sessionStorage.getItem(KEY+'alive');sessionStorage.setItem(KEY+'alive','1');return f}catch(e){return true}})();
+async function boot(){{const m=location.hash.match(/^#s=([A-Za-z0-9]{16,64})$/);if(m){if(ls('sk')!==m[1]){ls('subnick',null)}ls('sk',m[1]);ls('pin',null);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}{const m=location.hash.match(/^#k=([A-Za-z0-9]{16,64})$/);if(m){if(!(ls('akoff')&&isApp())){ls('akoff',null);ls('ak',m[1])}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}const FRESH=(()=>{try{const f=!sessionStorage.getItem(KEY+'alive');sessionStorage.setItem(KEY+'alive','1');return f}catch(e){return true}})();
  await chkAdmin();if(CWM)cwArm();
  if(OWNER||SK())setMan();
  if(!OWNER&&SK())return subBoot(FRESH);
