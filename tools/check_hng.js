@@ -12,6 +12,7 @@ const one=(q,w)=>{if(ids.has(q.id))no('id 겹침',q.id);ids.add(q.id);
  if(q.t=='mc'){if(q.o.length!=5||new Set(q.o).size!=5)no('선지 5개 아님',q.id);if(!(q.a>=0&&q.a<5))no('정답 번호',q.id);
   if(q.o.every(x=>/^[ㄱ-ㅎ](, [ㄱ-ㅎ])*$/.test(x))&&!/<보기>/.test(q.q))no('보기 없음',q.id);
   if(!/\?(\s*\(단[^)]*\))?$/.test(q.q.split('\n')[0]))no('첫 줄이 질문이 아님',q.id)}
+ if(q.oe){const cb=q.t=='mc'&&q.o.every(x=>/^[ㄱ-ㅎ](, [ㄱ-ㅎ])*$/.test(x)),n=cb?new Set(q.o.join('').match(/[ㄱ-ㅎ]/g)).size:(q.o||[]).length;if(!Array.isArray(q.oe)||q.oe.length!=n||q.oe.some((x,i)=>!x&&(cb||i!=q.a)))no('선지별 해설 개수',q.id)}
  if(q.t=='sh'&&!q.q.includes('[빈칸]'))no('빈칸 없음',q.id);
  (q.e.match(/⟦(\d)⟧/g)||[]).forEach(t=>{if(q.t!='mc'||+t[1]>5||+t[1]-1==q.a)no('해설의 선지 번호',q.id,t)});
  if(q.img&&!fs.existsSync(q.img))no('그림 없음',q.id,q.img);if(/그림의/.test(q.q)&&!q.img)no('없는 그림을 가리킴',q.id);if(/\[표\]/.test(q.q)!=!!q.tb)no('표',q.id);if(/__/.test(q.q)!=/밑줄/.test(q.q))no('밑줄',q.id)};

@@ -1,7 +1,7 @@
 // ===== 한능검: 학년·선택과목과 상관없이 홈에 따로 있는 칸 =====
 // 데이터는 처음 열 때 받는다(앱이 켜지는 속도에 영향이 없게). 과목 화면·필기·문제는 다른 과목과 같은 화면을 쓴다
 // 단원 파일: data/hng/{대단원}{중단원}.js. 내용을 고치면 HNG_V를 올린다
-const HNG_V=1,HNG_U=['1','21','22','23','24','31','32','33','34','41','42','43','51','52','53','61','62','63','71','72','73','81','82','83','91','92','93'],HNG_FILES=[['data/hng.js'],HNG_U.map(x=>`data/hng/${x}.js`),['data/hng9.js']];
+const HNG_V=2,HNG_U=['1','21','22','23','24','31','32','33','34','41','42','43','51','52','53','61','62','63','71','72','73','81','82','83','91','92','93'],HNG_FILES=[['data/hng.js'],HNG_U.map(x=>`data/hng/${x}.js`),['data/hng9.js']];
 const hngOn=()=>HNG_OPEN||STAFF();
 let HNGP=null;
 function hngLoad(){if(HNGP)return HNGP;
@@ -9,7 +9,7 @@ function hngLoad(){if(HNGP)return HNGP;
  HNGP=HNG_FILES.reduce((p,L)=>p.then(()=>Promise.all(L.map(s=>add(s+'?v='+HNG_V)))),Promise.resolve()).catch(e=>{HNGP=null;delete CUR[HNG];throw e});return HNGP}
 const hngReady=()=>!!(CUR[HNG]&&CUR[HNG].ok);
 // 주소가 한능검 화면이면 true (예: subj/한능검, note/한능검/0/1, 풀던 문제)
-function hngRoute(r){const [k,...x]=r.split('/');if(/^(subj|note|notes|prob|wrong|star|mock)$/.test(k))return x[0]===HNG;
+function hngRoute(r){const [k,...x]=r.split('/');if(/^(subj|note|notes|prob|wrong|star|mock|sol)$/.test(k))return x[0]===HNG;
  if(k!='quiz'&&k!='result')return false;if(SS)return !!(SS.meta&&SS.meta.subj===HNG);try{return JSON.parse(sessionStorage.getItem(KEY+'ss')).meta.subj===HNG}catch(e){return false}}
 async function hngGo(r){r=r||'subj/'+HNG;if(!hngOn())return subjects();
  if(!hngReady()){const from=CURR;try{await hngLoad()}catch(e){soonMsg('한능검을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');if(!CURR||CURR==='subjects')return;return subjects()}

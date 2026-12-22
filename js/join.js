@@ -1,7 +1,7 @@
 // 새 가입 절차(환영 → 짧은 소개 → 한 화면에 질문이 하나씩 쌓이는 입력 → 앱 색·필기 방식 고르기 → 가입 완료)
 // 앱 색·필기 방식을 고른 적 없는 기존 회원은 처음 한 번 그 두 가지만 고른다(mode 'look').
 // 기존 회원 중 학교·학년이 없는 사람은 같은 화면으로 학교·학년만 고른다(건너뛰기 없음).
-// 저장: R._school(학교 이름), R._grade(1|2|3), R._sel(2·3학년 선택과목), R._th(앱 색), R._nm(필기 방식)
+// 저장: R._school(학교 이름), R._grade(1|2|3), R._gy(학년을 정한 해, 새해에 학년을 올릴 때 씀), R._sel(2·3학년 선택과목), R._th(앱 색), R._nm(필기 방식)
 (function(){
 const SCHOOLS=['풍산고등학교','미사강변고등학교','하남고등학교','미사고등학교','남한고등학교','신장고등학교','하남경영고등학교','위례고등학교','감일고등학교'];
 const IC={
@@ -165,7 +165,7 @@ async function finish(){
  if(J.mode==='grade'||J.mode==='look'){const c=J.mode==='look';apply();if(!c)return done();const cb=J.onDone;joinClose();if(cb)cb();return}
  if(typeof joinAuth!=='function'){return done()}
  J.busy=true;draw();
- const r=await joinAuth(v.nick.trim(),v.pin,J.mode,J.mode==='new'?{_school:v.school,_grade:v.grade,_sel:v.grade===2?v.sel.slice():[],_th:v.th,_bg:1,_nm:v.nm}:null);
+ const r=await joinAuth(v.nick.trim(),v.pin,J.mode,J.mode==='new'?{_school:v.school,_grade:v.grade,_gy:new Date().getFullYear(),_sel:v.grade===2?v.sel.slice():[],_th:v.th,_bg:1,_nm:v.nm}:null);
  J.busy=false;
  if(!r||!r.ok){J.err=(r&&r.msg)||'잠시 후 다시 시도해 주세요.';J.v.pin='';if(r&&r.step){const i=steps().indexOf(r.step);if(i>=0)J.at=i}draw();return}
  if(J.mode==='login'){
@@ -173,7 +173,7 @@ async function finish(){
   J.mode='grade';J.at=0;J.fresh=1;if(R._school)J.v.school=R._school;draw();J.fresh=0;return}
  apply();done();
 }
-function apply(){if(typeof R==='undefined')return;const v=J.v;if(J.mode!=='look'){R._school=v.school;R._grade=v.grade}
+function apply(){if(typeof R==='undefined')return;const v=J.v;if(J.mode!=='look'){R._school=v.school;R._grade=v.grade;R._gy=new Date().getFullYear()}
  if(steps().includes('th')){R._nm=v.nm;if(typeof thSet==='function')thSet(v.th);else R._th=v.th}
  if(J.mode==='new')R._sel=v.grade===2?v.sel.slice():[];
  if(typeof save==='function')save()}

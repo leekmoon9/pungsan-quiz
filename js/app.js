@@ -25,7 +25,13 @@ function geoMig(d){const G='한국지리|탐구';
  if(d._ln&&d._ln[G]&&d._ln[G].length)d._ln[G]=[d._ln[G][0]+1,d._ln[G][1]];
  if(d._nd){const add={};Object.keys(d._nd).forEach(k=>{if(k.indexOf(G+'|')==0){const u=+k.slice(G.length+1);if(u>=0){add[G+'|'+(u+1)]=d._nd[k];delete d._nd[k]}}});Object.assign(d._nd,add)}
  d._g2=1}
-const okDV=d=>{if(!(d&&d._dv===DV))return {};if(!d._e2)ethMig(d);if(!d._s2){scopeMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._g2){geoMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._k1){korClr(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}return d};
+// 새해가 되면 학년을 한 살 올린다. _gy: 그 학년을 마지막으로 정한 해(없으면 학년 고르기가 생긴 2026년). 3학년은 그대로 둔다
+const GY0=2026;let GUP=0;
+function grUp(d){const y=new Date().getFullYear(),f=+(d&&d._gy)||GY0;if(!d||!d._grade||y<=f)return false;const o=+d._grade;d._grade=Math.min(3,o+y-f);d._gy=y;
+ // 1학년 때는 선택과목이 없었으니 2학년이 되면 새로 고르게 함
+ if(o==1&&Array.isArray(d._sel)&&!d._sel.length)delete d._sel;
+ if(d._grade!=o)GUP=d._grade;return true}
+const okDV=d=>{if(!(d&&d._dv===DV))return {};if(grUp(d))setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500);if(!d._e2)ethMig(d);if(!d._s2){scopeMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._g2){geoMig(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}if(!d._k1){korClr(d);setTimeout(()=>{try{if(NICK&&R&&R._dv===DV)save()}catch(e){}},1500)}return d};
 function save(){try{stkSync()}catch(e){}KV++;R._e2=1;R._g2=1;R._s2=1;try{R._lbs=streakN();R._lbsd=dkey()}catch(e){}R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));clearTimeout(tm);tm=setTimeout(sync,700)}
 // 서버가 저장을 거절하면(false) 접속당 한 번 알린다. 오프라인·통신 오류는 알리지 않는다.
 let SAVEWARN=false;
@@ -372,12 +378,13 @@ async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')
 function trBtn(){const b=document.body;b.classList.toggle('beta',!!NICK);let t=document.getElementById('xtb');if(!NICK||!trOn()){if(t)t.remove();return}if(!t){t=document.createElement('button');t.id='xtb';t.setAttribute('aria-label','풍산 트리');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="4" fill="#2c7a55"/><ellipse cx="12" cy="12" rx="6.2" ry="3.8" fill="#3a9068"/><ellipse cx="12" cy="7.6" rx="4.2" ry="3.2" fill="#2c7a55"/><rect x="10.6" y="19.6" width="2.8" height="2.6" rx="1" fill="#8a5a3a"/><path d="M12 1.2l1 2 2.2.3-1.6 1.5.4 2.2L12 6.2 10 7.2l.4-2.2L8.8 3.5l2.2-.3z" fill="#f6c928"/><circle cx="9.5" cy="13" r="1" fill="#e8493d"/><circle cx="14.6" cy="16" r="1" fill="#f3cf5a"/><circle cx="8.6" cy="17.4" r="1" fill="#5b8fcf"/></svg>';t.onclick=()=>treePage();document.body.appendChild(t)}}
 const sNm=n=>esc(n.split('|').join(' '));
 // 학년별 홈: 기본은 내 학년(R._grade), 로고 옆 학년 버튼으로 다른 학년 홈 보기. 지금 과목이 있는 건 2학년뿐
-let VG=0;const myG=()=>+R._grade||2,vg=()=>VG||myG(),GSUB={1:['통합사회','통합과학'],3:[]};
+// 3학년 과목이 생기기 전까지, 2학년에서 올라온 사람(선택과목이 있는 3학년)은 보던 2학년 홈을 먼저 보여 준다
+let VG=0;const GSUB={1:['통합사회','통합과학'],3:[]},myG=()=>+R._grade||2,dfG=()=>myG()==3&&!GSUB[3].length&&(R._sel||[]).length?2:myG(),vg=()=>VG||dfG();
 const gSelHTML=()=>`<button class="n-gr" onclick="gMenu(this)" aria-haspopup="menu" aria-label="다른 학년 홈 보기">${vg()}학년${NI(NP.dn,16,2.4)}</button>`;
 function gMenu(b){const o=document.querySelector('.n-gm');if(o){o.remove();return}
  b.insertAdjacentHTML('afterend',`<div class="n-gm" role="menu">${[1,2,3].map(g=>`<button role="menuitem" class="${g==vg()?'on':''}" onclick="gSet(${g})">${g}학년${g==myG()?'<small>내 학년</small>':''}</button>`).join('')}</div>`);{const d=b.nextElementSibling;if(d)d.style.left=b.offsetLeft+'px'}
  setTimeout(()=>document.addEventListener('click',function f(e){if(!e.target.closest('.n-gm,.n-gr')){const d=document.querySelector('.n-gm');if(d)d.remove()}document.removeEventListener('click',f,true)},true))}
-function gSet(g){VG=g==myG()?0:g;KV++;subjects()}
+function gSet(g){VG=g==dfG()?0:g;KV++;subjects()}
 // ===== 홈: 보던 책 표지를 크게, 아래(가로는 오른쪽) 흰 종이에 내 과목 =====
 const SHN={'동아시아|역사기행':'동아시아','중국어|회화':'중국어','일본어|회화':'일본어','한국지리|탐구':'한국지리','현대사회와|윤리':'현대사회','세포와|물질대사':'세포','물질과|에너지':'물질','역학과|에너지':'역학','행성우주|과학':'행성우주'};
 const cvI=n=>`<img src="${COVER[n]||''}" alt="" loading="eager" decoding="async">`,sjGo=n=>hasC(n)||STAFF()&&CUR[n]?`subj('${n}')`:"soonMsg('아직 준비 중인 과목이에요.')";
@@ -386,7 +393,7 @@ const sjGrid=L=>`<div class="n-g">${L.map(sjTile).join('')}</div>`;
 function gradePH(G){const L=GSUB[G]||[];return `<div class="n-hero n-soon"><h2>${G}학년 과목은 준비하고 있어요</h2>${G==myG()?'<button class="n-go" onclick="gSet(2)">2학년 과목 둘러보기</button>':`<button class="n-go" onclick="gSet(${myG()})">내 학년으로 돌아가기</button>`}</div><section class="n-sh"><h3>${G}학년 과목</h3>${L.length?`<div class="n-g">${L.map(n=>`<div class="n-sj off"><span class="n-nc" aria-hidden="true">${esc(n)}</span><b>${esc(n)}</b><span class="n-pr"><em>준비 중</em></span></div>`).join('')}</div>`:''}</section>`}
 const homeTop=()=>{const D=dayOK(dkey()),n=streakN();let u=0;try{u=unread()+(POSTS||[]).filter(pNew).length}catch(e){}
  return `<header class="n-hd n-home"><h1 class="n-logo" aria-label="풍산 학습">${HW_TITLE}</h1>${gSelHTML()}<div class="n-r"><button class="n-fl${D?'':' off'}" aria-label="연속 학습 ${n}일" onclick="stkTog(this)">${flameSVG(n,D)}</button><button class="n-ib mlb" aria-label="소식" onclick="board()">${NI(NP.bell)}<span class="mlc"${u?'':' hidden'}>${u>9?'9+':u}</span></button><button class="n-ib" aria-label="피드백 보내기" onclick="fbForm(0)">${NI(NP.chat)}</button></div></header>`};
-function mySubs(){const ALL=SUBJ.flat().map(x=>x[0]),SEL=myG()!==2?ALL.filter(x=>!COMMON.includes(x)):Array.isArray(R._sel)?R._sel:[];return [...ALL.filter(x=>COMMON.includes(x)),...ALL.filter(x=>SEL.includes(x))]}
+function mySubs(){const ALL=SUBJ.flat().map(x=>x[0]),SEL=myG()!==2&&!(R._sel||[]).length?ALL.filter(x=>!COMMON.includes(x)):Array.isArray(R._sel)?R._sel:[];return [...ALL.filter(x=>COMMON.includes(x)),...ALL.filter(x=>SEL.includes(x))]}
 // 전체 과목: 따로 된 화면이라 뒤로가기로 홈에 돌아온다
 function allSubs(){show(nSub('전체 과목',SUBJ.map((r,i)=>`<div class="n-sec"><h3>${SECN[i]}</h3>${sjGrid(r.map(x=>x[0]))}</div>`).join(''),{cls:'n-all'}),'all');animBars()}
 // 큰 표지: 최근에 공부한 순서로 둥글게 이어짐. 옆 표지를 누르면 가운데로 오고, 가운데 표지를 누르면 그 과목으로 간다
@@ -412,7 +419,7 @@ function stkTog(b){const o=document.getElementById('stkp');if(o){o.remove();retu
  const f=e=>{if(e.type=='pointerdown'&&e.target.closest('#stkp,.n-fl'))return;document.removeEventListener('pointerdown',f,true);removeEventListener('scroll',f);d.remove()};setTimeout(()=>{document.addEventListener('pointerdown',f,true);addEventListener('scroll',f,{passive:true})},0)}
 function stkSync(){const b=document.querySelector('#app:not(.kpv) .n-fl');if(b)b.innerHTML=flameSVG(streakN(),dayOK(dkey()))}
 // 홈 화면 모양 고르기: 처음 가입할 때 한 번, 그 뒤에는 프로필에서
-function subjects(){if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;if(NICK&&window.xtOld&&xtOld())thSet('xmas');else thApply();show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome();gradeGate()}
+function subjects(){if(NICK&&grUp(R)){LBG=null;save()}if(NICK&&GUP){const g=GUP;GUP=0;setTimeout(()=>soonMsg(`새해가 되어 ${g}학년으로 바뀌었어요.\n프로필에서 고칠 수 있어요.`,4500),900)}if(NICK&&!selOK())return pickSel();document.body.classList.remove('selg');SELF=false;if(NICK&&window.xtOld&&xtOld())thSet('xmas');else thApply();show(homeHTML(),kKey('home'));animBars();mailBadge();afterHome();gradeGate()}
 let FBF=0;
 let FBK='';
 function fbForm(f){FBF=f;FBK='';const on=DB&&CANW!==false;
@@ -1177,7 +1184,6 @@ function mkReform(){for(const n in MOCK){const sp=mkSpec(n);if(!MOCK[n].length){
   r.q=qs.map(q=>Object.assign({},q,{pt:pt.get(q)}))});
  MOCK[n].spec=sp}}
 const mkPts=(n,r)=>Math.round(mkR(n,r).reduce((a,q)=>a+(R[q.id]&&R[q.id].ok?(q.pt||0):0),0)*10)/10;
-const ICN_RE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg>';
 function mockGo(n,r){if(!MOCK[n]){soonMsg('이 과목 모의고사는 아직 준비 중이에요.');return}if(!mkOpen(n)){const l=mkLeft(n);askBox('아직 잠겨 있어요',`이 과목 문제를 ${MK_PCT}% 이상 풀면 모의고사가 열려요.<small class="mdn">지금 ${l.pct}% · ${l.need}문제 더 풀면 돼요.</small>`,'문제 풀러 가기').then(ok=>{if(ok)subj(n)});return}
  if(r===undefined){r=MOCK[n].findIndex((M,i)=>!M.hd&&!mkDone(n,i));if(r<0)return mockPage(n)}
  const HD=!!MOCK[n][r].hd,rn=HD?MOCK[n][r].n:mkLb(n,r),nm=n.split('|').join(' '),qs=mkR(n,r),seg=[{label:`모의고사 ${rn}`,qs}],sp=HD?MKHS:(MOCK[n].spec||mkSpec(n)),m={title:nm+' 모의고사',mock:r+1,kind:'모의고사',mp:1,min:sp.min,back:"mockPage('"+n+"')"};
@@ -1189,8 +1195,8 @@ function mockPage(n){if(!MOCK[n]){soonMsg('이 과목 모의고사는 아직 준
  const pts=MOCK[n].map((M,r)=>!M.hd&&mkDone(n,r)&&M.q.some(q=>q.pt)?mkPts(n,r):null).filter(x=>x!=null),best=pts.length?Math.max(...pts):null;
  const nxN=MOCK[n].findIndex((M,i)=>!M.hd&&!mkDone(n,i)),HX=mkHx(n),nxH=HX.find(i=>!mkDone(n,i));
  const mkRow=(M,r,nx,lab)=>{const d=mkDone(n,r),qs=M.q,cc=qs.filter(q=>R[q.id]&&R[q.id].ok).length,p=Math.round(cc/qs.length*100),pt=qs.some(q=>q.pt)?mkPts(n,r):null,now=nx&&op;
-  return sbRow({cls:d?'sb-dn':now?'sb-nx':'sb-lk',on:d||now?`mockGo('${n}',${r})`:'',lead:!d&&!now?MKLOCK:(lab.match(/\d+(?=회$)/)||[lab.replace('회','')])[0],t:lab+(now?'<em class="sb-tag sb-next">다음</em>':''),
-   s:d?`${cc}/${qs.length} 정답 · ${p}%`:now?`${qs.length}문항 · 풀러 가기`:op?'앞 회차를 먼저 풀어요':'잠겨 있어요',bar:d?p:null,r:d&&pt!=null?`<strong>${pt}<i>점</i></strong>`:'',end:d?ICN_RE:''})};
+  return sbRow({cls:d?'sb-dn':now?'sb-nx':'sb-lk',on:d?`solPage('${n}','m-${r}')`:now?`mockGo('${n}',${r})`:'',lead:!d&&!now?MKLOCK:(lab.match(/\d+(?=회$)/)||[lab.replace('회','')])[0],t:lab+(now?'<em class="sb-tag sb-next">다음</em>':''),
+   s:d?`${cc}/${qs.length} 정답 · 해설 보기`:now?`${qs.length}문항 · 풀러 가기`:op?'앞 회차를 먼저 풀어요':'잠겨 있어요',bar:d?p:null,r:d&&pt!=null?`<strong>${pt}<i>점</i></strong>`:''})};
  const lk=op?null:mkLeft(n);
  const left=`<div class="n-l sb-l">${sbMini(n)}<div class="sb-big"><strong>${c}<i>/${N}</i></strong><span>회 완료</span></div><span class="n-bar sb-bar"><i data-w="${Math.round(c/N*100)}" style="width:0"></i></span>${sbNums([['평균 정답률',rt==null?'-':rt+'<i>%</i>'],['최고 점수',best==null?'-':best+'<i>점</i>'],['남은 오답',uq.length+'<i>개</i>']])}`
   +(lk?`<p class="sb-lock">${MKLOCK}<span>이 과목 문제를 ${MK_PCT}% 이상 풀면 모의고사가 열려요.<br>지금 ${lk.pct}% · ${lk.need}문제 더 풀면 돼요.</span></p><button class="n-go" onclick="subj('${n}')">문제 풀러 가기</button>`:nxN>=0?`<button class="n-go" onclick="mockGo('${n}',${nxN})"><span>${esc(mkLb(n,nxN))} ${c?'이어서 모의고사':'모의고사 시작'}</span>${NI(NP.ar,20,2.3)}</button>`:'')+`</div>`;
@@ -1234,7 +1240,7 @@ function allSegs(n,u,k){const segs=[];CUR[n].forEach((U,ui)=>{if(u!==undefined&&
 const ICN_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.600l2.500 5.300 5.700.7-4.200 4 1.100 5.700L12 16.500l-5.100 2.800 1.100-5.700-4.200-4 5.700-.7z" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg>';
 const isStar=id=>!!(R._star&&R._star[id]>0);
 const starBtn=id=>`<button class="stb${isStar(id)?' on':''}" aria-label="별표" aria-pressed="${isStar(id)}" onclick="starTog('${id}',this)">${ICN_STAR}</button>`;
-function starTog(id,el){R._star=R._star||{};const on=!isStar(id),t=Math.floor(Date.now()/1000);R._star[id]=on?t:-t;save();if(el){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}soonMsg(on?'별표 문제에 담았어요.':'별표를 뺐어요.')}
+function starTog(id,el){R._star=R._star||{};const on=!isStar(id),t=Math.floor(Date.now()/1000);R._star[id]=on?t:-t;save();if(el){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}{const c=document.getElementById('solst');if(c&&SOL)c.textContent=solL('s').length}soonMsg(on?'별표 문제에 담았어요.':'별표를 뺐어요.')}
 function starSegs(n,u,k){const segs=[];CUR[n].forEach((U,ui)=>U.m.forEach((M,ki)=>{if(u!==undefined&&(ui!==u||ki!==k))return;const qs=M.q.filter(q=>isStar(q.id));if(qs.length)segs.push({label:(KIND[n]?U.n+' · ':'')+M.n,qs})}));
  if(u===undefined&&MOCK[n]){const qs=mkAll(n).filter(q=>isStar(q.id));if(qs.length)segs.push({label:'모의고사',qs})}return segs}
 function starGo(n,u,k){const segs=starSegs(n,u,k);if(!segs.length){soonMsg('별표한 문제가 없어요.');return}startRun(n,segs,{title:n.split('|').join(' ')+' 별표 문제',practice:true,star:1})}
@@ -1470,8 +1476,8 @@ function mkPerm(qs){const out={},mc=qs.filter(q=>q.t=='mc');if(!mc.length)return
   const rest=sh([...Array(n).keys()].filter(x=>x!==q.a));rest.splice(pos,0,q.a);out[q.id]=rest});return out}
 const CIRC='①②③④⑤⑥⑦⑧';
 const pmOf=q=>(SS&&SS.perm&&SS.perm[q.id])||q.o.map((_,i)=>i);
-const posOf=(q,idx)=>pmOf(q).indexOf(idx);
-const exT=q=>MX(esc(q.e||'')).replace(/⟦(\d)⟧/g,(_,d)=>CIRC[q.t=='mc'?posOf(q,+d-1):+d-1]||d);
+const posOf=(q,idx,pm)=>((pm&&pm[q.id])||pmOf(q)).indexOf(idx);
+const exM=(t,q,pm)=>MX(esc(t||'')).replace(/⟦(\d)⟧/g,(_,d)=>CIRC[q.t=='mc'?posOf(q,+d-1,pm):+d-1]||d),exT=(q,pm)=>exM(q.e,q,pm);
 
 function startRun(n,segs,meta){R._lw=n;padWipe();OPEN=-1;SS={pid:'run',cat:'all',meta:Object.assign({subj:n,back:"subj('"+n+"')",backLabel:kd(n)[1]+' 선택으로',kind:kd(n)[1]},meta||{}),segs,si:0,qs:segs[0].qs,i:0,resp:{},graded:[]};SS.base={};Object.keys(R).forEach(k=>{if(k[0]!='_')SS.base[k]=1});SS.perm={};segs.forEach(x=>Object.assign(SS.perm,mkPerm(x.qs)));draft=null;QS0=Date.now();SS.sg0=Date.now();quiz()}
 const ttl=()=>SS.meta?SS.meta.title:P(SS.pid).name;
@@ -1597,9 +1603,11 @@ function esCheck(es){let h='<p class="qnt">모범 답안과 비교해서, 내 �
  h+=`<button class="n-go" onclick="esDone()">채점 완료</button>`;SS.esq=es.map(q=>q.id);show(nSub('서술형 채점',h,{cls:'n-es'}))}
 function esDone(){(SS.esq||[]).forEach(id=>{const q=findQ(id),r=SS.resp[id],c=r.chk.filter(Boolean).length;r.ok=c>=Math.ceil(q.pts.length*0.6);r.done=true});SS.esq=null;finishSeg()}
 const recOK=id=>!(SS.meta&&SS.meta.practice)&&!(SS.base&&SS.base[id]);
+// 풀이 기록: ok 맞았는지, v 고른 답(객관식은 원래 선지 번호, OX는 1/0, 단답은 쓴 글), b 안 풂. 해설을 다시 볼 때 쓴다
+const recA=(q,r)=>{const o={ok:r.ok?1:0};if(r.blank)o.b=1;else if(q.t=='mc')o.v=r.v;else if(q.t=='ox')o.v=r.v?1:0;else if(q.t=='sh')o.v=String(r.v).slice(0,40);return o};
 const FASTS=4;
 async function finishSeg(){const dn=SS.qs.filter(q=>SS.resp[q.id]&&SS.resp[q.id].done),wr=SS.meta&&SS.meta.mode=='wrong',fast=!wr&&!STAFF()&&dn.length>=3&&SS.sg0&&(Date.now()-SS.sg0)/1000/dn.length<FASTS;let nw=0;
- dn.forEach(q=>{const r=SS.resp[q.id];if(wr){if(r.ok){R._fx=R._fx||{};R._fx[q.id]=1}}else if(!fast&&recOK(q.id)){R[q.id]={ok:r.ok?1:0};nw++}});
+ dn.forEach(q=>{const r=SS.resp[q.id];if(wr){if(r.ok){R._fx=R._fx||{};R._fx[q.id]=1}}else if(!fast&&recOK(q.id)){R[q.id]=recA(q,r);nw++}});
  if(nw&&dn.length==SS.qs.length){R._lbq=R._lbq||{};const k=dkey();R._lbq[k]=(R._lbq[k]||0)+nw}
  if(fast)setTimeout(()=>soonMsg('너무 빨리 풀어서 이번 파트는 집계하지 않았어요.'),400);
  save();SS.graded=SS.graded.concat(SS.qs);
@@ -1616,6 +1624,39 @@ function go(d){if(SS.i+d>=SS.qs.length)return result();SS.i=Math.max(0,SS.i+d);d
 function ans(q,r,k){if(q.t=='mc'){const i=k?q.a:r.v;return CIRC[posOf(q,i)]+' '+q.o[i]}if(q.t=='ox')return (k?q.a:r.v)?'O':'X';if(q.t=='sh')return k?q.m:r.v;return k?q.m:r.v}
 function mkTime(){const m=SS&&SS.meta;if(!m||!m.t0)return '';const left=Math.round(m.min*60-(Date.now()-m.t0)/1000),a=Math.abs(left),t=Math.floor(a/60)+':'+String(a%60).padStart(2,'0');return left>=0?`남은 시간 <b>${t}</b>`:`<span class="ov">시간 초과 <b>+${t}</b></span>`}
 setInterval(()=>{const e=document.getElementById('mkt');if(e&&CURR=='quiz')e.innerHTML=mkTime()},1000);
+// ===== 문제 해설 목록(결과 화면과 다 푼 문제 다시 보기에서 함께 씀) =====
+// S: qs 문제, get 문제→내 풀이, pm 보기 순서, thm 풀이 그림, ov 정답 처리 단추, tab 처음 탭(w 틀린·s 별표·a 전체)
+// 선지마다 해설이 있는 문제는 q.oe에 원래 선지 순서대로 적는다. 정답 자리는 ''로 두면 q.e가 정답 선지 밑에 나온다. ㄱㄴㄷ 조합이면 ㄱ, ㄴ, ㄷ 순서대로 적는다
+let SOL=null;
+const isCb=q=>q.t=='mc'&&q.o.every(x=>/^[ㄱ-ㅎ](, [ㄱ-ㅎ])*$/.test(x));
+const solL=t=>SOL.qs.filter(q=>t=='a'||(t=='w'?!(SOL.get(q)||{}).ok:isStar(q.id)));
+function solSec(S){SOL=S;if(!S.tab)S.tab=solL('w').length?'w':'a';return `<section class="qsv"><h3>문제 해설</h3><div id="solb">${solBody()}</div></section>`}
+function solBody(){const T=[['w','틀린 문제'],['s','별표'],['a','전체']],L=solL(SOL.tab),no=q=>SOL.qs.indexOf(q)+1;
+ const jump=SOL.tab=='a'&&L.length>5?`<nav class="qjp" aria-label="문제 번호로 이동">${L.map(q=>{const k=(SOL.get(q)||{}).ok;return `<button class="${k?'':'x'}" onclick="solTo('${q.id}')" aria-label="${no(q)}번 ${k?'맞음':'틀림'}">${no(q)}</button>`}).join('')}</nav>`:'';
+ return vcSeg(T.map(([k,t])=>[`${t} <b${k=='s'?' id="solst"':''}>${solL(k).length}</b>`,k==SOL.tab,`solTab('${k}')`]))+jump+(L.map(q=>solCard(q,no(q))).join('')||`<p class="qnone">${SOL.tab=='w'?'틀린 문제가 없어요.':'별표한 문제가 없어요. 문제 옆의 별을 누르면 여기에 모여요.'}</p>`)}
+function solTab(t){SOL.tab=t;if(SOL.keep)SOL.keep(t);document.getElementById('solb').innerHTML=solBody()}
+function solTo(id){const e=document.getElementById('sol-'+id);if(e)e.scrollIntoView({block:'start'})}
+function solCard(q,no){const r=SOL.get(q)||{},pm=SOL.pm,has=r.v!==undefined&&r.v!==null&&!r.blank&&!r.b,oe=Array.isArray(q.oe)?q.oe:null,cb=isCb(q),miss=q.t=='es'&&r.chk?q.pts.filter((p,k)=>!r.chk[k]):[];
+ let A='';
+ if(q.t=='mc')A=`<ol class="qcs">${((pm&&pm[q.id])||pmOf(q)).map((k,i)=>{const ok=k===q.a,me=has&&k===r.v,x=oe&&!cb&&(oe[k]||(ok&&q.e));return `<li class="${ok?'ok':me?'no':''}"><i>${i+1}</i><div><p>${MX(esc(q.o[k]))}${ok?'<em>정답</em>':''}${me?'<em class="me">내 답</em>':''}</p>${x?`<small>${exM(x,q,pm)}</small>`:''}</div></li>`}).join('')}</ol>`;
+ else A=`<dl class="qan">${has&&!r.ok?`<div class="no"><dt>내 답</dt><dd>${MX(esc(ans(q,r,0)))}</dd></div>`:''}<div class="ok"><dt>정답</dt><dd>${MX(esc(ans(q,r,1)))}</dd></div></dl>`;
+ const ge=oe&&cb?`<dl class="qge">${oe.map((x,i)=>x?`<div><dt>${'ㄱㄴㄷㄹㅁ'[i]}</dt><dd>${exM(x,q,pm)}</dd></div>`:'').join('')}</dl>`:'',ex=oe&&q.t=='mc'&&!cb&&!oe[q.a]?'':exT(q,pm);
+ return `<article class="qwr" id="sol-${q.id}"><div class="qt"><b class="qno">${no}</b><em class="${r.ok?'y':'x'}">${r.ok?'맞음':r.blank||r.b?'안 풂':'틀림'}</em><span>${esc(q.g||'')}</span>${starBtn(q.id)}</div>${qtx(q.q,q)}${A}${miss.length?`<div class="qex"><b>빠진 요소</b>\n${miss.map(x=>'· '+esc(x)).join('\n')}</div>`:''}${ex||ge?`<div class="qex">${ex}${ge}</div>`:''}${(SOL.thm&&SOL.thm[q.id])||''}${SOL.ov&&q.t=='sh'&&!r.ok&&!r.blank?`<button class="n-bt" onclick="ovr2('${q.id}')">내 답도 맞아요 (정답 처리)</button>`:''}</article>`}
+// ===== 다 푼 회차·파트의 해설 다시 보기 =====
+// key: 'm-회차' 또는 'u-단원-중단원-파트'(파트는 b 기본, x 실전, v 어휘)
+const segK=l=>/어휘/.test(l)?'v':/실전/.test(l)?'x':'b';
+function solSet(n,key){const [t,a,b,c]=String(key).split('-');
+ if(t=='m'){const M=MOCK[n]&&MOCK[n][+a];return M?{qs:M.q,t:'모의고사 '+(M.hd?M.n:mkLb(n,+a)),mk:1,r:+a}:null}
+ const U=CUR[n]&&CUR[n][+a],g=U&&U.m[+b]&&midSegs(n,+a,+b).find(x=>segK(x.label.split(' · ').pop())==c);return g?{qs:g.qs,t:g.label}:null}
+const solOK=(n,key)=>{const S=solSet(n,key);return !!S&&S.qs.length>0&&S.qs.every(q=>R[q.id])};
+function solPage(n,key){const S=solSet(n,key);if(!solOK(n,key))return S&&S.mk?mockPage(n):subj(n);
+ const qs=S.qs,c=qs.filter(q=>R[q.id].ok).length,un=qs.filter(isUnf).length,pts=S.mk&&qs.some(q=>q.pt),pc=Math.round(c/qs.length*100),tot=Math.round(qs.reduce((a,q)=>a+(q.pt||0),0)*10)/10;
+ const old=qs.some(q=>!R[q.id].ok&&R[q.id].v===undefined&&!R[q.id].b&&q.t!='es');
+ const st=[['정답률',pc,'%'],...(pts?[['맞힌 문제',c,'/'+qs.length]]:[]),['틀린 문제',qs.length-c,'']];
+ const left=`<section class="n-l qrs"><small>${sNm(n)} · ${esc(S.t)}</small><p class="qrn">${pts?`${mkPts(n,S.r)}<i>/${tot}점</i>`:`${c}<i>/${qs.length}</i>`}</p><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${old?'<p class="qnt">전에 푼 문제는 내가 고른 답이 남아 있지 않아요.</p>':''}<div class="qrb">${un?`<button class="n-go" onclick="solWr('${n}','${key}')">남은 오답 ${un}문제 풀기</button>`:''}<button class="${un?'qb2':'n-go'}" onclick="solRe('${n}','${key}')">전체 다시 풀기</button></div></section>`;
+ show(nSub('해설 보기',solSec({qs,get:q=>R[q.id],pm:mkPerm(qs)}),{cls:'n-rs',left}));animBars()}
+function solWr(n,key){const S=solSet(n,key);startWrong(n,[{label:S.t,qs:S.qs}],S.mk?{mp:1,back:"mockPage('"+n+"')",title:n.split('|').join(' ')+' 모의고사 오답'}:{})}
+function solRe(n,key){const S=solSet(n,key);if(S.mk)return mockGo(n,S.r);askBox('다시 푸시겠습니까?','다시 푼 결과는 통계에 반영되지 않아요.','다시 풀기').then(ok=>{if(ok)startRun(n,[{label:S.t,qs:S.qs}],{title:n.split('|').join(' '),practice:true})})}
 function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.resp[q.id].done);
  // 풀이판은 여기서 지우므로 틀린 문제의 풀이 그림만 먼저 떠 둠
  SS.thm=SS.thm||{};if(canPad(SS.meta.subj))rs.forEach(q=>{if(!SS.resp[q.id].ok&&!SS.thm[q.id])SS.thm[q.id]=padThumb(q.id)});padWipe();if(!rs.length)return goBack();
@@ -1628,10 +1669,9 @@ function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.res
  const st=[['정답률',pc,'%'],...(pts?[['맞힌 문제',c,'/'+rs.length]]:[]),['틀린 문제',wr.length,''],...(M.t0?[['걸린 시간',Math.max(1,Math.round((M.t1-M.t0)/60000)),'분']]:[])];
  const left=`<section class="n-l qrs"><small>${esc(ttl())} · ${labs.map(esc).join(', ')}</small><p class="qrn">${pts?`${sum(rs.filter(q=>SS.resp[q.id].ok))}<i>/${sum(rs)}점</i>`:`${c}<i>/${rs.length}</i>`}</p><h2>${M.mock&&M.subj==HNG?hngLvT(sum(rs.filter(q=>SS.resp[q.id].ok))):pc>=90?'완벽에 가까워요!':pc>=70?'잘했어요!':pc>=50?'조금만 더 하면 돼요':'다시 한 번 풀어 봐요'}</h2><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${nt?`<p class="qnt">${nt}</p>`:''}<div class="qrb">${wr.length?'<button class="n-go" onclick="retryWrong()">틀린 문제만 다시</button>':''}${bk?`<button class="${wr.length?'qb2':'n-go'}" onclick="${bk[1]}">${bk[0]}</button>`:''}</div></section>`;
  let h=`<section><h3>영역별 정답률</h3><div class="qar">${gs.map(k=>{const t=tg[k];return `<div><p><b>${esc(k)}</b><em>${t.c}<i>/${t.n}</i></em></p><span class="n-bar"><i data-w="${Math.round(t.c/t.n*100)}" style="width:0"></i></span>${t.c<t.n&&TIPS[k]?`<small>${MX(esc(TIPS[k]))}</small>`:''}</div>`}).join('')}</div></section>`;
- if(wr.length)h+=`<section><h3>틀린 문제 해설</h3>${wr.map(q=>{const r=SS.resp[q.id],miss=q.t=='es'?q.pts.filter((p,k)=>!(r.chk||[])[k]):0;
-  return `<article class="qwr"><div class="qt"><span>${esc(q.g||'')}</span>${starBtn(q.id)}</div>${qtx(q.q,q)}<dl class="qan"><div class="no"><dt>내 답</dt><dd>${r.blank?'안 풀었어요':MX(esc(ans(q,r,0)))}</dd></div><div class="ok"><dt>정답</dt><dd>${MX(esc(ans(q,r,1)))}</dd></div></dl><div class="qex">${miss?'<b>빠진 요소</b>\n'+miss.map(x=>'· '+esc(x)).join('\n'):exT(q)}</div>${SS.thm[q.id]||''}${q.t=='sh'&&!r.blank?`<button class="n-bt" onclick="ovr2('${q.id}')">내 답도 맞아요 (정답 처리)</button>`:''}</article>`}).join('')}</section>`;
+ h+=solSec({qs:rs,get:q=>SS.resp[q.id],pm:SS.perm,thm:SS.thm,ov:1,tab:SS.tab,keep:t=>{SS.tab=t}});
  show(nSub('결과',h,{cls:'n-rs',left}));animBars()}
-function ovr2(id){SS.resp[id].ok=true;if(SS.meta&&SS.meta.mode=='wrong'){R._fx=R._fx||{};R._fx[id]=1;save()}else if(recOK(id)){R[id]={ok:1};save()}result()}
+function ovr2(id){SS.resp[id].ok=true;if(SS.meta&&SS.meta.mode=='wrong'){R._fx=R._fx||{};R._fx[id]=1;save()}else if(recOK(id)){R[id]=Object.assign({},R[id],{ok:1});save()}result()}
 function retryWrong(){const wr=(SS.graded||[]).filter(q=>SS.resp[q.id]&&!SS.resp[q.id].ok);startRun(SS.meta.subj,[{label:'틀린 문제 다시 풀기',qs:wr}],{title:SS.meta.title,mode:SS.meta.mode=='wrong'||wr.every(q=>R[q.id])?'wrong':undefined,practice:true,wp:SS.meta.wp,note:SS.meta.note})}
 
 const fd=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1639,7 +1679,10 @@ const fd=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',ho
 // ---------- 공부 시간 ----------
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function mrg(srv,loc){if(srv&&srv._force){const o=Object.assign({},srv);delete o._force;setTimeout(()=>{try{sync()}catch(e){}},800);return o}return mergeR(srv,loc)}
-function mergeR(a,b){const o=Object.assign({},a,b);o._fx=Object.assign({},a._fx||{},b._fx||{});const t={},A=a._t||{},B=b._t||{};for(const k in A)t[k]=A[k];for(const k in B)t[k]=Math.max(t[k]||0,B[k]);o._t=t;{const q={},QA=a._lbq||{},QB=b._lbq||{};for(const k in QA)q[k]=QA[k];for(const k in QB)q[k]=Math.max(q[k]||0,QB[k]);o._lbq=q}o._goals=Object.assign({},b._goals||{},a._goals||{});{const v={};for(const x of[a._nv,b._nv])for(const n in x||{})v[n]=Object.assign({},v[n],x[n]);o._nv=v}o._nd=Object.assign({},a._nd,b._nd);o._ln=Object.assign({},a._ln,b._ln);o._star=Object.assign({},a._star);for(const k in b._star||{})if(!o._star[k]||Math.abs(b._star[k])>=Math.abs(o._star[k]))o._star[k]=b._star[k];{const g={},GA=a._tg||{},GB=b._tg||{};for(const k in GA)g[k]=GA[k];for(const k in GB)g[k]=GB[k];if(Object.keys(g).length)o._tg=g}return o}
+function mergeR(a,b){const o=Object.assign({},a,b);
+ // 학년은 더 최근 해에 정한 쪽을 따른다(오래 켜 둔 기기가 올라간 학년을 되돌리지 않게)
+ {const A=a||{},B=b||{},ya=+A._gy||GY0,yb=+B._gy||GY0;if(ya!=yb){const g=ya>yb?A:B;if(g._grade){o._grade=g._grade;o._gy=g._gy;if(g._sel)o._sel=g._sel;else delete o._sel}}}
+ o._fx=Object.assign({},a._fx||{},b._fx||{});const t={},A=a._t||{},B=b._t||{};for(const k in A)t[k]=A[k];for(const k in B)t[k]=Math.max(t[k]||0,B[k]);o._t=t;{const q={},QA=a._lbq||{},QB=b._lbq||{};for(const k in QA)q[k]=QA[k];for(const k in QB)q[k]=Math.max(q[k]||0,QB[k]);o._lbq=q}o._goals=Object.assign({},b._goals||{},a._goals||{});{const v={};for(const x of[a._nv,b._nv])for(const n in x||{})v[n]=Object.assign({},v[n],x[n]);o._nv=v}o._nd=Object.assign({},a._nd,b._nd);o._ln=Object.assign({},a._ln,b._ln);o._star=Object.assign({},a._star);for(const k in b._star||{})if(!o._star[k]||Math.abs(b._star[k])>=Math.abs(o._star[k]))o._star[k]=b._star[k];{const g={},GA=a._tg||{},GB=b._tg||{};for(const k in GA)g[k]=GA[k];for(const k in GB)g[k]=GB[k];if(Object.keys(g).length)o._tg=g}return o}
 function fmtT(sec,short){sec=Math.round(sec||0);if(sec<60)return sec>0?'1분 미만':'0분';const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?(short?h+'시간'+(m?'<br>'+m+'분':''):h+'시간'+(m?' '+m+'분':'')):m+'분'}
 let QID=null,QS0=0;
 // 필기를 보는 시간과 단어를 외우거나 시험 보는 시간도 공부 시간에 반영: 그 화면이 열려 있고 최근 90초 안에 만지거나 스크롤했을 때만 5초씩 더함
@@ -1666,7 +1709,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v297';
+const APPV='v298';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1876,7 +1919,7 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(k=='all'||k=='leader'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';if(/^u\/./.test(v))return 'admin/m';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
- if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;
+ if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;if(k=='sol')return (/^m-/.test(rest[1])?'mock/':'subj/')+rest[0];
  if(k=='wrong'||k=='star')return 'subj/'+v;if(k=='quiz'||k=='result'){if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.note)return 'note/'+SS.meta.note.join('/');if(SS&&SS.meta&&SS.meta.star)return 'star/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.wp)return 'wrong/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.pid&&!SS.meta)return 'menu/'+SS.pid;return 'subjects'}
  return 'subjects'}
 const curR=()=>{const h=location.hash||'';if(!h.startsWith('#/'))return '';try{return decodeURIComponent(h.slice(2))}catch(e){return ''}};
@@ -1910,6 +1953,7 @@ function go2(r){
  if(k=='stats')return allStats();
  if(k=='wrong'&&v&&CUR[v])return wrongPage(v);if(k=='star'&&v&&CUR[v])return starPage(v);
  if(k=='mock'&&v&&MOCK[v])return mockPage(v);
+ if(k=='sol'&&rest.length==2&&CUR[rest[0]])return solPage(rest[0],rest[1]);
  if(k=='voc'&&v){const [a,b]=v.split('/');if(VOCAB[a])return vocabPage(a,b==null?undefined:+b)}
  if(k=='cal')return cal();
  if(k=='profile'){if(v=='cal')return cal();if(v=='nick')return pfNick();if(v=='pin')return pfPin();return profile()}
@@ -1932,7 +1976,7 @@ home=H(home,()=>'');allSubs=H(allSubs,()=>'all');subjects=H(subjects,()=>'subjec
 tongPage=H(tongPage,(k,id)=>'tong/'+k+'/'+id);subj=H(subj,n=>'subj/'+n);noteView=H(noteView,(n,u,k)=>'note/'+n+'/'+u+'/'+k);board=H(board,()=>'board');leader=H(leader,()=>'leader');postView=H(postView,id=>'board/'+id);postForm=H(postForm,id=>'admin/w'+(id?'/'+id:''));pickSel=H(pickSel,()=>'sel');msgOpen=H(msgOpen,id=>'inbox/'+id);noticeForm=H(noticeForm,()=>'admin/n');delPage=H(delPage,()=>'admin/d');allStats=H(allStats,()=>'stats');fbForm=H(fbForm,f=>'fb/'+(f||0));
 adminOne=H(adminOne,n=>'admin/u/'+n);fbTypes=H(fbTypes,()=>'admin/t');fbType=H(fbType,k=>'admin/t/'+k);fbPeople=H(fbPeople,()=>'admin/p');fbPerson=H(fbPerson,n=>'admin/p/'+n);fbReply=H(fbReply,id=>'admin/r/'+id);pdfPage=H(pdfPage,()=>'pdf');themePage=H(themePage,()=>'theme');selView=H(selView,()=>'admin/sel');anaPage=H(anaPage,()=>'admin/a');fbCopyShow=H(fbCopyShow,()=>'admin/c');treePage=H(treePage,()=>'tree');
 admFriends=H(admFriends,()=>'admin/m');
-wrongPage=H(wrongPage,n=>'wrong/'+n);starPage=H(starPage,n=>'star/'+n);mockPage=H(mockPage,n=>'mock/'+n);vocabPage=H(vocabPage,(n,i)=>'voc/'+n+(i==null?'':'/'+i));profile=H(profile,()=>'profile');pfShow=H(pfShow,()=>'profile/pw');pfNick=H(pfNick,()=>'profile/nick');pfPin=H(pfPin,()=>'profile/pin');
+wrongPage=H(wrongPage,n=>'wrong/'+n);starPage=H(starPage,n=>'star/'+n);mockPage=H(mockPage,n=>'mock/'+n);solPage=H(solPage,(n,k)=>'sol/'+n+'/'+k);vocabPage=H(vocabPage,(n,i)=>'voc/'+n+(i==null?'':'/'+i));profile=H(profile,()=>'profile');pfShow=H(pfShow,()=>'profile/pw');pfNick=H(pfNick,()=>'profile/nick');pfPin=H(pfPin,()=>'profile/pin');
 quiz=(f=>function(){setR('quiz');const x=f.apply(this,arguments);saveSS();return x})(quiz);
 result=(f=>function(){REPL=true;setR('result');const x=f.apply(this,arguments);saveSS();return x})(result);
 // 아이폰 홈 화면 앱: 왼쪽 가장자리에서 오른쪽으로 밀면 뒤로 가기
@@ -1968,13 +2012,14 @@ async function accSheet(){if(!accOK()||document.querySelector('.bsw'))return;awa
  {const sh=w.querySelector('.bsh');let y0=null,dy=0;sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
   sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
   sh.addEventListener('touchend',()=>{y0=null;sh.style.transition='';sh.style.transform='';if(dy>80)accClose()})}}
-function partPick(n,u,k){const M=CUR[n][u].m[k],sg=midSegs(n,u,k);if(!sg.length){soonMsg('이 단원 문제는 아직 준비 중이에요.');return}if(sg.length<2||document.querySelector('.bsw'))return socGo(n,u,k);
- const rows=sg.map(x=>{const t=x.qs.length,d=x.qs.filter(q=>R[q.id]).length,nm=x.label.split(' · ').pop(),p=/어휘/.test(nm)?'v':/실전/.test(nm)?'x':'b';return sbRow({cls:d==t?'sb-dn':'',on:`partGo('${n}',${u},${k},'${p}')`,t:nm,s:`${t}문제 · ${d==t?'모두 풀었어요':d?d+'문제 풀었어요':'아직 안 풀었어요'}`})}).join('');
+function partPick(n,u,k){const M=CUR[n][u].m[k],sg=midSegs(n,u,k);if(!sg.length){soonMsg('이 단원 문제는 아직 준비 중이에요.');return}if(sg.length<2||document.querySelector('.bsw')){const key=`u-${u}-${k}-${segK(sg[0].label.split(' · ').pop())}`;return sg.length<2&&solOK(n,key)?solPage(n,key):socGo(n,u,k)}
+ const rows=sg.map(x=>{const t=x.qs.length,d=x.qs.filter(q=>R[q.id]).length,nm=x.label.split(' · ').pop(),p=segK(nm);return sbRow({cls:d==t?'sb-dn':'',on:d==t?`partSol('${n}','u-${u}-${k}-${p}')`:`partGo('${n}',${u},${k},'${p}')`,t:nm,s:`${t}문제 · ${d==t?'모두 풀었어요 · 해설 보기':d?d+'문제 풀었어요':'아직 안 풀었어요'}`})}).join('');
  const w=document.createElement('div');w.className='bsw';w.innerHTML=`<div class="bsh sb-sheet" role="dialog" aria-label="파트 고르기"><span class="bsg"></span><h3>${esc(M.n)}</h3>${rows}</div>`;
  w.addEventListener('click',e=>{if(e.target===w)accClose()});document.body.appendChild(w);w.offsetHeight;requestAnimationFrame(()=>w.classList.add('on'));sheetSwipe(w)}
 function sheetSwipe(w){const sh=w.querySelector('.bsh');let y0=null,dy=0;sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
  sh.addEventListener('touchend',()=>{y0=null;sh.style.transition='';sh.style.transform='';if(dy>80)accClose()})}
+function partSol(n,key){accClose();setTimeout(()=>solPage(n,key),120)}
 function partGo(n,u,k,p){accClose();setTimeout(()=>socGo(n,u,k,{part:p}),120)}
 function accClose(){const w=document.querySelector('.bsw');if(!w)return;w.classList.remove('on');setTimeout(()=>w.remove(),260)}
 function accGo(k){const cur=OWNER?'@':NICK;if(k==cur)return accClose();
