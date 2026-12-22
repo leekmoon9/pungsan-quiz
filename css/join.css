@@ -109,7 +109,8 @@ body.jnon>#tbr,body.jnon>#bk{visibility:hidden}
 #join .jn-lk button{width:84px;padding:0;text-align:center;font-size:15px;font-weight:600;line-height:1.35;color:#4b505a}#join .jn-lk button.on{color:var(--ac);font-weight:800}
 #join .jn-lk i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 9px;border-radius:50%;color:#fff;transition:transform .14s var(--e)}#join .jn-lk button:active i{transform:scale(.94)}
 #join .jn-lk i svg{width:26px;height:26px}#join .jn-lk .on i{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ac)}
-#join .lk-navy i{background:#2b3568}#join .lk-green i{background:#23553f}#join .lk-ink i{background:#2b2e33}
+#join .lk-navy i{background:#2b3568}#join .lk-green i{background:#23553f}#join .lk-ink i{background:#2b2e33}#join .lk-violet i{background:#4d3a86}
+#join .jn-lk:has(.lk-violet){gap:clamp(12px,5.5vw,52px)}#join .jn-lk:has(.lk-violet) button{width:64px}
 #join .lk-n i{width:72px;height:60px;border-radius:18px;background:var(--flat);color:#4b505a}#join .lk-n i svg{width:38px;height:38px}#join .lk-n.on i{background:var(--ac);color:#fff;box-shadow:none}
 
 #join .jn-pin{position:relative;display:grid;grid-template-columns:repeat(4,56px);gap:12px;padding:4px 0}

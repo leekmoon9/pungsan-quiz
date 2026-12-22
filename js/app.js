@@ -185,7 +185,7 @@ let BDF=0,MGF=0,KNV=null;
 const TABF={home:()=>subjects(),noti:()=>board(),lb:()=>leader(),st:()=>allStats(),pf:()=>profile()};
 const KHTML={home:()=>homeHTML(),noti:()=>boardHTML(),lb:()=>leaderHTML(),st:()=>statsHTML(),pf:()=>pfHTML()};
 // 넘어갈 화면을 미리 그려 둠 (전환 중에도 다음 화면이 보이게)
-const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6'],['xmas','크리스마스','#dfe9e8'],['ny','새해','#e1e2ef']],thNow=()=>{const v=(NICK&&R._th)||ls('th');return THS.some(x=>x[0]==v)?v:'navy'};
+const THS=[['navy','남색','#e4e6ec'],['green','초록','#e4e8e5'],['ink','먹색','#e7e7e6'],['violet','보라','#e8e5f0'],['xmas','크리스마스','#dfe9e8'],['ny','새해','#e1e2ef']],thNow=()=>{const v=(NICK&&R._th)||ls('th');return THS.some(x=>x[0]==v)?v:'navy'};
 function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2];if(window.snowUp)snowUp()}
 // 테마 고르기: 실제 홈 화면 그림을 보고 고른다. 누르면 바로 바뀜
 function themePage(){const n=thNow(),w=LS()?'l':'p';show(nSub('테마',`<div class="tm-g">${THS.map(([k,t])=>`<button class="${k==n?'on':''}" aria-pressed="${k==n}" onclick="thSet('${k}');themePage()"><span><img src="img/jn/${w}-th-${k}.webp" alt="" ${w=='l'?'width="1180" height="740"':'width="585" height="1266"'}>${k==n?`<i>${NI(NP.ck,20,3)}</i>`:''}</span><b>${t}</b></button>`).join('')}</div>${n=='xmas'?`<div class="tm-sn">${pfTog('눈 내리기',xsOn(),'xsToggle();themePage()')}</div>`:''}`,{cls:'tm-pg'}),'theme')}

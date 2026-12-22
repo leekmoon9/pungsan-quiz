@@ -9,7 +9,8 @@ body.n{--ac:#2b3568;--bg:#e4e6ec;--tr:#dfe2ea;--ink:#16181a;--sub:#565c66;--ln:#
  background:none;color:var(--ink);font-family:"Wanted Sans Variable","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.02em}
 body.n.t-green{--ac:#23553f;--bg:#e4e8e5;--tr:#dde4df}
 body.n.t-ink{--ac:#2b2e33;--bg:#e7e7e6;--tr:#e1e1df}
-html:has(>body.t-navy){background:#e4e6ec}html:has(>body.t-green){background:#e4e8e5}html:has(>body.t-ink){background:#e7e7e6}
+body.n.t-violet{--ac:#4d3a86;--bg:#e8e5f0;--tr:#e1ddec}
+html:has(>body.t-navy){background:#e4e6ec}html:has(>body.t-green){background:#e4e8e5}html:has(>body.t-ink){background:#e7e7e6}html:has(>body.t-violet){background:#e8e5f0}
 body.n::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--gv) -1px -1px/26px 26px,var(--gh) -1px -1px/26px 26px,var(--bg);pointer-events:none}
 html:has(body.n){scrollbar-width:none}html:has(body.n)::-webkit-scrollbar,.n-sh::-webkit-scrollbar{display:none}
 /* 틀 */

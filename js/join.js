@@ -88,7 +88,7 @@ function fieldHTML(k,cur){
 }
 // 앱 색·필기 방식: 실제 화면 그림을 보면서 고른다
 function lookHTML(k){const v=J.v;
- if(k==='th')return pic('th-'+v.th)+`<div class="jn-lk">${THS.slice(0,3).map(([t,n])=>`<button class="lk-${t}${v.th===t?' on':''}" aria-pressed="${v.th===t}" onclick="joinLook('th','${t}')"><i>${v.th===t?IC.check:''}</i><span>${n}</span></button>`).join('')}</div>`;
+ if(k==='th')return pic('th-'+v.th)+`<div class="jn-lk">${THS.slice(0,4).map(([t,n])=>`<button class="lk-${t}${v.th===t?' on':''}" aria-pressed="${v.th===t}" onclick="joinLook('th','${t}')"><i>${v.th===t?IC.check:''}</i><span>${n}</span></button>`).join('')}</div>`;
  return pic('nm'+v.nm)+`<div class="jn-lk">${NMS.map(([t,n],i)=>`<button class="lk-n${v.nm===t?' on':''}" aria-pressed="${v.nm===t}" onclick="joinLook('nm',${t})"><i>${NI(NMI[i],38,1.600)}</i><span>${n}</span></button>`).join('')}</div>`;
 }
 function askHTML(){
