@@ -11,11 +11,11 @@ const NV=s=>{let t=String(s).replace(/\$/g,'').replace(/\s/g,'');if(!/^[-−0-9\
 const SRT=q=>{if(q.t&&q.t!='mc'||!q.o)return q;q.o=q.o.map(x=>/^-?[0-9.]+$/.test(x)?'$'+x+'$':x);const v=q.o.map(NV);if(v.some(x=>x===null))return q;const ans=q.o[q.a],ix=q.o.map((_,i)=>i).sort((a,b)=>v[a]-v[b]);q.o=ix.map(i=>q.o[i]);q.a=q.o.indexOf(ans);q.ns=1;return q};
 Object.values(MQ).forEach(L=>L.forEach(q=>SRT(CMB(q))));Object.values(MMK).forEach(L=>L.forEach(q=>SRT(CMB(q))));
 CUR[GN]=UN.map((n,u)=>({n,m:MN[u].map((nm,k)=>{const pre='gm'+(u+1)+(k+1);return {n:nm,q:(MQ[u+'-'+k]||[]).map((q,i)=>Object.assign({id:pre+(q.lv?'x':'b')+String(i+1).padStart(2,'0')},q)).sort((a,b)=>(a.lv?1:0)-(b.lv?1:0))}})}));
-// 모의고사: 새 문항(MMK) + 실전(lv:x) 문항을 회차마다 고르게 배분
+// 모의고사: 새 문항(MMK) + 실전(lv:x) 자리를 회차마다 고르게 배분 — 실전 자리는 GMX(gm_x.js)의 새 문항으로 바꿔 연습과 겹치지 않게 함
 const R5=[[],[],[],[],[]];let j=0;
 const ALL=[];MN.forEach((L,u)=>L.forEach((_,k)=>{(MMK[u+'-'+k]||[]).forEach(q=>ALL.push({o:u*10+k,q}));(MQ[u+'-'+k]||[]).filter(q=>q.lv=='x').forEach(q=>ALL.push({o:u*10+k,q:Object.assign({},q,{lv:undefined})}))}));
 [x=>x.q.t=='sh',x=>x.q.t!='sh'].forEach(f=>ALL.filter(f).forEach(x=>{R5[j%5].push(x);j++}));
-MOCK[GN]=R5.map((L,r)=>({n:(r+1)+'회',q:L.sort((a,b)=>((a.q.t=='sh')-(b.q.t=='sh'))||a.o-b.o).map((x,i)=>Object.assign({id:'gmm'+(r+1)+String(i+1).padStart(2,'0'),mk:1,t:'mc'},x.q))}));
+MOCK[GN]=R5.map((L,r)=>({n:(r+1)+'회',q:L.sort((a,b)=>((a.q.t=='sh')-(b.q.t=='sh'))||a.o-b.o).map((x,i)=>{const id='gmm'+(r+1)+String(i+1).padStart(2,'0');return Object.assign({id,mk:1,t:'mc'},GMX[id]||x.q)})}));
 MHQ.forEach(L=>L.forEach(q=>SRT(CMB(q))));
 MHQ.forEach((L,r)=>{const o=L.map((q,i)=>[q,i]).sort((a,b)=>(((a[0].t=='sh')*2+(a[0].hd?1:0))-((b[0].t=='sh')*2+(b[0].hd?1:0)))||a[1]-b[1]);MOCK[GN].push({n:'고난도 '+(r+1)+'회',hd:1,q:o.map(([q],i)=>Object.assign({id:'gmh'+(r+1)+String(i+1).padStart(2,'0'),mk:1,t:'mc'},q))})});
 })();

@@ -20,7 +20,7 @@ function pairQs(W){const out=[];
  });return out};
 
 // ---------- 문제 생성기 ----------
-const gT={gr:'어법성 판단',vo:'어휘 쓰임 판단',ins:'문장 삽입',ord:'글의 순서',bl:'빈칸 추론',sm:'요약문 완성'};
+const gT={gr:'어법성 판단',vo:'어휘 쓰임 판단',ins:'문장 삽입',ord:'글의 순서',bl:'빈칸 추론',sm:'요약문 완성',irr:'무관한 문장 찾기',imp:'영어 함축 의미'};
 const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function marks(S,mk){const t=S.join(' ');let pos=0,out='',bad=[];
  mk.forEach(([o,s],i)=>{const re=new RegExp('(^|[^A-Za-z’\\-])('+esc2(o)+')(?![A-Za-z’\\-])','g');re.lastIndex=pos;const m=re.exec(t);if(!m)throw new Error('mark? '+o);const st=m.index+m[1].length;out+=t.slice(pos,st)+CI[i]+'__'+s+'__';pos=st+o.length;if(o!==s)bad.push(i)});
@@ -36,11 +36,13 @@ const GEN={
   return {t:'mc',q:'주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?\n\n'+S.slice(0,g).join(' ')+'\n\n'+blocks.join('\n\n'),o:O,a:a2,e:d.e,ns:1}},
  bl(S,d){const t=S.join(' ');const i=t.indexOf(d.ph);if(i<0)throw new Error('bl? '+d.ph);return {t:'mc',q:(d.st||'윗글의 빈칸에 들어갈 말로 가장 적절한 것은?')+'\n\n'+t.slice(0,i)+'[빈칸]'+t.slice(i+d.ph.length),o:d.o,a:0,e:d.e}},
  sm(S,d){return {t:'mc',q:'윗글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\n\n'+S.join(' ')+'\n\n↓\n\n'+d.s,o:d.o,a:0,e:d.e}},
+ irr(S,d){const R=[...S.slice(0,d.at),d.s,...S.slice(d.at)];let t='';R.forEach((x,i)=>{const k=i-d.from;t+=(k>=0&&k<5?CI[k]+' ':'')+x+' '});const a=d.at-d.from;if(!(a>0&&a<5))throw new Error('irr 위치');return {t:'mc',ns:1,q:'다음 글에서 전체 흐름과 관계 없는 문장은?\n\n'+t.trim(),o:NN,a,e:d.e}},
+ imp(S,d){const t=S.join(' ');if(t.split(d.ph).length!=2)throw new Error('imp? '+d.ph);return {t:'mc',q:'밑줄 친 부분이 다음 글에서 의미하는 바로 가장 적절한 것은?\n\n'+t.replace(d.ph,'__'+d.ph+'__'),o:d.o,a:0,e:d.e}},
  mc(S,d){return {t:'mc',q:d.q+'\n\n'+S.join(' '),o:d.o,a:0,e:d.e}}};
 const build=(S,L0,gdef)=>L0.map(d=>{let q=d.k?GEN[d.k](S,d):Object.assign({},d);if(d.k&&!q.g)q.g=d.g||gT[d.k]||gdef;if(!q.t)q.t=q.o?'mc':typeof q.a=='boolean'?'ox':'sh';if(q.t=='sh'&&!q.m)q.m=q.a[0];if(d.ns&&!q.ns)q.ns=1;if(d.g&&!q.g)q.g=d.g;return q});
 
 // ---------- 공통 해설 모음 (TIPS) ----------
-Object.assign(TIPS,{'어법성 판단':'밑줄마다 수 일치·태·분사·관계사·접속사를 차례로 확인해요.','어휘 쓰임 판단':'반대말 함정(더/덜, 증가/감소)이 많아요. 글 전체 흐름에 맞는지 확인!','문장 삽입':'주어진 문장의 대명사·연결어(However, This)와 앞뒤 문장의 단서를 찾아요.','글의 순서':'주어진 글의 마지막 단서 → 지시어(This, These)와 연결어(However, As a result)로 이어요.','빈칸 추론':'빈칸 앞뒤의 연결어와 반복되는 핵심어를 단서로 써요.','요약문 완성':'본문의 핵심 어휘를 요약문 빈칸에 옮겨요.','영어 단어 뜻':'지문에서 쓰인 뜻으로 외워요. 단어장에서 뜻을 가리고 확인해 보세요.','영어 숙어 뜻':'숙어는 통째로! 단어장에서 숙어만 모아 볼 수 있어요.','영어 어휘 활용':'비슷한 말·다의어·구문 속 쓰임까지 확인해요.'});
+Object.assign(TIPS,{'어법성 판단':'밑줄마다 수 일치·태·분사·관계사·접속사를 차례로 확인해요.','어휘 쓰임 판단':'반대말 함정(더/덜, 증가/감소)이 많아요. 글 전체 흐름에 맞는지 확인!','문장 삽입':'주어진 문장의 대명사·연결어(However, This)와 앞뒤 문장의 단서를 찾아요.','글의 순서':'주어진 글의 마지막 단서 → 지시어(This, These)와 연결어(However, As a result)로 이어요.','빈칸 추론':'빈칸 앞뒤의 연결어와 반복되는 핵심어를 단서로 써요.','요약문 완성':'본문의 핵심 어휘를 요약문 빈칸에 옮겨요.','영어 단어 뜻':'지문에서 쓰인 뜻으로 외워요. 단어장에서 뜻을 가리고 확인해 보세요.','영어 숙어 뜻':'숙어는 통째로! 단어장에서 숙어만 모아 볼 수 있어요.','무관한 문장 찾기':'글의 중심 내용을 한 줄로 잡고, 낱말만 같고 이야기가 다른 데로 새는 문장을 골라요.','영어 함축 의미':'밑줄의 글자 그대로의 뜻이 아니라, 앞뒤 문장이 그것을 어떻게 설명하는지 찾아요.','영어 내용 일치':'선택지마다 근거가 되는 문장을 지문에서 하나씩 찾아 대조해요.','영어 어휘 활용':'비슷한 말·다의어·구문 속 쓰임까지 확인해요.'});
 
 // ---------- 지문 → 앱 데이터 ----------
 const CI9='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
@@ -64,7 +66,7 @@ byU.forEach((A,u)=>A.forEach((p,k)=>{p.k=k;p.S=ENG.T[p.id];if(!p.S)throw new Err
  // ‘윗글’을 묻는데 문제에 지문이 없으면 지문을 함께 보여 줌
  p.q.concat(p.mq).forEach(q=>{if(/윗글/.test(q.q)&&p.S.filter(s=>q.q.includes(s)).length<2)q.olp=[{b:[{t:'p',x:p.S.join(' ')}]}]});
  {const n=p.S.length,gv=Math.max(2,Math.round(n*0.25)),rem=n-gv,c1=Math.ceil(rem/3),c2=Math.ceil((rem-c1)/2);
-  const ordQ=build(p.S,[{k:'ord',cut:[gv,c1,c2],lab:['B','C','A'],e:'연결어와 지시어로 글의 흐름을 따라가면 (B)-(C)-(A) 순서예요.'}],'글의 순서')[0];
+  const ordQ=build(p.S,[{k:'ord',cut:[gv,c1,c2],lab:['B','C','A'],e:(ENG.OE||{})[p.id]||'연결어와 지시어로 글의 흐름을 따라가면 (B)-(C)-(A) 순서예요.'}],'글의 순서')[0];
   const f=re=>qX.find(q=>re.test(q.g||''));
   p.mp=[p.mq[0],p.mq[1],p.mq[2],ordQ,f(/요지/),f(/제목/),f(/요약/)].filter(Boolean)}
 }));
@@ -79,7 +81,7 @@ if(byU.some((A,u)=>!A.length&&byU.slice(u+1).some(x=>x.length)))throw new Error(
 
 // ---------- 모의고사 : 지문마다 1문제씩, 3회 ----------
 const MKN=24;
-if(L.length>=MKN&&L.every(p=>p.mq&&p.mq.length>=3)){MOCK[EN]=[0,1,2].map(r=>({n:(r+1)+'회',lb:'영어 '+(r+1)+'회',q:L.map((p,i)=>Object.assign({id:'engm'+(r+1)+String(i+1).padStart(2,'0'),mk:1},p.mp[(i+3*r)%p.mp.length],{lv:undefined}))}));MOCK[EN].qn=L.length}
+if(L.length>=MKN&&L.every(p=>p.mq&&p.mq.length>=3)){MOCK[EN]=[0,1,2].map(r=>({n:(r+1)+'회',lb:'영어 '+(r+1)+'회',q:L.map((p,i)=>Object.assign({id:'engm'+(r+1)+String(i+1).padStart(2,'0'),mk:1},(ENG.X||{})[(r+1)*100+i+1]?build(p.S,[ENG.X[(r+1)*100+i+1]])[0]:p.mp[(i+3*r)%p.mp.length],{lv:undefined}))}));MOCK[EN].qn=L.length}
 
 // ===== 단어장 : 지문 목록 → 지문마다 단어·숙어 학습 (단어 가리기 / 뜻 가리기) =====
 const EP=[];byU.forEach(A=>A.forEach(p=>EP.push(p)));
