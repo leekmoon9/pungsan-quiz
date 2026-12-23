@@ -61,6 +61,8 @@ byU.forEach((A,u)=>A.forEach((p,k)=>{p.k=k;p.S=ENG.T[p.id];if(!p.S)throw new Err
   qV=pairQs(W).concat(build(p.S,p.V||[],'영어 어휘 활용')).map(q=>Object.assign({lv:'v'},q));
  p.q=[].concat(qB,qX,qV).sort((a,b)=>W2[a.lv||'b']-W2[b.lv||'b']).map((q,i)=>Object.assign({id:pre+(q.lv||'b')+String(i+1).padStart(2,'0')},q));
  p.mq=build(p.S,p.M||[],'글의 내용');
+ // ‘윗글’을 묻는데 문제에 지문이 없으면 지문을 함께 보여 줌
+ p.q.concat(p.mq).forEach(q=>{if(/윗글/.test(q.q)&&p.S.filter(s=>q.q.includes(s)).length<2)q.olp=[{b:[{t:'p',x:p.S.join(' ')}]}]});
  {const n=p.S.length,gv=Math.max(2,Math.round(n*0.25)),rem=n-gv,c1=Math.ceil(rem/3),c2=Math.ceil((rem-c1)/2);
   const ordQ=build(p.S,[{k:'ord',cut:[gv,c1,c2],lab:['B','C','A'],e:'연결어와 지시어로 글의 흐름을 따라가면 (B)-(C)-(A) 순서예요.'}],'글의 순서')[0];
   const f=re=>qX.find(q=>re.test(q.g||''));

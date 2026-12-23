@@ -99,7 +99,14 @@ const LSQ='(min-width:900px) and (min-height:500px) and (orientation:landscape)'
 const A=document.getElementById('app'),P=id=>PASS.find(p=>p.id==id)||{name:'',Q:[]};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const norm=s=>s.replace(/[\s.,·]/g,'').toLowerCase();
-const grade=(q,v)=>{const n=norm(v);return n&&q.a.some(k=>q.ex?n===norm(k):k.split('&').every(p=>n.includes(norm(p))))};
+// 주관식 채점: 답이 숫자인 문제는 값이 같아야 정답(4에 14·-4·1/4은 오답), 나머지는 핵심어가 들어 있으면 정답. 검사: node tools/test_grade.js
+const normA=s=>norm(String(s).normalize('NFKC').replace(/[−–—]/g,'-'));
+const NUMK=/^[-+]?\d+(\.\d+)?(\/\d+)?$/,NUMW=/^[영일이삼사오육칠팔구십백천두세네다섯여섯]+$/,NUMU=/^(개|가지|번|배|차|명|인|년|회|종|종류|쌍|분자|정보|초|도|점)?$/;
+const numOf=s=>{const t=String(s).normalize('NFKC').replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/(\d),(?=\d{3}(?!\d))/g,'$1');if(/[√π^]|루트|파이/i.test(t))return null;const m=t.match(/[-+]?(\d+(\.\d+)?|\.\d+)(\/\d+(\.\d+)?)?/g);if(!m||m.length!=1)return null;const [a,b]=m[0].split('/').map(Number);return b===undefined?a:b?a/b:null};
+const grade=(q,v)=>{const n=normA(v);if(!n)return false;
+ if(q.a.some(k=>NUMK.test(k))){const x=numOf(v);return q.a.some(k=>{const y=numOf(k);if(y!=null)return x!=null&&Math.abs(x-y)<1e-9;const w=normA(k);return NUMW.test(k)?n.startsWith(w)&&NUMU.test(n.slice(w.length)):n.includes(w)})}
+ const en=/^eng/.test(q.id||'')?String(v).toLowerCase().split(/[^a-z]+/):null;
+ return q.a.some(k=>q.ex?n===normA(k):k.split('&').every(p=>en&&/^[a-z]+$/i.test(p)?en.includes(p.toLowerCase()):n.includes(normA(p))))};
 function st(qs,X){X=X||R;const d=qs.filter(q=>X[q.id]),c=d.filter(q=>X[q.id].ok).length;return{n:d.length,c,t:qs.length,r:d.length?Math.round(c/d.length*100):null}}
 const stTxt=s=>s.n?`${s.n}/${s.t}문제 풀이 · 정답률 ${s.r}%`:`${s.t}문제 · 아직 풀지 않음`;
 // 필기 화면에서만 두 손가락 확대를 허용하고, 다른 화면에서는 다시 막음
@@ -1499,23 +1506,32 @@ function FG(o){const W=o.w||260,H=o.h||200,P=16,[x0,x1]=o.xr||[-3,3],[y0,y1]=o.y
  (o.ar||[]).forEach(l=>{const [a,b,c,d]=l.p;g+=`<path d="M${X(a)} ${Y(b)}L${X(c)} ${Y(d)}" stroke="${l.c||'#c0392b'}" stroke-width="${l.w||2}" fill="none" marker-end="url(#fv)"/>`;if(l.t)g+=`<text x="${X(l.tx??(a+c)/2)+(l.dx||4)}" y="${Y(l.ty??(b+d)/2)+(l.dy||-5)}" font-weight="700" fill="${l.c||'#c0392b'}">${it(l.t)}</text>`});
  (o.pts||[]).forEach(q=>{if(q.g){g+=`<path d="M${X(q.x)} ${Y(q.y)}V${Y(0)}M${X(q.x)} ${Y(q.y)}H${X(0)}" stroke="#9a8f7c" stroke-width="1" stroke-dasharray="3 3" fill="none"/>`}g+=q.o?`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3.4" fill="#fff" stroke="#2a2620" stroke-width="1.5"/>`:q.n?'':`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3.4" fill="#2a2620"/>`;if(q.t)g+=`<text x="${X(q.x)+(q.dx??6)}" y="${Y(q.y)+(q.dy??-6)}" font-weight="700">${it(q.t)}</text>`});
  const ay=y0<=0&&y1>=0?Y(0):Y(y0),ax=x0<=0&&x1>=0?X(0):X(x0);
- (o.xt||[]).forEach(([x,t])=>{g+=`<text x="${X(x)}" y="${ay+14}" text-anchor="middle">${it(t)}</text>`});
- (o.yt||[]).forEach(([y,t])=>{g+=`<text x="${ax-5}" y="${Y(y)+4}" text-anchor="end">${it(t)}</text>`});
+ (o.xt||[]).forEach(([x,t])=>{g+=`<text data-k="1" x="${X(x)}" y="${ay+14}" text-anchor="middle">${it(t)}</text>`});
+ (o.yt||[]).forEach(([y,t])=>{g+=`<text data-k="1" x="${ax-5}" y="${Y(y)+4}" text-anchor="end">${it(t)}</text>`});
  (o.tx||[]).forEach(([x,y,t])=>{g+=`<text x="${X(x)}" y="${Y(y)}" text-anchor="middle" font-weight="700">${it(t)}</text>`});
- return `<svg class="qgr" viewBox="0 0 ${W} ${H}" font-size="12.5" fill="#2a2620" font-family="inherit">${g}</svg>`}
-function GR(o){if(o&&o.m)return FG(o);const W=250,H=196,X0=34,Y0=168,sx=x=>X0+x*19.5,sy=y=>Y0-y*15;let g='';
+ return GFIT(g,W,H)}
+// 그래프 글자가 서로 겹치면 뒤에 그린 이름표를 위아래로 조금 옮기고, 화면 밖으로 나가는 글자는 그림 영역을 넓혀 다 보이게 함
+const GTW=t=>[...String(t)].reduce((w,c)=>w+(/[가-힣ㄱ-ㅎ①-⑳]/.test(c)?12.5:/[ .,·()'′]/.test(c)?4.5:7.4),0);
+function GFIT(g,W,H){let x0=0,x1=W,y1=H;const B=[],L=[];
+ const box=(x,y,w,a)=>{const l=a=='middle'?x-w/2:a=='end'?x-w:x;return [l,y-11,l+w,y+3.5]},hit=b=>B.some(c=>Math.min(b[2],c[2])-Math.max(b[0],c[0])>1&&Math.min(b[3],c[3])-Math.max(b[1],c[1])>2);
+ g=g.replace(/<text( data-k="1")? x="([-\d.]+)" y="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g,(m,k,x,y,at,t)=>{const raw=t.replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,'<'),an=(at.match(/text-anchor="(\w+)"/)||[])[1];L.push({x:+x,y:+y,at,t,w:GTW(raw),an,k});return '\u0001'+(L.length-1)+'\u0001'});
+ L.filter(l=>l.k).concat(L.filter(l=>!l.k)).forEach(l=>{let b=box(l.x,l.y,l.w,l.an);if(!l.k&&hit(b))for(const [dx,dy] of [[0,-5],[0,5],[0,-10],[0,10],[0,-14],[0,14],[12,-13],[-12,-13],[0,-19],[0,19],[0,-27],[0,27]]){const c=box(l.x+dx,l.y+dy,l.w,l.an);if(c[1]>=0&&!hit(c)){l.x+=dx;l.y+=dy;b=c;break}}B.push(b);x0=Math.min(x0,b[0]-3);x1=Math.max(x1,b[2]+3);y1=Math.max(y1,b[3]+3)});
+ g=g.replace(/\u0001(\d+)\u0001/g,(_,i)=>{const l=L[i];return `<text x="${+l.x.toFixed(1)}" y="${+l.y.toFixed(1)}"${l.at}>${l.t}</text>`});
+ return `<svg class="qgr" viewBox="${+x0.toFixed(1)} 0 ${+(x1-x0).toFixed(1)} ${+y1.toFixed(1)}" style="max-width:${Math.round(300*(x1-x0)/W)}px" font-size="12.5" fill="#2a2620" font-family="inherit">${g}</svg>`}
+const X0GR=(x,t)=>34+x*19.5+GTW(t)/2;
+function GR(o){if(o&&o.m)return FG(o);const W=250,H=196,NY=(o.xt||[]).some(([x,t])=>X0GR(x,t)>W-16-GTW(o.x||'수량'))?31:15,X0=34,Y0=168,sx=x=>X0+x*19.5,sy=y=>Y0-y*15;let g='';
  g+=`<defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b7fa8"/></marker><marker id="gx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a2620"/></marker></defs>`;
  if(o.ax!==0){g+=`<path d="M${X0} ${Y0}H${W-10}M${X0} ${Y0}V10" stroke="#2a2620" stroke-width="1.6" fill="none" marker-end="url(#gx)"/><path d="M${X0} ${Y0}V10" stroke="#2a2620" stroke-width="1.6" marker-end="url(#gx)"/>`;
- g+=`<text x="${W-8}" y="${Y0+15}" text-anchor="end">${esc(o.x||'수량')}</text><text x="${X0+8}" y="13">${esc(o.y||'가격')}</text>${o.nz?'':`<text x="${X0-6}" y="${Y0+14}" text-anchor="end">0</text>`}`}
+ g+=`<text data-k="1" x="${W-8}" y="${Y0+NY}" text-anchor="end">${esc(o.x||'수량')}</text><text data-k="1" x="${X0+8}" y="13">${esc(o.y||'가격')}</text>${o.nz||(o.xt||[]).some(([x,t])=>x<.6||t=='0')||(o.yt||[]).some(([y,t])=>y<.8||/^(0$|[-−])/.test(t))?'':`<text data-k="1" x="${X0-6}" y="${Y0+14}" text-anchor="end">0</text>`}`}
  (o.bx||[]).forEach(([x,y,w,h,t,c])=>{const L=String(t).split('\n');g+=`<rect x="${sx(x-w/2)}" y="${sy(y+h/2)}" width="${w*19.5}" height="${h*15}" rx="7" fill="${c||'#fff8e6'}" stroke="#8a7a60" stroke-width="1.3"/>`+L.map((l,i)=>`<text x="${sx(x)}" y="${sy(y)+4+(i-(L.length-1)/2)*14}" text-anchor="middle" font-weight="700">${esc(l)}</text>`).join('')});
  (o.pt||[]).forEach(p=>{if(p.g)g+=`<path d="M${X0} ${sy(p.y)}H${sx(p.x)}V${Y0}" stroke="#9a8f7c" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>`});
  (o.l||[]).forEach(l=>{const [a,b,c,d]=l.p;g+=`<path d="M${sx(a)} ${sy(b)}L${sx(c)} ${sy(d)}" stroke="${l.c||'#2a2620'}" stroke-width="2.2" ${l.d?'stroke-dasharray="6 4"':''} fill="none"/>`;if(l.t){const tw=[...l.t].reduce((w,ch)=>w+(/[가-힣]/.test(ch)?11:6.8),0);g+=sx(c)+4+tw>W?`<text x="${Math.min(W-tw/2-2,(sx(a)+sx(c))/2)}" y="${Math.min(sy(b),sy(d))-6}" text-anchor="middle" font-weight="700">${esc(l.t)}</text>`:`<text x="${sx(c)+4}" y="${sy(d)+(d>b?-2:5)}" font-weight="700">${esc(l.t)}</text>`}});
  (o.ar||[]).forEach(([a,b,c,d])=>{g+=`<path d="M${sx(a)} ${sy(b)}L${sx(c)} ${sy(d)}" stroke="#5b7fa8" stroke-width="2" marker-end="url(#ga)"/>`});
  (o.pt||[]).forEach(p=>{if(!p.n)g+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="3.6" fill="#2a2620"/>`;if(p.t)g+=`<text x="${sx(p.x)+(p.dx||6)}" y="${sy(p.y)+(p.dy||-6)}" font-weight="700">${esc(p.t)}</text>`});
- (o.xt||[]).forEach(([x,t])=>{g+=`<text x="${sx(x)}" y="${Y0+15}" text-anchor="middle">${esc(t)}</text>`});
- (o.yt||[]).forEach(([y,t])=>{g+=`<text x="${X0-5}" y="${sy(y)+4}" text-anchor="end">${esc(t)}</text>`});
+ (o.xt||[]).forEach(([x,t])=>{g+=`<text data-k="1" x="${sx(x)}" y="${Y0+15}" text-anchor="middle">${esc(t)}</text>`});
+ (o.yt||[]).forEach(([y,t])=>{g+=`<text data-k="1" x="${X0-5}" y="${sy(y)+4}" text-anchor="end">${esc(t)}</text>`});
  (o.tx||[]).forEach(([x,y,t])=>{g+=`<text x="${sx(x)}" y="${sy(y)}" text-anchor="middle">${esc(t)}</text>`});
- return `<svg class="qgr" viewBox="0 0 ${W} ${H}" font-size="12.5" fill="#2a2620" font-family="inherit">${g}</svg>`}
+ return GFIT(g,W,H)}
 // ---- 수식 표기: 문장 속 $...$ 를 간단한 TeX 문법으로 그려 줌 (수리 과목) ----
 const MSYM={to:'→',infty:'∞',le:'≤',ge:'≥',leq:'≤',geq:'≥',ne:'≠',neq:'≠',pi:'π',cdot:'·',times:'×',div:'÷',pm:'±',prime:'′',alpha:'α',beta:'β',gamma:'γ',theta:'θ',lt:'&lt;',gt:'&gt;',dots:'…',ldots:'…',cdots:'⋯',therefore:'∴',because:'∵',Rightarrow:'⇒',Leftrightarrow:'⇔',quad:' ',in:'∈',mid:'|',lambda:'λ',mu:'μ',phi:'φ',varphi:'φ',sigma:'σ',delta:'δ',Delta:'Δ',omega:'ω',angle:'∠',perp:'⊥',parallel:'∥',triangle:'△',circ:'°',approx:'≈',sum:'Σ',cap:'∩',cup:'∪',subset:'⊂',bot:'⊥',ast:'∗',overrightarrow:'',vec:''};
 function mxp(s){let i=0,o='';

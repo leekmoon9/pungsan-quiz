@@ -43,7 +43,7 @@ ENG.add('t1',{u:2,n:'리즈의 노트북',no:'본문 1',src:'교과서 4과 본�
   {g:'글의 내용',q:'윗글에서 리즈가 노트북 수리를 망설이는 이유로 알맞지 않은 것은?\n\n'+S.join(' '),o:['수리점이 집에서 너무 멀어서','수리가 비쌀 수 있어서','수리에 오랜 시간이 걸릴 수 있어서','노트북이 5년 정도 되어서','새것을 사는 편이 합리적으로 보여서'],a:0,e:'집에서 먼 것은 언급되지 않았어요.'}],
  X:[
   {k:'gr',marks:[['dropped','dropped'],['damaging','damaging'],['turns','turn'],['hesitating','hesitating'],['getting','getting']],e:'③ 주어 it(단수) → turns.'},
-  {k:'vo',marks:[['accidentally','accidentally'],['seriously','seriously'],['cracked','cracked'],['expensive','cheap'],['reasonable','reasonable']],e:'③ 수리를 망설이는 이유이므로 수리가 ‘비쌀(expensive)’ 수 있다는 흐름이에요.'},
+  {k:'vo',marks:[['accidentally','accidentally'],['seriously','seriously'],['cracked','cracked'],['expensive','cheap'],['reasonable','reasonable']],e:'④ 수리를 망설이는 이유이므로 수리가 ‘비쌀(expensive)’ 수 있다는 흐름이에요.'},
   {k:'bl',ph:'she will be contributing to a serious problem',o:['she will be contributing to a serious problem','she will be saving a lot of money','she will be helping the environment','she will be learning how to repair','she will be solving all her problems'],e:'노트북을 쓰레기통에 버리면 전자 폐기물이라는 심각한 문제에 일조하게 돼요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['손상된 노트북을 그냥 버리면 전자 폐기물 문제에 일조하게 된다','새 노트북을 사는 것이 항상 최선이다','수리는 언제나 저렴하다','노트북은 5년 이상 쓰면 안 된다','스터디 모임은 중요하다'],e:'반전(However) 이후의 핵심은 버리면 전자 폐기물 문제에 일조한다는 점이에요.'},
   {k:'mc',g:'제목 추론',q:'윗글의 제목으로 가장 적절한 것은?',o:['To Repair or to Throw Away?','The History of Laptops','How to Study in Groups','Why New Is Always Better','The Joy of Shopping Online'],e:'수리할지 버릴지에 대한 고민이 중심이에요.'},
@@ -55,7 +55,7 @@ ENG.add('t1',{u:2,n:'리즈의 노트북',no:'본문 1',src:'교과서 4과 본�
  V:[
   {g:'영어 어휘 활용',q:'다음 글의 빈칸 (A)~(C)에 들어갈 말로 가장 적절한 것은?\n\nLiz (A) dropped her laptop, (B) the screen. A repair can be (C) and slow.',o:['accidentally – damaging – expensive','seriously – cracking – cheap','accidentally – reasonable – fast','hesitating – damaging – expensive','accidentally – purchasing – free'],a:0,e:'(A) accidentally(실수로) (B) damaging(손상시키며) (C) expensive(비싼).'},
   {g:'영어 어휘 활용',q:'다음 중 의미가 서로 비슷하지 않은 말끼리 짝지어진 것은?',o:['besides – moreover · option – choice','purchase – buy · hesitate – pause','repair – fix · reasonable – sensible','damage – harm · seriously – badly','expensive – cheap · crack – break'],a:4,e:'expensive(비싼)와 cheap(싼)은 반대예요.'},
-  {g:'영어 어휘 활용',q:'다음 중 밑줄 친 option이 윗글(선택(지))과 같은 뜻으로 쓰인 것은?',o:['Repair is a reasonable __option__.','The car has an extra __option__.','He has an __option__ to buy the house.','I had no __option__ but to wait.','Choose the best __option__ below.'],a:0,e:'윗글의 option = 선택(지). 나머지도 비슷하지만 ①이 윗글과 같은 쓰임이에요.'}],
+  {g:'영어 어휘 활용',q:'윗글에 쓰인 option과 바꿔 쓸 수 있는 말로 가장 적절한 것은?',o:['choice','opinion','operation','obstacle','opponent'],a:0,e:'윗글의 option은 ‘선택(지)’이므로 choice와 바꿔 쓸 수 있어요. opinion 의견, operation 작동, obstacle 장애물, opponent 상대.'}],
  M:[
   {k:'gr',marks:[['dropped','dropped'],['turns','turns'],['have','has'],['hesitating','hesitating'],['might','might']],e:'③ 조동사 can 뒤에는 동사원형 have.'},
   {k:'bl',ph:'getting rid of the old one and purchasing a new one',o:['getting rid of the old one and purchasing a new one','keeping the old one and repairing it','borrowing a laptop from a friend','selling the laptop to a store','waiting until the screen heals'],e:'새것을 사는 것이 더 합리적으로 보일 수 있다는 내용이에요.'},
@@ -107,7 +107,7 @@ ENG.add('t2',{u:2,n:'전자 폐기물이란',no:'본문 2',src:'교과서 4과 �
   {g:'진행 수동태',q:'다음 문장의 ⓐ에서 어법에 맞는 것은?\n\nEfforts are ⓐ(being made / making) to address this problem.',o:['being made','making','made','been making','to make'],a:0,e:'efforts는 ‘이루어지는’ 수동 관계 → are being made.'},
   {g:'글의 내용',q:'윗글에서 전자 폐기물이 위험한 이유로 제시된 것은?\n\n'+S.join(' '),o:['납 같은 유독 물질이 들어 있어 건강과 환경에 해로워서','소리가 너무 시끄러워서','가격이 비싸서','부피가 너무 작아서','재활용이 쉬워서'],a:0,e:'③: 납과 같은 유독 물질 때문에 건강·환경 위험 요소예요.'}],
  X:[
-  {k:'gr',marks:[['refers','refers'],['discarded','discarded'],['contained','contained'],['is','are'],['increasing','increasing']],e:'③ 주어 e-waste(단수) → is.'},
+  {k:'gr',marks:[['refers','refers'],['discarded','discarded'],['contained','contained'],['is','are'],['increasing','increasing']],e:'④ 주어 e-waste(단수) → is.'},
   {k:'vo',marks:[['toxic','toxic'],['hazard','hazard'],['alarming','alarming'],['increase','decrease'],['practical','practical']],e:'④ 전자 폐기물 발생량이 늘고 있으므로 ‘증가(increase)’예요.'},
   {k:'bl',ph:'the amount of e-waste produced each year is increasing at an alarming rate',o:['the amount of e-waste produced each year is increasing at an alarming rate','the amount of e-waste has stayed the same for years','e-waste is easily recycled worldwide','e-waste is decreasing at a slow rate','most e-waste is produced by experts'],e:'바로 뒤에서 2021년의 증가율을 제시해요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['전자 폐기물은 유독하고 빠르게 늘고 있어 해결 노력이 필요하다','전자 폐기물은 곧 사라질 것이다','전자 기기는 오래 쓸수록 위험하다','전문가들은 전자 폐기물을 무시한다','수리는 이미 완벽히 해결되었다'],e:'위험성과 증가 추세, 그리고 대응 노력이 핵심이에요.'},
@@ -185,7 +185,7 @@ ENG.add('t3',{u:2,n:'수리할 권리 운동',no:'본문 3',src:'교과서 4과 
   {g:'글의 내용',q:'윗글에서 수리할 권리 운동의 요구로 언급되지 않은 것은?\n\n'+S.join(' '),o:['수리 서비스의 가격을 모두 인하할 것','제품 정보를 모든 사람이 이용하게 할 것','제3자도 부품과 도구를 얻을 수 있게 할 것','맞춤 소프트웨어 설치를 막지 말 것','수리가 쉽도록 기기를 설계할 것'],a:0,e:'가격 인하는 언급되지 않았어요.'}],
  X:[
   {k:'gr',marks:[['dispose','dispose'],['require','requires'],['allow','allow'],['promoting','promoting'],['prohibited','prohibited']],e:'② 조동사 may 뒤에는 동사원형 require.'},
-  {k:'vo',marks:[['intentionally','intentionally'],['unable','able'],['obtain','obtain'],['prohibited','prohibited'],['accomplished','accomplished']],e:'③ 문제 상황이므로 소비자는 설명서를 구하지 ‘못하는(unable)’ 경우가 흔해요.'},
+  {k:'vo',marks:[['intentionally','intentionally'],['unable','able'],['obtain','obtain'],['prohibited','prohibited'],['accomplished','accomplished']],e:'② 문제 상황이므로 소비자는 설명서를 구하지 ‘못하는(unable)’ 경우가 흔해요.'},
   {k:'bl',ph:'the right to fix it yourself or bring it to a technician of your choice',o:['the right to fix it yourself or bring it to a technician of your choice','the duty to throw it away after use','the chance to buy a newer model','the permission to copy the software','the order to return it to the manufacturer'],e:'수리할 권리 운동은 제품을 직접 수리하거나 원하는 기술자에게 맡길 권리를 요구해요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['수리할 권리 운동은 소비자가 제품을 쉽게 고칠 수 있도록 법과 제도를 요구한다','수리할 권리는 제조업체의 의무이다','수리는 공식 서비스 센터에서만 가능하다','수리점은 점점 사라지고 있다','맞춤 소프트웨어는 금지되어야 한다'],e:'소비자의 수리할 권리를 보장하려는 운동이 핵심이에요.'},
   {k:'mc',g:'제목 추론',q:'윗글의 제목으로 가장 적절한 것은?',o:['The Right to Repair: Fighting for Fixable Products','How to Open a Repair Shop','Why Manufacturers Always Win','The Story of Official Service Centers','Software for Beginners'],e:'수리할 권리 운동을 다룬 글이에요.'},
@@ -253,10 +253,10 @@ ENG.add('t4',{u:2,n:'프랑스의 수리 가능성 지수',no:'본문 4',src:'�
   {g:'be designed to V',q:'다음 빈칸에 알맞은 한 단어를 쓰시오.\n\nThe index was designed [빈칸] have two positive effects.',a:['to'],m:'to',e:'be designed to V = ~하도록 설계되다.'},
   {g:'with + 목적어 + -ing',q:'with fewer electronic and electrical items ending up in its landfills\n\n밑줄 친 __ending up__의 설명으로 알맞은 것은?',o:['with + 목적어 + 현재분사(부대 상황)','동명사 주어','과거분사','명사','진행형 동사'],a:0,e:'items가 ‘끝나게 되는’ 능동 관계 → with + 목적어 + -ing.'},
   {g:'be likely to',q:'다음 빈칸에 알맞은 한 단어를 쓰시오.\n\nThe impact of the index is [빈칸] to spread far beyond France. (~할 가능성이 높다)',a:['likely'],m:'likely',e:'be likely to V = ~할 가능성이 높다.'},
-  {g:'글의 내용',q:'윗글에서 수리 가능성 지수가 고려하는 요소로 언급되지 않은 것은?\n\n'+S.join(' '),o:['제품의 디자인 색상','수리 정보의 이용 가능성','분해의 용이성','예비 부품의 가격','제품의 무게'],a:0,e:'고려 요소는 정보 이용 가능성, 분해 용이성, 부품 가격이에요. 색상은 표시 방식이에요.'}],
+  {g:'글의 내용',q:'수리 가능성 지수에 대한 윗글의 내용과 일치하지 않는 것은?\n\n'+S.join(' '),o:['제품이 판매된 수량을 점수에 반영한다.','0점부터 10점까지의 점수로 나타낸다.','수리 정보를 얻을 수 있는지를 고려한다.','분해가 얼마나 쉬운지를 고려한다.','예비 부품의 가격을 고려한다.'],a:0,e:'고려 요소는 정보 이용 가능성, 분해 용이성, 부품 가격이에요. 판매 수량은 나오지 않아요.'}],
  X:[
-  {k:'gr',marks:[['passed','passed'],['requires','requires'],['ranging','ranging'],['lets','let'],['indicates','indicates']],e:'② 주어 the index(단수) → lets.'},
-  {k:'vo',marks:[['repairability','repairability'],['availability','availability'],['bright','bright'],['positive','negative'],['sustainable','sustainable']],e:'③ 지수는 ‘긍정적인(positive)’ 두 가지 효과를 내도록 설계되었어요.'},
+  {k:'gr',marks:[['passed','passed'],['requires','requires'],['ranging','ranging'],['lets','let'],['indicates','indicates']],e:'④ 주어 the index(단수) → lets.'},
+  {k:'vo',marks:[['repairability','repairability'],['availability','availability'],['bright','bright'],['positive','negative'],['sustainable','sustainable']],e:'④ 지수는 ‘긍정적인(positive)’ 두 가지 효과를 내도록 설계되었어요.'},
   {k:'bl',ph:'make a transition to a more sustainable society',o:['make a transition to a more sustainable society','make a decision to stop producing devices','make a profit from selling old devices','make a promise to buy new devices','make a mistake in measuring waste'],e:'쓰레기가 줄면서 더 지속 가능한 사회로 전환할 수 있다는 내용이에요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['프랑스의 수리 가능성 지수는 소비자와 제조업체를 변화시키고 다른 나라로도 확산될 수 있다','프랑스는 모든 전자 제품을 금지했다','지수는 수리 비용을 정해 준다','제조업체는 지수를 표시할 의무가 없다','지수는 다섯 가지 제품에만 효과가 있다'],e:'지수의 효과와 확산 가능성이 핵심이에요.'},
   {k:'mc',g:'제목 추론',q:'윗글의 제목으로 가장 적절한 것은?',o:['France’s Repairability Index: A Model for the World','How to Fix a Washing Machine','The History of French Cuisine','Why Lawn Mowers Are Dangerous','A Guide to Online Shopping'],e:'프랑스의 수리 가능성 지수와 확산을 다룬 글이에요.'},
@@ -327,22 +327,22 @@ ENG.add('t5',{u:2,n:'수리 카페',no:'본문 5',src:'교과서 4과 본문 5',
   {g:'enable A to V',q:'다음 빈칸에 알맞은 한 단어를 쓰시오.\n\nRepair Cafés enable individuals [빈칸] maintain their devices. (A가 ~할 수 있게 하다)',a:['to'],m:'to',e:'enable + 목적어 + to V.'},
   {g:'글의 내용',q:'윗글에서 최초의 수리 카페에 대한 설명으로 알맞은 것은?\n\n'+S.join(' '),o:['2009년 네덜란드 암스테르담에서 문을 열었다','2020년 프랑스에서 문을 열었다','미국에서 처음 생겼다','자원봉사 없이 운영되었다','유료로 운영되었다'],a:0,e:'⑤: 2009년 네덜란드 암스테르담에서 문을 열었어요.'}],
  X:[
-  {k:'gr',marks:[['given','given'],['occurs','occur'],['gather','gather'],['staffed','staffed'],['opened','opened']],e:'① 선행사 the damage(단수) → occurs.'},
+  {k:'gr',marks:[['given','given'],['occurs','occur'],['gather','gather'],['staffed','staffed'],['opened','opened']],e:'② 선행사 the damage(단수) → occurs.'},
   {k:'vo',marks:[['technical','technical'],['neighboring','neighboring'],['invaluable','worthless'],['popularity','popularity'],['sustainable','sustainable']],e:'③ 카페는 ‘매우 귀중한(invaluable)’ 기술과 지식을 나누도록 장려해요.'},
   {k:'bl',ph:'enable individuals to maintain their devices and extend their life spans',o:['enable individuals to maintain their devices and extend their life spans','force people to buy more devices','prevent volunteers from teaching','replace broken devices with new ones','reduce the use of electronics entirely'],e:'수리 카페는 개인이 기기를 유지하고 수명을 늘릴 수 있게 해요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['수리 카페는 함께 고치고 배우며 지속 가능한 관점을 키우는 공간이다','수리 카페는 새 기기를 판매한다','수리 카페는 네덜란드에만 있다','수리 카페는 전문가만 이용한다','수리 카페는 곧 사라질 것이다'],e:'수리 카페의 확산과 의의가 핵심이에요.'},
   {k:'mc',g:'제목 추론',q:'윗글의 제목으로 가장 적절한 것은?',o:['Repair Cafés: Fixing Things Together','How to Buy a Cheap Laptop','The Secret of Dutch Cooking','Why Coffee Is Popular','The Future of Space Travel'],e:'수리 카페를 소개한 글이에요.'},
   {k:'sm',s:'Repair Cafés let people (A) broken devices with the help of volunteers, which reduces e-waste and (B) a sustainable perspective.',o:['fix – fosters','sell – ignores','hide – blocks','discard – weakens','buy – lowers'],e:'(A) 고치다(fix) (B) 키우다(fosters).'},
-  {k:'ins',s:5,at:[3,4,5,6,7],e:'It was such a success ~의 It은 앞 문장의 최초의 수리 카페를 가리켜요. ⑤ 바로 뒤에 와요.'},
+  {k:'ins',s:5,at:[3,4,5,6,7],e:'It was such a success ~의 It은 앞 문장의 최초의 수리 카페를 가리켜요.'},
   {k:'ord',cut:[3,3,3],lab:['B','C','A'],e:'(B) 수리 카페 소개와 첫 카페 → (C) 확산과 의의 → (A) 인기와 앞으로의 영향.'},
   {g:'영작',q:'다음 빈칸에 알맞은 한 단어를 쓰시오.\n\nBefore [빈칸], there were Repair Cafés in over 30 countries. (오래지 않아)',a:['long'],m:'long',e:'before long = 오래지 않아.'},
   {g:'어법 문장 고르기',q:'다음 중 어법상 올바른 문장은?',o:['They are free places where people can fix their broken devices.','They are free places which people can fix their broken devices.','They are free places where people can fix them their broken devices.','They are free places in where people can fix their broken devices.','They are free places what people can fix their broken devices.'],a:0,e:'장소 선행사 + 관계부사 where + 완전한 절.'}],
  V:[
   {g:'영어 어휘 활용',q:'다음 글의 빈칸 (A)~(C)에 들어갈 말로 가장 적절한 것은?\n\nRepair Cafés are (A) by volunteers and help people (B) their devices, which extends their (C).',o:['staffed – maintain – life spans','prevented – gather – materials','staffed – sign up – perspectives','gathered – spread – popularity','founded – extend – maintenance'],a:0,e:'(A) staffed(근무하는) (B) maintain(유지하다) (C) life spans(수명).'},
   {g:'영어 어휘 활용',q:'다음 중 의미가 서로 비슷하지 않은 말끼리 짝지어진 것은?',o:['invaluable – priceless · foster – promote','gather – assemble · extend – lengthen','neighboring – nearby · perspective – viewpoint','technical – specialized · furthermore – moreover','popularity – fame · invaluable – worthless'],a:4,e:'invaluable(매우 귀중한)과 worthless(가치 없는)는 반대예요.'},
-  {g:'영어 어휘 활용',q:'다음 중 밑줄 친 spread가 윗글(퍼지다)과 같은 뜻으로 쓰인 것은?',o:['The news will __spread__ quickly.','Please __spread__ butter on the bread.','She __spread__ the map on the table.','A disease can __spread__ by air.','The farmers __spread__ seeds.'],a:0,e:'윗글의 spread = (아이디어가) 퍼지다. ①이 같은 쓰임이에요.'}],
+  {g:'영어 어휘 활용',q:'다음 중 밑줄 친 spread가 윗글(퍼지다)과 같은 뜻으로 쓰인 것은?',o:['The news will __spread__ quickly.','Please __spread__ butter on the bread.','She __spread__ the map on the table.','The bird __spread__ its wings.','The farmers __spread__ fertilizer on the field.'],a:0,e:'윗글의 spread = (아이디어가) 퍼지다. ⟦1⟧의 소식이 ‘퍼지다’가 같은 쓰임이고, 나머지는 ‘바르다, 펼치다, 뿌리다’예요.'}],
  M:[
-  {k:'gr',marks:[['given','given'],['started','started'],['staffed','staffed'],['spread','spread'],['continue','continues']],e:'⑨ 주어 They(복수) → continue.'},
+  {k:'gr',marks:[['given','given'],['started','started'],['staffed','staffed'],['spread','spread'],['continue','continues']],e:'⑤ 주어 They(복수) → continue.'},
   {k:'bl',ph:'foster a sustainable perspective that can have a huge positive impact on our future',o:['foster a sustainable perspective that can have a huge positive impact on our future','encourage people to buy more things','discourage people from learning','replace human skills with machines','make repairs more expensive'],e:'수리 카페는 미래에 긍정적 영향을 줄 지속 가능한 관점을 키워 줘요.'},
   {k:'ins',s:7,at:[5,6,7,8,9],e:'Along with preventing ~는 앞(확산)에 이어 수리 카페의 의의를 소개하는 문장이에요.'}]
 });
@@ -394,8 +394,8 @@ ENG.add('t6',{u:2,n:'수리가 일상인 세상',no:'본문 6',src:'교과서 4�
   {g:'결과의 분사구문',q:'..., making our planet a cleaner, healthier place for everyone.\n\n밑줄 친 __making__ 분사구문의 의미로 알맞은 것은?',o:['그 결과 ~하게 만든다','~하기 위해','~하는 동안','~하기 전에','~일지라도'],a:0,e:'결과를 덧붙이는 분사구문이에요.'},
   {g:'글의 내용',q:'윗글에서 리즈가 수리가 일상인 세상에서 할 수 있는 일로 언급되지 않은 것은?\n\n'+S.join(' '),o:['중고 노트북을 팔아 큰돈을 버는 것','부품을 온라인으로 주문해 교체하는 것','가장 가까운 수리 카페에서 조언을 얻는 것','수리 가능성 점수가 높은 노트북을 사는 것','선택지가 비싼 수리나 새 구매로 한정되지 않는 것'],a:0,e:'중고 노트북 판매는 언급되지 않았어요.'}],
  X:[
-  {k:'gr',marks:[['remember','remember'],['dropped','dropped'],['lived','lived'],['was','were'],['limited','limited']],e:'② 동명사 주어 repairing ~(단수) → was.'},
-  {k:'vo',marks:[['simply','simply'],['limited','limited'],['necessary','necessary'],['nearest','farthest'],['sustainable','sustainable']],e:'⑤ 손상된 기기를 ‘가장 가까운(nearest)’ 수리 카페에 가져간다는 흐름이에요.'},
+  {k:'gr',marks:[['remember','remember'],['dropped','dropped'],['lived','lived'],['was','were'],['limited','limited']],e:'④ 동명사 주어 repairing ~(단수) → was.'},
+  {k:'vo',marks:[['simply','simply'],['limited','limited'],['necessary','necessary'],['nearest','farthest'],['sustainable','sustainable']],e:'④ 손상된 기기를 ‘가장 가까운(nearest)’ 수리 카페에 가져간다는 흐름이에요.'},
   {k:'bl',ph:'a future we can all enjoy if we work toward it together',o:['a future we can all enjoy if we work toward it together','a future we cannot reach at all','a future in which only experts can repair','a future that has already arrived','a future that depends on new laws only'],e:'지속 가능한 세상은 우리가 함께 노력하면 누릴 수 있는 미래예요.'},
   {k:'mc',g:'요지 파악',q:'윗글의 요지로 가장 적절한 것은?',o:['수리가 일상이 되면 선택지가 넓어지고 전자 폐기물이 줄어 지구가 더 깨끗해진다','리즈는 노트북을 새로 샀다','수리 카페는 일부 나라에서만 가능하다','수리 가능성 점수는 필요 없다','전자 폐기물은 늘 수밖에 없다'],e:'함께 노력해 만드는 지속 가능한 세상이 핵심이에요.'},
   {k:'mc',g:'제목 추론',q:'윗글의 제목으로 가장 적절한 것은?',o:['A Future Where Repair Is Part of Daily Life','Liz’s Trip Abroad','The Cost of New Laptops','How to Study with Friends','The History of Cafés'],e:'수리가 일상이 된 미래를 그린 글이에요.'},
