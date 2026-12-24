@@ -19,7 +19,7 @@ async function hngGo(r){r=r||'subj/'+HNG;if(!hngOn())return subjects();
 const hngLv=p=>p>=80?1:p>=70?2:p>=60?3:0;
 const hngLvT=p=>{const v=hngLv(p);return v?`${v}급이에요!`:`3급까지 ${Math.ceil(60-p)}점 남았어요`};
 // 홈 칸. 데이터를 받기 전에도 진행도를 보여 주려고 전체 문제 수를 적어 둔다(tools/check_hng.js가 맞는지 검사)
-const HNG_N=840;
+const HNG_N=1540;
 function hngSec(){if(!hngOn())return '';let c=0;for(const k in R)if(/^hg\d\d[bx]\d/.test(k))c++;const p=Math.min(100,Math.round(c/HNG_N*100));
  return `<div class="n-hng"><h3>한능검</h3><button onclick="hngGo()" aria-label="한국사능력검정시험 심화 ${p}%">${cvI(HNG)}<span class="hn-t"><b>한국사능력검정시험 심화</b><span class="n-pr"><span class="n-bar"><i data-w="${p}" style="width:0"></i></span><em>${p}%</em></span></span>${NI(NP.ch,20,2.3)}</button></div>`}
 // ===== 기출문제: 회차마다 풀기·해설, 문제지와 정답표 PDF 받기 (누구나) =====
