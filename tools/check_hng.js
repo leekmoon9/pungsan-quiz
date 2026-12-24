@@ -1,6 +1,6 @@
 // 한능검 검사: node tools/check_hng.js   (형식, 개수, 유형 이름, 그림 파일, 필기 블록, 문제 수 표시)
 const fs=require('fs'),path=require('path'),vm=require('vm');process.chdir(path.join(__dirname,'..'));
-const rd=f=>fs.readFileSync(f,'utf8'),src=rd('js/hng.js'),files=['data/hng.js',...src.match(/HNG_U=\[(.+?)\]/)[1].match(/\w+/g).map(x=>`data/hng/${x}.js`),'data/hng9.js'];
+const rd=f=>fs.readFileSync(f,'utf8'),src=rd('js/hng.js'),files=['data/hng.js',...src.match(/HNG_U=\[(.+?)\]/)[1].match(/\w+/g).map(x=>`data/hng/${x}.js`),'data/hng/m.js','data/hng9.js'];
 const c=vm.createContext({console});vm.runInContext("const HNG='한능검',CUR={},NOTE={},MOCK={},TIPS={};"+files.map(rd).join('\n')+';this.X={CUR,NOTE,MOCK,TIPS,HNGD}',c);
 const {CUR,NOTE,MOCK,TIPS,HNGD}=c.X,H='한능검';let bad=0;const no=(...a)=>{bad++;console.log('✗',...a)};
 const other=fs.readdirSync('data').filter(f=>!/^hng/.test(f)).map(f=>rd('data/'+f)).join('\n')+rd('js/data-passes.js');

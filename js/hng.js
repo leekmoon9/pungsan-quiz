@@ -1,7 +1,7 @@
 // ===== 한능검: 학년·선택과목과 상관없이 홈에 따로 있는 칸 =====
 // 데이터는 처음 열 때 받는다(앱이 켜지는 속도에 영향이 없게). 과목 화면·필기·문제는 다른 과목과 같은 화면을 쓴다
-// 단원 파일: data/hng/{대단원}{중단원}.js. 내용을 고치면 HNG_V를 올린다
-const HNG_V=2,HNG_U=['1','21','22','23','24','31','32','33','34','41','42','43','51','52','53','61','62','63','71','72','73','81','82','83','91','92','93'],HNG_FILES=[['data/hng.js'],HNG_U.map(x=>`data/hng/${x}.js`),['data/hng9.js']];
+// 단원 파일: data/hng/{대단원}{중단원}.js, 모의고사: data/hng/m.js. 내용을 고치면 HNG_V를 올린다
+const HNG_V=2,HNG_U=['1','21','22','23','24','31','32','33','34','41','42','43','51','52','53','61','62','63','71','72','73','81','82','83','91','92','93'],HNG_FILES=[['data/hng.js'],[...HNG_U,'m'].map(x=>`data/hng/${x}.js`),['data/hng9.js']];
 const hngOn=()=>HNG_OPEN||STAFF();
 let HNGP=null;
 const hngAdd=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s+'?v='+HNG_V;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(s))};document.body.appendChild(e)});
