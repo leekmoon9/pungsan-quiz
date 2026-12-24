@@ -1153,6 +1153,7 @@ function learnHome(n){const D=lhData(n),c=lhCta(n,D),CK=NI(NP.ck,16,2.8);
   const right=(uDone(n,u)?DNB:'')+(qs.length&&U.m.length>1?`<button class="sb-all" onclick="socGo('${n}',${u})" aria-label="이 ${KLB[n]?'교재':'단원'} 전체 풀기 ${so}/${qs.length}">전체 풀기<em>${so}/${qs.length}</em>${NI(NP.ch,16,2.4)}</button>`:'');
   return `<section class="sb-un${nw?'':' sb-nn'}"${nw?` style="--nw:${Math.max(30,Math.ceil(nw))}px"`:''}><h2>${rm?`<span>${rm}</span>`:''}<b>${t}</b>${right}</h2>${rows}</section>`}).join('');
  const qk=[];
+ if(n==HNG)qk.push(['기출문제',`${gcCnt()}/${GCL.length}`,'gcPage()']);
  if(D.hasMk){const lb=mkLb(n,mkNx(n));qk.push(['모의고사',D.op?(D.mk>=D.mN?'완료':lb.length<=3?lb:`${D.mk}/${D.mN}`):MKLOCK,`mockPage('${n}')`])}
  qk.push(['오답노트',D.uq,`wrongPage('${n}')`],['별표',D.stn,`starPage('${n}')`]);
  if(VOCAB[n])qk.push([VOCAB[n].lb||'단어집',NI(NP.ch,18,2.4),`vocabPage('${n}')`]);
@@ -1249,12 +1250,13 @@ const isStar=id=>!!(R._star&&R._star[id]>0);
 const starBtn=id=>`<button class="stb${isStar(id)?' on':''}" aria-label="별표" aria-pressed="${isStar(id)}" onclick="starTog('${id}',this)">${ICN_STAR}</button>`;
 function starTog(id,el){R._star=R._star||{};const on=!isStar(id),t=Math.floor(Date.now()/1000);R._star[id]=on?t:-t;save();if(el){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}{const c=document.getElementById('solst');if(c&&SOL)c.textContent=solL('s').length}soonMsg(on?'별표 문제에 담았어요.':'별표를 뺐어요.')}
 function starSegs(n,u,k){const segs=[];CUR[n].forEach((U,ui)=>U.m.forEach((M,ki)=>{if(u!==undefined&&(ui!==u||ki!==k))return;const qs=M.q.filter(q=>isStar(q.id));if(qs.length)segs.push({label:(KIND[n]?U.n+' · ':'')+M.n,qs})}));
- if(u===undefined&&MOCK[n]){const qs=mkAll(n).filter(q=>isStar(q.id));if(qs.length)segs.push({label:'모의고사',qs})}return segs}
+ if(u===undefined&&MOCK[n]){const qs=mkAll(n).filter(q=>isStar(q.id));if(qs.length)segs.push({label:'모의고사',qs})}if(u===undefined&&n==HNG){const qs=gcAll().filter(q=>isStar(q.id));if(qs.length)segs.push({label:'기출문제',qs})}return segs}
 function starGo(n,u,k){const segs=starSegs(n,u,k);if(!segs.length){soonMsg('별표한 문제가 없어요.');return}startRun(n,segs,{title:n.split('|').join(' ')+' 별표 문제',practice:true,star:1})}
 function starPage(n){const nm=n.split('|').join(' '),segs=starSegs(n),tot=segs.reduce((a,x)=>a+x.qs.length,0);
  const left=`<div class="n-l sb-l">${sbMini(n)}<div class="sb-big"><strong>${tot}</strong><span>문제를 담았어요</span></div>${tot?`<button class="n-go" onclick="starGo('${n}')">별표 전체 풀기 (${tot}문제)</button>`:''}</div>`;
  let h=CUR[n].map((U,u)=>{const rows=U.m.map((M,k)=>{const qs=M.q.filter(q=>isStar(q.id));return qs.length?sbRow({on:`starGo('${n}',${u},${k})`,t:esc(M.n),r:`<strong>${qs.length}<i>문제</i></strong>`}):''}).join(''),[rm,t]=sbUnit(U);return rows?sbSec(t,rows,rm):''}).join('');
  {const mq=MOCK[n]?mkAll(n).filter(q=>isStar(q.id)):[];if(mq.length)h+=sbSec('모의고사',sbRow({on:`startRun('${n}',[{label:'모의고사',qs:mkAll('${n}').filter(q=>isStar(q.id))}],{title:'${nm} 별표 문제',practice:true,star:1})`,t:'모의고사에서 담은 문제',r:`<strong>${mq.length}<i>문제</i></strong>`}))}
+ if(n==HNG){const gq=gcAll().filter(q=>isStar(q.id));if(gq.length)h+=sbSec('기출문제',sbRow({on:`startRun(HNG,[{label:'기출문제',qs:gcAll().filter(q=>isStar(q.id))}],{title:'${nm} 별표 문제',practice:true,star:1})`,t:'기출문제에서 담은 문제',r:`<strong>${gq.length}<i>문제</i></strong>`}))}
  const tip=`<p class="sb-tip">${ICN_STAR}<span>문제를 풀 때 오른쪽 위 <b>별</b>을 누르면 여기에 모여요. 맞혔지만 헷갈렸던 문제를 담아 두세요.</span></p>`;
  h=tot?h+tip:`<p class="sb-none0">아직 별표한 문제가 없어요.</p>`+tip;
  show(nSub('별표 문제',h,{cls:'sb-pg',left}));animBars()}
@@ -1488,7 +1490,7 @@ const exM=(t,q,pm)=>MX(esc(t||'')).replace(/⟦(\d)⟧/g,(_,d)=>CIRC[q.t=='mc'?p
 
 function startRun(n,segs,meta){R._lw=n;padWipe();OPEN=-1;SS={pid:'run',cat:'all',meta:Object.assign({subj:n,back:"subj('"+n+"')",backLabel:kd(n)[1]+' 선택으로',kind:kd(n)[1]},meta||{}),segs,si:0,qs:segs[0].qs,i:0,resp:{},graded:[]};SS.base={};Object.keys(R).forEach(k=>{if(k[0]!='_')SS.base[k]=1});SS.perm={};segs.forEach(x=>Object.assign(SS.perm,mkPerm(x.qs)));draft=null;QS0=Date.now();SS.sg0=Date.now();quiz()}
 const ttl=()=>SS.meta?SS.meta.title:P(SS.pid).name;
-function goBack(){if(HI>1){LEAVE=1;history.back();return}if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.mp)return mockPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.note)return noteView(...SS.meta.note);if(SS&&SS.meta&&SS.meta.nl)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.star)return starPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.wp)return wrongPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.subj)return subj(SS.meta.subj);subjects()}
+function goBack(){if(HI>1){LEAVE=1;history.back();return}if(SS&&SS.meta&&SS.meta.gc)return gcPage();if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.mp)return mockPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.note)return noteView(...SS.meta.note);if(SS&&SS.meta&&SS.meta.nl)return subj(SS.meta.subj);if(SS&&SS.meta&&SS.meta.star)return starPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.wp)return wrongPage(SS.meta.subj);if(SS&&SS.meta&&SS.meta.subj)return subj(SS.meta.subj);subjects()}
 const qbl=t=>esc(t).replace(/__(.+?)__/g,'<u>$1</u>').replace(/\[빈칸\]/g,'<span class="blk"></span>').replace(/&lt;(보기|자료|표|그림)&gt;/g,'<span style="white-space:nowrap">&lt;$1&gt;</span>');
 function qln(b){return b.split('\n').map(l=>{const m=l.match(/^((?:[ㄱㄴㄷㄹㅁ]\.)|(?:\([가-하A-Z0-9]\)(?!\s*[~,]|[에의은는을를와과]))|(?:[•])|(?:사례 ?\d+:)|(?:(?:갑|을|병|정|무|교사|학생|사회자|기자) ?:))\s*(.*)$/);return m?`<div class="qli"><b>${esc(m[1].replace(/^([갑을병정무]|교사|학생|사회자|기자) ?:$/,'$1'))}</b><span>${qbl(m[2])}</span></div>`:`<div>${qbl(l)}</div>`}).join('')}
 function tbH(t){return `<div class="qtw"><table class="qtb">${t.h?`<tr>${t.h.map(x=>`<th>${qbl(x)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map((x,i)=>i==0&&t.h?`<th>${qbl(x)}</th>`:`<td>${qbl(x)}</td>`).join('')}</tr>`).join('')}</table></div>`}
@@ -1662,17 +1664,18 @@ function solCard(q,no){const r=SOL.get(q)||{},pm=SOL.pm,has=r.v!==undefined&&r.v
 // key: 'm-회차' 또는 'u-단원-중단원-파트'(파트는 b 기본, x 실전, v 어휘)
 const segK=l=>/어휘/.test(l)?'v':/실전/.test(l)?'x':'b';
 function solSet(n,key){const [t,a,b,c]=String(key).split('-');
+ if(t=='g')return n==HNG?gcSol(+a):null;
  if(t=='m'){const M=MOCK[n]&&MOCK[n][+a];return M?{qs:M.q,t:'모의고사 '+(M.hd?M.n:mkLb(n,+a)),mk:1,r:+a}:null}
  const U=CUR[n]&&CUR[n][+a],g=U&&U.m[+b]&&midSegs(n,+a,+b).find(x=>segK(x.label.split(' · ').pop())==c);return g?{qs:g.qs,t:g.label}:null}
 const solOK=(n,key)=>{const S=solSet(n,key);return !!S&&S.qs.length>0&&S.qs.every(q=>R[q.id])};
-function solPage(n,key){const S=solSet(n,key);if(!solOK(n,key))return S&&S.mk?mockPage(n):subj(n);
+function solPage(n,key){const S=solSet(n,key);if(!solOK(n,key))return /^g-/.test(key)?gcPage():S&&S.mk?mockPage(n):subj(n);
  const qs=S.qs,c=qs.filter(q=>R[q.id].ok).length,un=qs.filter(isUnf).length,pts=S.mk&&qs.some(q=>q.pt),pc=Math.round(c/qs.length*100),tot=Math.round(qs.reduce((a,q)=>a+(q.pt||0),0)*10)/10;
  const old=qs.some(q=>!R[q.id].ok&&R[q.id].v===undefined&&!R[q.id].b&&q.t!='es');
  const st=[['정답률',pc,'%'],...(pts?[['맞힌 문제',c,'/'+qs.length]]:[]),['틀린 문제',qs.length-c,'']];
- const left=`<section class="n-l qrs"><small>${sNm(n)} · ${esc(S.t)}</small><p class="qrn">${pts?`${mkPts(n,S.r)}<i>/${tot}점</i>`:`${c}<i>/${qs.length}</i>`}</p><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${old?'<p class="qnt">전에 푼 문제는 내가 고른 답이 남아 있지 않아요.</p>':''}<div class="qrb">${un?`<button class="n-go" onclick="solWr('${n}','${key}')">남은 오답 ${un}문제 풀기</button>`:''}<button class="${un?'qb2':'n-go'}" onclick="solRe('${n}','${key}')">전체 다시 풀기</button></div></section>`;
+ const left=`<section class="n-l qrs"><small>${sNm(n)} · ${esc(S.t)}</small><p class="qrn">${pts?`${S.gc?gcPts(S.gc):mkPts(n,S.r)}<i>/${tot}점</i>`:`${c}<i>/${qs.length}</i>`}</p><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${old?'<p class="qnt">전에 푼 문제는 내가 고른 답이 남아 있지 않아요.</p>':''}<div class="qrb">${un?`<button class="n-go" onclick="solWr('${n}','${key}')">남은 오답 ${un}문제 풀기</button>`:''}<button class="${un?'qb2':'n-go'}" onclick="solRe('${n}','${key}')">전체 다시 풀기</button></div></section>`;
  show(nSub('해설 보기',solSec({qs,get:q=>R[q.id],pm:mkPerm(qs)}),{cls:'n-rs',left}));animBars()}
-function solWr(n,key){const S=solSet(n,key);startWrong(n,[{label:S.t,qs:S.qs}],S.mk?{mp:1,back:"mockPage('"+n+"')",title:n.split('|').join(' ')+' 모의고사 오답'}:{})}
-function solRe(n,key){const S=solSet(n,key);if(S.mk)return mockGo(n,S.r);askBox('다시 푸시겠습니까?','다시 푼 결과는 통계에 반영되지 않아요.','다시 풀기').then(ok=>{if(ok)startRun(n,[{label:S.t,qs:S.qs}],{title:n.split('|').join(' '),practice:true})})}
+function solWr(n,key){const S=solSet(n,key);if(S.gc)return gcWrong(S.gc);startWrong(n,[{label:S.t,qs:S.qs}],S.mk?{mp:1,back:"mockPage('"+n+"')",title:n.split('|').join(' ')+' 모의고사 오답'}:{})}
+function solRe(n,key){const S=solSet(n,key);if(S.gc)return gcGo(S.gc);if(S.mk)return mockGo(n,S.r);askBox('다시 푸시겠습니까?','다시 푼 결과는 통계에 반영되지 않아요.','다시 풀기').then(ok=>{if(ok)startRun(n,[{label:S.t,qs:S.qs}],{title:n.split('|').join(' '),practice:true})})}
 function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.resp[q.id].done);
  // 풀이판은 여기서 지우므로 틀린 문제의 풀이 그림만 먼저 떠 둠
  SS.thm=SS.thm||{};if(canPad(SS.meta.subj))rs.forEach(q=>{if(!SS.resp[q.id].ok&&!SS.thm[q.id])SS.thm[q.id]=padThumb(q.id)});padWipe();if(!rs.length)return goBack();
@@ -1681,14 +1684,14 @@ function result(){QS0=0;const rs=(SS.graded||[]).filter(q=>SS.resp[q.id]&&SS.res
  const gs=Object.keys(tg).sort((a,b)=>tg[a].c/tg[a].n-tg[b].c/tg[b].n),pc=Math.round(c/rs.length*100),pts=M.mock&&rs.some(q=>q.pt),sum=L=>r1(L.reduce((a,q)=>a+(q.pt||0),0));
  if(M.t0&&!M.t1)M.t1=Date.now();
  const nt=W?`맞힌 ${c}문제는 오답 완료로 표시했어요. 통계에는 들어가지 않아요.`:M.practice||rs.every(q=>SS.base&&SS.base[q.id])?'다시 푼 결과라서 통계에는 들어가지 않아요.':rs.some(q=>SS.base&&SS.base[q.id])?'전에 풀었던 문제는 처음 결과가 그대로 남아요.':'';
- const bk=M.mp?['모의고사 통계로',`mockPage('${M.subj}')`]:M.note?['필기로 돌아가기','noteView(...SS.meta.note)']:M.nl?['과목으로 돌아가기',`subj('${M.subj}')`]:M.star?['별표 문제로',`starPage('${M.subj}')`]:NEWS(M.subj)&&!M.wp?['과목으로 돌아가기',`subj('${M.subj}')`]:null;
+ const bk=M.gc?['기출문제 목록으로','gcPage()']:M.mp?['모의고사 통계로',`mockPage('${M.subj}')`]:M.note?['필기로 돌아가기','noteView(...SS.meta.note)']:M.nl?['과목으로 돌아가기',`subj('${M.subj}')`]:M.star?['별표 문제로',`starPage('${M.subj}')`]:NEWS(M.subj)&&!M.wp?['과목으로 돌아가기',`subj('${M.subj}')`]:null;
  const st=[['정답률',pc,'%'],...(pts?[['맞힌 문제',c,'/'+rs.length]]:[]),['틀린 문제',wr.length,''],...(M.t0?[['걸린 시간',Math.max(1,Math.round((M.t1-M.t0)/60000)),'분']]:[])];
  const left=`<section class="n-l qrs"><small>${esc(ttl())} · ${labs.map(esc).join(', ')}</small><p class="qrn">${pts?`${sum(rs.filter(q=>SS.resp[q.id].ok))}<i>/${sum(rs)}점</i>`:`${c}<i>/${rs.length}</i>`}</p><h2>${M.mock&&M.subj==HNG?hngLvT(sum(rs.filter(q=>SS.resp[q.id].ok))):pc>=90?'완벽에 가까워요!':pc>=70?'잘했어요!':pc>=50?'조금만 더 하면 돼요':'다시 한 번 풀어 봐요'}</h2><dl>${st.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<i>${u}</i></dd></div>`).join('')}</dl>${nt?`<p class="qnt">${nt}</p>`:''}<div class="qrb">${wr.length?'<button class="n-go" onclick="retryWrong()">틀린 문제만 다시</button>':''}${bk?`<button class="${wr.length?'qb2':'n-go'}" onclick="${bk[1]}">${bk[0]}</button>`:''}</div></section>`;
  let h=`<section><h3>영역별 정답률</h3><div class="qar">${gs.map(k=>{const t=tg[k];return `<div><p><b>${esc(k)}</b><em>${t.c}<i>/${t.n}</i></em></p><span class="n-bar"><i data-w="${Math.round(t.c/t.n*100)}" style="width:0"></i></span>${t.c<t.n&&TIPS[k]?`<small>${MX(esc(TIPS[k]))}</small>`:''}</div>`}).join('')}</div></section>`;
  h+=solSec({qs:rs,get:q=>SS.resp[q.id],pm:SS.perm,thm:SS.thm,ov:1,tab:SS.tab,keep:t=>{SS.tab=t}});
  show(nSub('결과',h,{cls:'n-rs',left}));animBars()}
 function ovr2(id){SS.resp[id].ok=true;if(SS.meta&&SS.meta.mode=='wrong'){R._fx=R._fx||{};R._fx[id]=1;save()}else if(recOK(id)){R[id]=Object.assign({},R[id],{ok:1});save()}result()}
-function retryWrong(){const wr=(SS.graded||[]).filter(q=>SS.resp[q.id]&&!SS.resp[q.id].ok);startRun(SS.meta.subj,[{label:'틀린 문제 다시 풀기',qs:wr}],{title:SS.meta.title,mode:SS.meta.mode=='wrong'||wr.every(q=>R[q.id])?'wrong':undefined,practice:true,wp:SS.meta.wp,note:SS.meta.note})}
+function retryWrong(){const wr=(SS.graded||[]).filter(q=>SS.resp[q.id]&&!SS.resp[q.id].ok);startRun(SS.meta.subj,[{label:'틀린 문제 다시 풀기',qs:wr}],{title:SS.meta.title,mode:SS.meta.mode=='wrong'||wr.every(q=>R[q.id])?'wrong':undefined,practice:true,wp:SS.meta.wp,note:SS.meta.note,gc:SS.meta.gc})}
 
 const fd=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
@@ -1935,11 +1938,11 @@ function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(k=='all'||k=='leader'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
  if(k=='profile')return 'profile';if(k=='admin'){if(/^t\/./.test(v))return 'admin/t';if(/^p\/./.test(v))return 'admin/p';if(/^u\/./.test(v))return 'admin/m';return 'admin'}if(k=='fb')return v=='1'?'profile':NICK?'subjects':'';
- if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='mock'||k=='voc')return 'subj/'+v;if(k=='sol')return (/^m-/.test(rest[1])?'mock/':'subj/')+rest[0];
- if(k=='wrong'||k=='star')return 'subj/'+v;if(k=='quiz'||k=='result'){if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.note)return 'note/'+SS.meta.note.join('/');if(SS&&SS.meta&&SS.meta.star)return 'star/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.wp)return 'wrong/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.pid&&!SS.meta)return 'menu/'+SS.pid;return 'subjects'}
+ if(k=='voc'&&v.includes('/'))return 'voc/'+v.split('/')[0];if(k=='gc')return 'subj/'+v;if(k=='mock'||k=='voc')return 'subj/'+v;if(k=='sol')return (/^m-/.test(rest[1])?'mock/':/^g-/.test(rest[1])?'gc/':'subj/')+rest[0];
+ if(k=='wrong'||k=='star')return 'subj/'+v;if(k=='quiz'||k=='result'){if(SS&&SS.meta&&SS.meta.gc)return 'gc/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.mock&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.note)return 'note/'+SS.meta.note.join('/');if(SS&&SS.meta&&SS.meta.star)return 'star/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.wp)return 'wrong/'+SS.meta.subj;if(SS&&SS.meta&&SS.meta.subj)return 'subj/'+SS.meta.subj;if(SS&&SS.pid&&!SS.meta)return 'menu/'+SS.pid;return 'subjects'}
  return 'subjects'}
 const curR=()=>{const h=location.hash||'';if(!h.startsWith('#/'))return '';try{return decodeURIComponent(h.slice(2))}catch(e){return ''}};
-function findQ(id){for(const p of PASS)for(const q of p.Q)if(q.id==id)return q;for(const n in CUR)for(const U of CUR[n])for(const M of U.m)for(const q of M.q)if(q.id==id)return q;return null}
+function findQ(id){if(/^hg[gm]\d/.test(id))return hngQ(id);for(const p of PASS)for(const q of p.Q)if(q.id==id)return q;for(const n in CUR)for(const U of CUR[n])for(const M of U.m)for(const q of M.q)if(q.id==id)return q;return null}
 function saveSS(){try{if(SS&&SS.segs){keepSafe();sessionStorage.setItem(KEY+'ss',JSON.stringify({meta:SS.meta,si:SS.si,i:SS.i,resp:SS.resp,segs:SS.segs.map(x=>({label:x.label,ids:x.qs.map(q=>q.id)})),gr:(SS.graded||[]).map(q=>q.id),perm:SS.perm||{},base:SS.base||{},sg0:SS.sg0||0}))}}catch(e){}}
 function keepSafe(){try{const q=SS.qs[SS.i],e=document.getElementById('in');if(e&&q&&(q.t=='sh'||q.t=='es')&&!(SS.resp[q.id]&&SS.resp[q.id].done))SS.resp[q.id]={v:e.value}}catch(e){}}
 window.addEventListener('pagehide',saveSS);
@@ -1950,7 +1953,7 @@ function go2(r){
  if(!NICK)return home();
  if(!selOK()&&k!='sel')return pickSel();
  if(k=='subjects')return subjects();if(k=='all')return allSubs();
- if(hngRoute(r)){if(!hngOn())return subjects();if(!hngReady()){if(!CURR)subjects();return hngGo(r)}if(k=='subj')return subj(HNG)}
+ if(hngRoute(r)){if(!hngOn())return subjects();if(!hngReady(r)){if(!CURR)subjects();return hngGo(r)}if(k=='subj')return subj(HNG);if(k=='gc')return gcPage()}
  if(k=='pick'||k=='menu')return subj('독서와|작문');
  if(k=='sel')return pickSel();
  if(k=='subj'&&v&&SUBJ.flat().some(x=>x[0]==v))return subj(v);

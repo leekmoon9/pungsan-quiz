@@ -100,3 +100,6 @@ html body.n .bsh.sb-sheet{padding:10px 22px calc(18px + var(--sb));border-radius
  .sb-ur{grid-template-columns:var(--nw,30px) minmax(0,1fr) auto auto;gap:8px;min-height:62px}.sb-ur>b,.n-pg .sb-ur p{font-size:15px}.n-pg .sb-ur button{height:44px;padding:0 12px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.n-pg .sb-qk button,.n-pg .sb-ur button{transition:none}}
+/* 한능검 기출: 회차 한 줄에 문제지·정답표 받기와 풀기 */
+.sb-ur.gc-r{grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px}.n-pg .gc-r p{font-size:16px;font-weight:700}.gc-r small{display:block;font-size:14px;font-weight:700;color:var(--ac)}
+.n-pg .gc-dl{display:flex;align-items:center;height:42px;padding:0 10px;border-radius:13px;background:var(--sf);font-size:14.5px;font-weight:700;color:#4b505a;text-decoration:none;white-space:nowrap;transition:transform .12s ease-out}.n-pg .gc-dl:active{transform:scale(.96)}.gc-r button{min-width:54px}
