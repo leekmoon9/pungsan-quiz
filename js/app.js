@@ -73,10 +73,10 @@ function rnAsk(){if(!SUBMODE||!NICK||R._rn||document.querySelector('.mdw'))retur
  const i=w.querySelector('#rnv'),b=w.querySelector('[data-a=ok]');i.oninput=()=>{b.disabled=!i.value.trim()};
  w.onclick=e=>{if(e.target.dataset.a!=='ok')return;const v=i.value.trim();if(!v)return;R._rn=v;save();w.remove();soonMsg('실명을 저장했어요.')};
  document.body.appendChild(w)}
-function rnGate(){if(!SUBMODE||!SUBOK||!NICK||R._rn||document.hidden)return;if(document.querySelector('.mdw,.spl,#sporb,.bsw')||!TBR.includes(CURR))return;rnAsk()}
+function rnGate(){if(!SUBMODE||!SUBOK||!NICK||R._rn||document.hidden)return;if(document.querySelector('.mdw,.spl,#sporb,.bsw,#join')||!TBR.includes(CURR))return;rnAsk()}
 setInterval(rnGate,2000);
 async function subBoot(FRESH){SUBMODE=true;PIN='';NICK=ls('subnick')||'';
- if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(selRe);return}
+ if(NICK){try{R=okDV(JSON.parse(ls('rec:'+NICK)))}catch(e){R={}}if(!selOK())pickSel();else if(FRESH&&!/^inbox/.test(curR()))splash();else goR(curR());subLoad().then(()=>{selRe();if(SUBOK&&CURR=='subjects')gradeGate()});return}
  const r=await subLoad();if(r=='nick')return subNickPage();if(r=='ok')return selOK()?splash():pickSel();if(r=='off'){show(adGate('보조 관리자','<p class="ad-note">서버에 연결되지 않았어요.<br>인터넷을 확인하고 다시 열어 주세요.</p><button class="n-go" onclick="location.reload()">다시 시도</button>'))}}
 async function adminLoad(){if(!DB)return;try{const {data,error}=await DB.rpc('admin_me',{p_key:AK()});if(error)return;if(!data){ls('ak',null);OWNER=false;ADMINMODE=false;NICK='';ls('last',null);home();soonMsg('관리자 링크가 맞지 않아요.');return}const srv=okDV(data.data);R=(R._dv===DV)?mrg(srv,R):srv;R._dv=DV;ls('rec:'+NICK,JSON.stringify(R));pulled();sync();selRe()}catch(e){};sendReplies()}
 function adminOn(){ADMINMODE=true;NICK=ADM_NICK;PIN='';ls('last',ADM_NICK);ls('pin',null);try{R=JSON.parse(ls('rec:'+NICK))||{}}catch(e){R={}}if(R._dv!==DV)R={}}
@@ -166,7 +166,7 @@ async function joinAuth(v,p,mode,extra){
  await chkAdmin();REPL=true;thApply();return {ok:true,isNew:st=='new'}}
 // 학교·학년이 없는 회원(개편 전 가입자)은 홈에 들어올 때 꼭 고르게 함(건너뛰기 없음)
 // 앱 색·필기 방식을 아직 안 고른 회원은 처음 한 번 고름
-function gradeGate(){if(!NICK||SUBMODE||ADMINMODE||(R._grade&&R._th)||document.getElementById('join')||typeof joinOpen!='function')return;joinOpen(R._grade?'look':'grade',{onDone:()=>subjects()})}
+function gradeGate(){if(!NICK||(SUBMODE&&!SUBOK)||ADMINMODE||(R._grade&&R._th)||document.getElementById('join')||typeof joinOpen!='function')return;joinOpen(R._grade?'look':'grade',{onDone:()=>subjects()})}
 function home(){const lk=lastNick(),cu=document.getElementById('nk'),nv=cu?cu.value:'';show(`<div class="hero">${AKB()?`<button class="akb" onclick="keyLink()" aria-label="관리자 링크로 로그인">${ICN_KEY}<span>관리자</span></button>`:''}<div class="sa">${stk(0)}</div><div class="hc"><img class="hlogo" src="logo-192.png" alt=""><h1 class="htit" aria-label="풍산 학습">${HW_TITLE}</h1><p class="hsub">풍산고 기말 시험 대비</p>${lk?`<p style="font-size:17px;margin:10px 0 0;color:#2a2620"><b>${esc(lk)}</b>님 환영합니다.</p>`:''}<div class="row" style="justify-content:center;margin-top:20px;flex-direction:column;align-items:center;gap:10px">${lk?'':`<input type="text" id="nk" maxlength="12" placeholder="닉네임 (최대 12자)" value="${esc(nv)}" style="max-width:260px;text-align:center" oninput="ckGo()"><input type="text" class="pw" autocomplete="off" id="pn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호 숫자 4자리" style="max-width:260px;text-align:center" oninput="this.value=this.value.replace(/\D/g,'');ckGo()" onkeydown="if(event.key=='Enter'&&!document.getElementById('go').disabled)enter()"><div class="mut" style="font-size:12px;margin-top:-6px;max-width:260px;line-height:1.5">처음 쓰는 닉네임이면 새로 만들어져요.<br>다른 기기에서도 같은 닉네임·비밀번호로<br>이어서 풀 수 있어요.</div>`}<button class="b" id="go" style="max-width:260px" ${lk?'':'disabled'} onclick="enter()">시작하기</button></div></div><div class="sa">${stk(1)}</div></div>`);setTimeout(()=>{if(document.querySelector('.hero')&&!document.getElementById('join'))instPrompt()},450);const sd=document.createElement('div');sd.id='sides';sd.innerHTML=stkSide();document.body.appendChild(sd);requestAnimationFrame(fitSt);if(!lk&&!AKB()&&!SUBMODE&&!ADMINMODE&&typeof joinOpen=='function'&&!document.getElementById('join'))joinOpen('new')}
 // 앱 열 때 잠깐: 로고와 손글씨 제목 → 홈 (로그인한 사람만). 스티커는 로고·제목 둘레에 같은 간격으로
 // 탭 첫 화면 머리: 제목 줄(오른쪽 아이콘) + 칩 줄. 모든 탭에서 같은 높이
@@ -1730,7 +1730,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v304';
+const APPV='v305';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
