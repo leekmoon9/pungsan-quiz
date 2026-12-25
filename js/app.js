@@ -204,8 +204,8 @@ const THS=[['beige','베이지','#f3ede1'],['navy','남색','#e4e6ec'],['green',
 function thApply(v=thNow()){const b=document.body,t=THS.find(x=>x[0]==v)||THS[0];b.classList.add('n');THS.forEach(x=>b.classList.toggle('t-'+x[0],x===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[2];if(window.snowUp)snowUp()}
 // 테마 고르기: 실제 홈 화면 그림을 보고 고른다. 누르면 바로 바뀜
 function themePage(){const n=thNow(),w=LS()?'l':'p';show(nSub('테마',`<div class="tm-g">${THS.map(([k,t])=>`<button class="${k==n?'on':''}" aria-pressed="${k==n}" onclick="thSet('${k}');themePage()"><span><img src="img/jn/${w}-th-${k}.webp" alt="" ${w=='l'?'width="1180" height="740"':'width="585" height="1266"'}>${k==n?`<i>${NI(NP.ck,20,3)}</i>`:''}</span><b>${t}</b></button>`).join('')}</div>${n=='xmas'?`<div class="tm-sn">${pfTog('눈 내리기',xsOn(),'xsToggle();themePage()')}</div>`:''}`,{cls:'tm-pg'}),'theme')}
-// 필기 보는 방식: 1 쭉 내려 읽기(기본) 2 한 장씩 넘기기 3 교과서와 나란히
-const NMS=[[1,'쭉 내려 읽기'],[2,'한 장씩 넘기기'],[3,'교과서와 나란히']],nmNow=()=>{const v=+R._nm;return v==2||v==3?v:1};
+// 필기 보는 방식: 1 이어보기(기본) 2 넘겨보기 3 원문과 함께보기
+const NMS=[[1,'이어보기'],[2,'넘겨보기'],[3,'원문과 함께보기']],nmNow=()=>{const v=+R._nm;return v==2||v==3?v:1};
 function thSet(v){ls('th',v);ls('thbg','1');if(NICK){R._th=v;R._bg=1;save()}thApply(v)}
 thApply();
 let KV=0;const KC={};
@@ -1728,7 +1728,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v300';
+const APPV='v301';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1757,7 +1757,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  const bk=c=>`<section class="pf-bk ${c}"><h3>선택과목</h3><button class="n-bt" onclick="pickSel()">바꾸기</button>${sel&&sel.length?`<div>${sel.map(n=>COVER[n]?`<img src="${COVER[n]}" alt="${esc(sNm(n))}">`:`<span>${esc(sNm(n))}</span>`).join('')}</div>`:`<p>${sel?'없음':'아직 안 골랐어요'}</p>`}</section>`;
  const th=thNow(),nv=nmNow(),ns=notiState();
  const rows=`<div class="pf-gp"><div class="pf-rw"><span>테마</span><b>${THS.find(x=>x[0]==th)[1]}</b><button class="n-bt" onclick="themePage()">바꾸기</button></div>
-<div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['쭉','한 장씩','나란히'][i]}</button>`).join('')}</div></div></div>
+<div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['이어보기','넘겨보기','함께보기'][i]}</button>`).join('')}</div></div></div>
 <div class="pf-gp"><div class="pf-rw"><span>닉네임</span><b>${esc(NICK)}</b>${fix?`<small>${SUBMODE?'':'관리자 '}고정</small>`:'<button class="n-bt" onclick="pfNick()">변경</button>'}</div>
 ${fix?'':`<div class="pf-rw"><span>비밀번호</span><b id="pv">${PFSHOW?(PFSHOW=false,esc(PIN)):'••••'}</b><button class="n-bt" onclick="pfSee()">보기</button><button class="n-bt" onclick="pfPin()">변경</button></div>
 <div class="pf-rw"><span>학교·학년</span><b>${esc((sc.replace('고등학교','고')+' '+gr).trim()||'안 정함')}</b><button class="n-bt" onclick="pfGrade()">변경</button></div>`}</div>

@@ -26,7 +26,7 @@ html body.ntz main#app.in{animation:none}
 .n-pg .no-d .dn{width:auto;height:46px;margin:0 0 8px auto;padding:0 20px;border-radius:16px;background:var(--ac);color:#fff;font-size:16.5px;font-weight:700}
 .no-ci{position:fixed;left:50%;bottom:calc(84px + var(--sb));z-index:19;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:46px;padding:0 6px 0 18px;border-radius:23px;background:#fff;box-shadow:0 0 0 1px rgba(30,34,52,.07),0 8px 22px rgba(28,34,58,.2);font-size:15.5px;white-space:nowrap}.no-ci b{font-weight:800;font-variant-numeric:tabular-nums}.n-pg .no-ci button{height:36px;padding:0 14px;border-radius:18px;background:var(--mb);color:var(--ac);font-size:15px;font-weight:700}
 /* 끝 버튼 */
-.no .no-ft{display:grid;gap:10px;max-width:none;margin:36px 0 0}.n-pg button.no-nx{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:17px;background:var(--mb);color:var(--ac);font-size:16.5px;font-weight:700}
+.no .no-ft{display:grid;justify-content:stretch;gap:10px;max-width:none;margin:36px 0 0}.n-pg button.no-nx{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:17px;background:var(--mb);color:var(--ac);font-size:16.5px;font-weight:700}
 /* ===== 2 한 장씩: 세로 ===== */
 .n-fix{height:calc(100vh - var(--st) - var(--sb));height:calc(100dvh - var(--st) - var(--sb));min-height:0!important;overflow:hidden;position:relative}
 .no2{padding-bottom:88px}.no2 .no-b{background:none}
