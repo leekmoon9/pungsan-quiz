@@ -928,11 +928,11 @@ const adNone=t=>`<p class="ad-none">${t}</p>`;
 async function adWait(title,again){if(admLoad.ok&&ADM.length+FB.length)return true;const r=CURR;show(nSub(title,adSkel(),{cls:'ad-sub'}));const ok=await admLoad();if(CURR!==r)return false;if(!ok)show(nSub(title,adFail(again),{cls:'ad-sub'}));return ok}
 const adBar=(pc,red)=>`<span class="n-bar${red?' ad-red':''}"><i data-w="${pc}" style="width:0"></i></span>`;
 // 오답 분석: 많이 틀리는 영역 + 많이 틀린 문제를 한 화면에
-async function anaPage(){if(!STAFF())return admin();if(!(await adWait('오답 분석','anaPage()')))return;
- const Q=allQ(),tg={},ms=[];Q.forEach(q=>{let n=0,w=0;ADM.forEach(r=>{const x=(r.R||{})[q.id];if(x){n++;if(!x.ok)w++}});if(!n)return;const t=tg[q.g]=tg[q.g]||{n:0,w:0};t.n+=n;t.w+=w;if(w)ms.push({q,n,w})});
- const ar=Object.keys(tg).filter(k=>tg[k].w).sort((a,b)=>tg[b].w/tg[b].n-tg[a].w/tg[a].n||tg[b].w-tg[a].w).slice(0,4);ms.sort((a,b)=>b.w/b.n-a.w/a.n||b.w-a.w);
- const left=`<div class="n-l ad-side"><h3>많이 틀리는 영역</h3>${ar.length?ar.map(k=>{const r=Math.round(tg[k].w/tg[k].n*100);return `<div class="ad-meter"><div><span>${esc(k)}</span><b class="ad-redtx">${r}%</b></div>${adBar(r,1)}<small>${tg[k].w}/${tg[k].n}번 틀림</small></div>`}).join(''):adNone('아직 틀린 기록이 없어요.')}</div>`;
- const body=`<h3>많이 틀린 문제</h3>${ms.length?ms.slice(0,4).map(x=>`<article class="ad-qi"><small>${esc(x.q.g||'')}</small><p>${esc(x.q.q.slice(0,90))}${x.q.q.length>90?'…':''}</p><b class="ad-redtx">오답률 ${Math.round(x.w/x.n*100)}% <i>(${x.w}/${x.n}명)</i></b></article>`).join(''):adNone('아직 틀린 문제가 없어요.')}`;
+// 보조 관리자용. 관리자는 같은 내용이 들어 있는 「통계」(js/adstat.js)로 간다
+async function anaPage(){if(!STAFF())return admin();if(OWNER)return statPage();if(!(await adWait('오답 분석','anaPage()')))return;const cr=CURR;await asLoad();if(CURR!==cr)return;
+ const ar=AS.D.ar.filter(a=>a.w).sort(asWr).slice(0,10),ms=AS.D.qs.filter(o=>o.w).sort(asWr).slice(0,10);
+ const left=`<div class="n-l ad-side"><h3>많이 틀리는 영역</h3>${ar.length?ar.map(a=>{const r=Math.round(a.w/a.t*100);return `<div class="ad-meter"><div><span>${esc(a.g)}</span><b class="ad-redtx">${r}%</b></div>${adBar(r,1)}<small>${sNm(a.n)} · ${a.w}/${a.t}번 틀림</small></div>`}).join(''):adNone('아직 틀린 기록이 없어요.')}</div>`;
+ const body=`<h3>많이 틀린 문제</h3>${ms.length?ms.map(x=>`<article class="ad-qi"><small>${sNm(x.n)} · ${esc(x.q.g||'')}</small><p>${esc(x.q.q.slice(0,90))}${x.q.q.length>90?'…':''}</p><b class="ad-redtx">오답률 ${Math.round(x.w/x.t*100)}% <i>(${x.w}/${x.t}명)</i></b></article>`).join(''):adNone('아직 틀린 문제가 없어요.')}`;
  show(nSub('오답 분석',body,{cls:'ad-sub ad-two',left}));animBars()}
 // 프로필 「관리자」 칩 화면: 관리자와 초기화를 한 화면에. pfHTML의 관리자 칩에서 부른다
 const AD_IC={meg:'<path d="M4 10v4.500l3 .5 9 4V5L7 9.500zM19 9.500a4 4 0 0 1 0 5M8 15.200l1.300 4.300"/>',dn:'<path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>',eye:'<rect x="4" y="7" width="12.500" height="13" rx="2.500"/><path d="M8 4h9a3 3 0 0 1 3 3v9M7.500 12h5.500M7.500 15.500h3.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/>',bars:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',warn:'<path d="M12 4.500 3 19.500h18zM12 10.500v4M12 17v.1"/>',ppl:'<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19c.6-3.200 2.800-5 5.500-5s4.900 1.800 5.500 5"/><circle cx="17" cy="9.500" r="2.500"/><path d="M15.800 14.300c2.400-.2 4.200 1.400 4.700 4.200"/>',grid:'<path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/>',pdf:'<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 13h6M9 16.500h4"/>'};
@@ -981,7 +981,7 @@ function adFrList(){const w=document.getElementById('ad-all');if(!w)return;const
  w.innerHTML=L.length?L.map(adRow).join(''):adNone(adPeople().length?'찾는 사람이 없어요.':'아직 참여한 사람이 없어요.');const c=document.getElementById('ad-cnt');if(c)c.textContent=L.length+'명'}
 function adSort(i){ADSORT=i;document.querySelectorAll('.ad-sort button').forEach((b,k)=>{b.classList.toggle('on',k==i);b.setAttribute('aria-pressed',k==i)});adFrList()}
 async function admFriends(){if(!OWNER)return admin();if(!(await adWait('친구들','admFriends()')))return;
- const left=`<div class="n-l ad-side"><input type="search" class="ad-in" id="ad-q" value="${esc(ADQ)}" placeholder="닉네임·실명 검색" aria-label="닉네임·실명 검색" oninput="ADQ=this.value;adFrList()"><div class="ad-sort">${['최근 활동','오늘 공부','이름'].map((t,i)=>`<button class="${ADSORT==i?'on':''}" aria-pressed="${ADSORT==i}" onclick="adSort(${i})">${t}</button>`).join('')}</div><div class="ad-acts">${adAct('선택과목 현황','book','selView()',1)}${adAct('오답 분석','bars','anaPage()',1)}</div></div>`;
+ const left=`<div class="n-l ad-side"><input type="search" class="ad-in" id="ad-q" value="${esc(ADQ)}" placeholder="닉네임·실명 검색" aria-label="닉네임·실명 검색" oninput="ADQ=this.value;adFrList()"><div class="ad-sort">${['최근 활동','오늘 공부','이름'].map((t,i)=>`<button class="${ADSORT==i?'on':''}" aria-pressed="${ADSORT==i}" onclick="adSort(${i})">${t}</button>`).join('')}</div><div class="ad-acts">${adAct('통계','bars','statPage()',1)}${adAct('선택과목 현황','book','selView()',1)}</div></div>`;
  show(nSub('친구들','<div id="ad-all"></div>',{cls:'ad-sub ad-two',left,right:'<b class="ad-cnt" id="ad-cnt"></b>'}));adFrList();if(!SUBS)subList()}
 function admin(force){const i=kIdx('pf','관리자');if(i>=0)KCH.pf=i;if(force){admLoad.ok=false;admBody.ld=0;admBody.f=1}return profile()}
 function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad()}
@@ -997,7 +997,7 @@ function ownAdminBody(){if(!POSTS&&!ownAdminBody.pl){ownAdminBody.pl=1;postLoad(
  const col1=adSec('급한 피드백',urgent,adMore('모두 보기','fbTypes()'))
   +`<div class="ad-kinds">${adSec('피드백 종류',bars+when+`<div class="ad-acts">${adAct('개인별 보기','ppl','fbPeople()',1)}</div>`,adMore('클로드용 복사','fbCopy()'))}</div>`
   +adSec('소식',`<div class="ad-acts">${adAct('소식 올리기','meg','postForm()')}${adAct('알림 보내기','bell','noticeForm()')}${adAct('설문 결과 받기','dn','svExport()')}${adAct('설문 미리보기','eye','svPreview()')}</div>`);
- const col2=adSec('친구들',(AP.length?`<div id="ppl">${pplHTML()}</div>`:adNone('아직 참여한 사람이 없어요.'))+`<div class="ad-acts">${adAct('선택과목 현황','book','selView()')}${adAct('오답 분석','bars','anaPage()')}${adAct('필기 PDF 받기','pdf','pdfPage()',1)}</div>`,adMore(AP.length+'명','admFriends()'))+adZone();
+ const col2=adSec('친구들',(AP.length?`<div id="ppl">${pplHTML()}</div>`:adNone('아직 참여한 사람이 없어요.'))+`<div class="ad-acts">${adAct('통계','bars','statPage()')}${adAct('선택과목 현황','book','selView()')}${adAct('필기 PDF 받기','pdf','pdfPage()',1)}</div>`,adMore(AP.length+'명','admFriends()'))+adZone();
  return adFrame(left,`<div class="ad-col">${col1}</div><div class="ad-col">${col2}</div>`)}
 async function fbTypes(){if(!(await fbReady('유형별 의견')))return;const cnt={};FBT.forEach(t=>cnt[t[0]]=0);FB.forEach(x=>cnt[x.k]++);const mx=Math.max(1,...Object.values(cnt));
  show(nSub(`유형별 의견 ${FB.length}`,`<div class="fb-bars">${FBT.map(t=>`<button onclick="fbType('${t[0]}')"><span>${t[1]}</span><u><i class="${t[3]>=3?'fb-hot':''}" data-w="${Math.round(cnt[t[0]]/mx*100)}" style="width:0"></i></u><b>${cnt[t[0]]}</b>${NI(NP.ch,18,2.2)}</button>`).join('')}</div>`,{cls:'fb-list'}),'nw:t');animBars()}
@@ -1728,7 +1728,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v302';
+const APPV='v303';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1977,7 +1977,7 @@ function go2(r){
  if(k=='cal')return cal();
  if(k=='profile'){if(v=='cal')return cal();if(v=='nick')return pfNick();if(v=='pin')return pfPin();return profile()}
  if(k=='fb')return fbForm(+v||0);
- if(k=='admin'&&STAFF()){const [a,...b]=v.split('/'),w=b.join('/');if(a=='t'&&w)return fbType(w);if(a=='t')return fbTypes();if(a=='p'&&w)return fbPerson(w);if(a=='p')return fbPeople();if(a=='u'&&w&&OWNER)return adminOne(w);if(a=='sel'&&OWNER)return selView();if(a=='a')return anaPage();return admin()}
+ if(k=='admin'&&STAFF()){const [a,...b]=v.split('/'),w=b.join('/');if(a=='t'&&w)return fbType(w);if(a=='t')return fbTypes();if(a=='p'&&w)return fbPerson(w);if(a=='p')return fbPeople();if(a=='u'&&w&&OWNER)return adminOne(w);if(a=='sel'&&OWNER)return selView();if(a=='s'&&OWNER)return statPage();if(a=='a')return anaPage();return admin()}
  if((k=='quiz'||k=='result')&&(SS||loadSS()))return k=='quiz'?quiz():result();
  return subjects()}
 const BKO={},SCRS={};
