@@ -113,3 +113,13 @@ html body.n.n .mdw .mdc .row .b.rd{background:var(--red)!important;color:#fff!im
  .no-tb{left:16px;top:70px;bottom:16px;width:calc(48% - 16px)}.no-pane{left:calc(48% + 12px);right:16px;top:70px;bottom:16px}.no3{--dl:calc(48% + 12px);--dr:16px}.no3 .no-c{padding:16px 22px 8px}.no3 .n-sh,.n-sub.no3 .n-sh{padding:12px 24px 80px}
  .no-d,.no-ci,.no2 .no-ci{bottom:28px}}
 @media (prefers-reduced-motion:reduce){.no-d .tl svg{transition:none}}
+/* ===== 칸별 확대 ===== */
+body.nzl{touch-action:pan-x pan-y}
+.zmw{scrollbar-width:none}.zmw::-webkit-scrollbar{display:none}
+.tbs.zmon{scroll-snap-type:none}
+html body button.zmb{position:absolute;z-index:30;height:44px;margin:0;padding:0 16px;border:0;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(30,34,52,.07),0 6px 18px rgba(28,34,58,.24);color:var(--ac);font:inherit;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
+.zmb.zm-t{right:12px;bottom:36px}.zmb.zm-n{right:12px}.zmb.zm-v{right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+html body button.zmb.zm-1{position:fixed;right:14px;bottom:calc(140px + var(--sb))}
+@media (min-width:900px) and (min-height:500px) and (orientation:landscape){
+ .zmb.zm-t{bottom:72px}
+ html body button.zmb.zm-1{right:40px;bottom:40px}html body .no.pen button.zmb.zm-1{bottom:124px}}

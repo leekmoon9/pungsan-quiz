@@ -50,7 +50,7 @@ function noteView(n,u,k){u=+u;k=+k;const U=CUR[n]&&CUR[n][u],M=U&&U.m[k];if(!M||
  else h=`<div class="n-pg n-sub no no1"><div class="no-l">${hd(0)}</header><h1 class="no-tt">${esc(ttl)}</h1>${nav}${bar}</div><div class="n-bd"><section class="n-sh"><div class="no-fx" data-w="664"><article class="nb" onclick="czTap(event)">${demo}${secs}</article>${foot}</div></section></div>${noDock()}</div>`;
  show(h,'nt|'+n+'|'+u+'|'+k);const r=document.querySelector('.no');NO.r=r;NO.ls=LS();NO.H=r.querySelectorAll('.no-bk');NO.by={};NO.H.forEach(e=>NO.by[e.dataset.b]=e);
  if(!multi)r.classList.add('no-one');if(!src&&!czN)r.classList.add('no-nb');
- czSet();ndFix();noDraw();noLay();noBind(r);noSpy();ntEnd(n,u,k);ndPull(key);
+ czSet();ndFix();noDraw();noLay();noBind(r);zmNote();noSpy();ntEnd(n,u,k);ndPull(key);
  try{document.fonts.ready.then(()=>NO&&NO.r===r&&noLay())}catch(e){}r.querySelectorAll('.nb img,.no-ts img').forEach(im=>{if(!im.complete)im.addEventListener('load',noLaySoon)})}
 const noDock=()=>`<div class="no-d" role="toolbar" aria-label="필기 도구"><button class="tl rp" data-t="r" onclick="noTool('r')" aria-label="빨간펜">${noNib('#df2f28',0)}</button><button class="tl" data-t="h" onclick="noTool('h')" aria-label="형광펜">${noNib('#6fdcc0',1)}</button><button class="er" data-t="e" onclick="noTool('e')" aria-label="지우개">${NI(NIC.er,25,1.9)}</button><button class="un" onclick="noUndo()" aria-label="되돌리기">${NI(NIC.un,24,2)}</button><button class="dn" onclick="noPen(0)">완료</button></div>`;
 const noSrc=()=>`<p class="no-cp">학습용으로만 보여 드리는 원문이에요. 캡처해서 퍼뜨리면 저작권법에 따라 처벌받을 수 있어요.</p>`+(NO.pg?NO.pg.map((s,i)=>`<figure class="no-pgi" data-p="${escA(noPgK(s))}" data-i="${i}"><img src="${esc(s)}" alt="교과서 ${noPgN(s,i)}쪽" loading="${i<2?'eager':'lazy'}" draggable="false"></figure>`).join(''):`<div class="no-fx no-pt" data-w="520"><div class="olx">${ptH(NO.pt)}</div></div>`);
@@ -149,6 +149,54 @@ function noInk(){NO.r.querySelectorAll('.no-ik').forEach(e=>e.remove());NO.d.i.f
 // 원문 크게 보기에도 내가 표시한 것을 겹쳐 보여 줌
 function noOver(w,n,u,k){const d=ndGet(n+'/'+u+'-'+k);w.querySelectorAll('figure img').forEach(im=>{const g=d.g[noPgK(im.getAttribute('src'))];if(!g||!g.length)return;const f=document.createElement('span');f.className='no-ov';im.before(f);f.append(im);const s=noSvg(f,1);g.forEach(x=>noPth(s,x[0],x[1],noPath(noDec(x[2]))))})}
 
+// ---------- 칸별 확대: 교과서와 필기를 따로 키움 (한 장씩 넘기기는 화면 전체 확대 그대로) ----------
+// 글자 크기는 두고 그림처럼 키운다(transform). 줄이 다시 끊기지 않아 형광펜·빨간펜이 제자리에 남는다
+// el 손가락을 받는 칸 / inner 키우는 것 / wrap 커진 만큼 자리를 잡는 감싸개 / pages 교과서 이미지(두 방향 모두 el 이 스크롤) / v 글의 세로 스크롤(null 이면 창)
+const ZMAX=2.5;let ZB=[];
+function zmAdd(el,inner,o){if(!el||!inner)return;const wrap=document.createElement('div');wrap.className='zmw';inner.before(wrap);wrap.append(inner);
+ const b={el,inner,wrap,z:1,w:0,sw:0,cw:el.clientWidth,pages:!!o.pages,v:o.v||(()=>el),host:o.host,at:o.at};ZB=ZB.filter(x=>x.el.isConnected);ZB.push(b);
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(b.z>1)zmSet(b,b.z)}).observe(inner);
+ let g=null,ids=new Set();
+ // 닿을 때의 번호로 따라감: 형광펜을 다시 그리면 손가락이 닿았던 조각이 화면에서 빠지기 때문
+ const pts=e=>{if(e.type=='touchstart'){const live=new Set([...e.touches].map(t=>t.identifier));ids=new Set([...ids].filter(i=>live.has(i)));[...e.changedTouches].forEach(t=>ids.add(t.identifier))}const T=[...e.touches].filter(t=>ids.has(t.identifier));return T.some(t=>t.touchType=='stylus')?[]:T};
+ const busy=()=>NO&&NO.pen&&el.closest('.no')&&(NO.g||Date.now()-(NO.penT||0)<350);
+ const two=T=>[Math.hypot(T[0].clientX-T[1].clientX,T[0].clientY-T[1].clientY)||1,(T[0].clientX+T[1].clientX)/2,(T[0].clientY+T[1].clientY)/2];
+ el.addEventListener('touchstart',e=>{const T=pts(e);if(T.length!=2||busy()){g=null;return}if(e.cancelable)e.preventDefault();const [d,x,y]=two(T);g={d,x,y,z:b.z,live:0,a:zmAt(b,x,y)}},{passive:false});
+ el.addEventListener('touchmove',e=>{if(!g||!e.cancelable)return;const T=pts(e);if(T.length<2)return;e.preventDefault();const [d,x,y]=two(T);
+  // 두 손가락으로 밀기만 할 때 배율이 흔들리지 않게, 간격이 어느 정도 달라져야 확대를 시작
+  if(!g.live&&Math.abs(d-g.d)>14){g.live=1;g.d+=d>g.d?14:-14;g.z=b.z}
+  const k=NO&&NO.pen&&el.closest('.no')?.5:1;zmSet(b,g.live?g.z*d/g.d:b.z);zmTo(b,g.a,g.x+(x-g.x)*k,g.y+(y-g.y)*k)},{passive:false});
+ const end=e=>{if(pts(e).length<2)g=null};el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
+ el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const a=zmAt(b,e.clientX,e.clientY);zmSet(b,b.z*Math.exp(-Math.max(-40,Math.min(40,e.deltaY))*.008),1);zmTo(b,a,e.clientX,e.clientY)},{passive:false})}
+// 손가락 아래가 어디인지(그 조각 안의 비율) 기억해 두었다가, 키운 뒤 같은 곳이 손가락 아래에 오게 스크롤
+function zmAt(b,x,y){let e=b.inner;if(b.pages){let m=1e9;b.inner.querySelectorAll('figure').forEach(f=>{const r=f.getBoundingClientRect(),d=(y<r.top?r.top-y:y>r.bottom?y-r.bottom:0)*3+(x<r.left?r.left-x:x>r.right?x-r.right:0);if(d<m){m=d;e=f}})}
+ const r=e.getBoundingClientRect();return {e,u:(x-r.left)/(r.width||1),v:(y-r.top)/(r.height||1)}}
+function zmTo(b,a,x,y){const r=a.e.getBoundingClientRect(),dx=r.left+a.u*r.width-x,dy=r.top+a.v*r.height-y,h=b.pages?b.el:b.wrap,v=b.pages?b.el:b.v(),f=h.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1;
+ h.scrollLeft+=dx/(f||1);if(v)v.scrollTop+=dy;else scrollBy(0,dy)}
+// free: 휠처럼 조금씩 바뀌는 값은 처음 크기 근처에 붙이지 않음
+function zmSet(b,z,free){z=Math.max(1,Math.min(ZMAX,z));if(z<(free?1.005:1.06))z=1;const {inner:I,wrap:W}=b;
+ if(z==1){W.style.cssText='';I.style.cssText='';b.w=0}
+ else{if(!b.w){b.w=I.offsetWidth;b.sw=Math.max(I.scrollWidth,b.w)}
+  I.style.cssText=`display:flow-root;width:${b.w}px;transform:scale(${z});transform-origin:0 0`;
+  W.style.height=I.offsetHeight*z+'px';
+  if(b.pages){W.style.width=b.sw*z+'px';W.style.overflow='hidden'}else{W.style.overflowX='auto';W.style.overflowY='hidden'}}
+ b.z=z;b.el.classList.toggle('zmon',z>1);const f=W.closest('.no-fx');if(f)noFit(f,LS());zmBtn(b)}
+function zmBtn(b){if(b.z==1){if(b.btn)b.btn.remove();b.btn=null;return}
+ if(!b.btn){b.btn=document.createElement('button');b.btn.className='zmb '+b.at;b.btn.onclick=()=>{const v=b.pages?b.el:b.v(),r=(v||b.el).getBoundingClientRect(),x=r.left+r.width/2,y=v?r.top+r.height/2:innerHeight/2,a=zmAt(b,x,y);zmSet(b,1);zmTo(b,a,x,y);b.wrap.scrollLeft=0};b.host.append(b.btn)}
+ if(b.at=='zm-n')b.btn.style.top=b.el.offsetTop+6+'px';
+ b.btn.textContent=`${b.z.toFixed(1)}배 · 원래대로`}
+function zmNote(){const r=NO.r;if(NO.mode==2)return;const sh=r.querySelector('.n-sh'),a=sh.querySelector('article.nb');
+ zmAdd(sh,a,{v:noScr,host:NO.mode==3?r.querySelector('.no-pane'):r,at:NO.mode==3?'zm-n':'zm-1'});
+ if(NO.mode!=3)return;const ts=r.querySelector('.no-ts'),host=r.querySelector('.no-tb');
+ if(NO.pg){const d=document.createElement('div');d.append(...ts.querySelectorAll(':scope>.no-pgi'));ts.append(d);zmAdd(ts,d,{pages:1,host,at:'zm-t'})}
+ else zmAdd(ts,ts.querySelector('.olx'),{host,at:'zm-t'})}
+// '원문 크게' 화면: 필기 화면에서 전체 확대를 막았으므로 여기서도 직접 키움
+function zmTbv(w){if(!document.body.classList.contains('nzl'))return;const s=w.querySelector('.tbs'),x=s.querySelector('.olx');let d=x;
+ if(!d){d=document.createElement('div');d.append(...s.children);s.append(d)}
+ zmAdd(s,d,{pages:!x,host:w,at:'zm-v'});const b=ZB[ZB.length-1];w.querySelector('.tbz').addEventListener('click',()=>zmSet(b,1))}
+// 화면을 돌리거나 칸 너비가 바뀌면 원래 크기로 (옛 너비로 잡아 둔 줄이 남지 않게)
+addEventListener('resize',()=>{ZB=ZB.filter(b=>b.el.isConnected);ZB.forEach(b=>{if(b.el.clientWidth!=b.cw){b.cw=b.el.clientWidth;if(b.z>1)zmSet(b,1)}})});
+
 // ---------- 펜 ----------
 const noPenIn=()=>{try{return localStorage.getItem('pungsan-padpen')==='1'}catch(e){return false}};let NPI=null;
 function noPen(on){if(!NO||NO.demo)return;NO.pen=on?1:0;if(on){if(NCZ)czTog();NO.un=NO.un||[];noTool(LS()?NO.tool:NO.tool=='r'?'h':NO.tool);if(!ls('nohint2')){ls('nohint2','1');soonMsg(LS()?'한 손가락이나 펜으로 쓰고, 두 손가락으로 화면을 움직여요.':'한 손가락으로 칠하고, 두 손가락으로 화면을 움직여요.')}}else ndCnt();
@@ -192,9 +240,9 @@ function noBind(r){let P=new Map(),pan=null,raf=0,penT=0;const live=()=>NO&&NO.r
   if(t!='e'){if(f)g.el=f;else{g.el=noBlk(x,y,sf);if(!g.el)return}if(t=='r'&&!W)return}
   NO.g=g;if(t=='h'&&!f){g.b0=+g.el.dataset.b;g.c0=noNear(g.b0,x,y);g.lx=x;g.ly=y}else if(t!='e'){g.w=t=='r'?(f?4:2.4):27;g.p=noPth(noSvg(g.el,f),t=='r',g.w,'')}
   add(x,y);try{r.setPointerCapture(e.pointerId)}catch(x){}if(e.pointerType=='mouse')e.preventDefault()});
- r.addEventListener('pointermove',e=>{if(!live())return;if(e.pointerType=='touch'&&P.has(e.pointerId)){const o=P.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(pan){const k=.5,s=pan.el;if(s)s.scrollBy(-dx*k,-dy*k);else if(!LS()&&NO.mode==1)scrollBy(0,-dy*k);return}}
+ r.addEventListener('pointermove',e=>{if(!live())return;if(e.pointerType=='touch'&&P.has(e.pointerId)){const o=P.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(pan){if(NO.mode!=2)return;const k=.5,s=pan.el;if(s)s.scrollBy(-dx*k,-dy*k);else if(!LS()&&NO.mode==1)scrollBy(0,-dy*k);return}}
   const g=NO.g;if(!g||g.id!==e.pointerId)return;(e.getCoalescedEvents?e.getCoalescedEvents():[]).concat([e]).forEach(v=>add(v.clientX,v.clientY));if(!raf)raf=requestAnimationFrame(paint)});
- const up=e=>{if(e.pointerType=='pen')penT=Date.now();if(e.pointerType=='touch'){const h=P.delete(e.pointerId);if(pan&&h){if(!P.size)pan=null;return}}const g=NO&&NO.r===r&&NO.g;if(!g||g.id!==e.pointerId)return;if(e.type=='pointercancel'&&g.mv<8)return cancel();
+ const up=e=>{if(e.pointerType=='pen')NO&&(NO.penT=penT=Date.now());if(e.pointerType=='touch'){const h=P.delete(e.pointerId);if(pan&&h){if(!P.size)pan=null;return}}const g=NO&&NO.r===r&&NO.g;if(!g||g.id!==e.pointerId)return;if(e.type=='pointercancel'&&g.mv<8)return cancel();
   if(raf){cancelAnimationFrame(raf)}paint();NO.g=null;const D=NO.d;
   if(g.t=='e'){if(g.c){noPushU(g.sn);ndPut(NO.key)}return}
   if(g.t=='h'&&!g.f){if(!g.R)return;for(const b in g.R){let [s,z]=g.R[b];D.h=D.h.filter(v=>{if(v[0]!=b||v[2]<s||v[1]>z)return true;s=Math.min(s,v[1]);z=Math.max(z,v[2]);return false});D.h.push([+b,s,z,NO.by[b].textContent.slice(s,z).slice(0,60)]);noHl(+b)}noPushU(g.sn);ndPut(NO.key);return}

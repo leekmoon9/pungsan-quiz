@@ -110,8 +110,8 @@ const grade=(q,v)=>{const n=normA(v);if(!n)return false;
 function st(qs,X){X=X||R;const d=qs.filter(q=>X[q.id]),c=d.filter(q=>X[q.id].ok).length;return{n:d.length,c,t:qs.length,r:d.length?Math.round(c/d.length*100):null}}
 const stTxt=s=>s.n?`${s.n}/${s.t}문제 풀이 · 정답률 ${s.r}%`:`${s.t}문제 · 아직 풀지 않음`;
 // 필기 화면에서만 두 손가락 확대를 허용하고, 다른 화면에서는 다시 막음
-function vpZoom(on){document.body.classList.toggle('ntz',on);const m=document.querySelector('meta[name=viewport]');if(!m)return;const v=on?'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover':'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';if(m.getAttribute('content')!==v)m.setAttribute('content',v)}
-let LK=null,TBSW=0;const show=(h,k)=>{try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');vpZoom(typeof k=='string'&&k.startsWith('nt|'));const nw=k===undefined||k!==LK;LK=k===undefined?null:k;document.querySelectorAll('.tbv,#czi,#stkp,#sides,#sporb').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
+function vpZoom(note,on){document.body.classList.toggle('ntz',note);document.body.classList.toggle('nzl',note&&!on);const m=document.querySelector('meta[name=viewport]');if(!m)return;const v=on?'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover':'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';if(m.getAttribute('content')!==v)m.setAttribute('content',v)}
+let LK=null,TBSW=0;const show=(h,k)=>{try{if(typeof kWarmSoon=='function')kWarmSoon()}catch(e){}document.body.classList.remove('pdw','pfx');{const nt=typeof k=='string'&&k.startsWith('nt|');vpZoom(nt,nt&&!!NO&&NO.mode==2)}const nw=k===undefined||k!==LK;LK=k===undefined?null:k;document.querySelectorAll('.tbv,#czi,#stkp,#sides,#sporb').forEach(e=>e.remove());A.innerHTML=h;if(nw){window.scrollTo(0,0);A.classList.remove('in');if(Date.now()-TBSW>900){void A.offsetWidth;A.classList.add('in')}}};
 // 화면을 그린 뒤 배치 손질: 뒤로가기 화면은 제목 아래를 흰 본문(.rb)으로 감싸고, 제목 밑 설명은 아래로, 가로에서는 두 칸으로
 let SS=null,draft=null;
 const WIDE=LS;
@@ -1229,12 +1229,12 @@ const ptX=x=>esc(x).replace(/\[A\]/g,'<b class="olab">[A]</b>').replace(/\[\/A\]
 const ptB=b=>b.t=='tb'?`<div class="olt"><table><thead><tr>${b.h.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.r.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`:b.t=='po'?`<div class="olp">${b.x.map((x,i)=>`<p${i?'':' class="olpt"'}>${esc(x)}</p>`).join('')}</div>`:`<p>${ptX(b.x)}</p>`;
 const ptH=pt=>(pt||[]).map(s=>`${s.h?`<h4 class="olh">${esc(s.h)}</h4>`:''}${s.b.map(ptB).join('')}`).join('');
 const PTN='<p class="qpn">학습용으로만 보여 드리는 지문이에요. 캡처·복제·배포하면 저작권법에 따라 처벌받을 수 있어요.</p>';
-function ptOpen(n,o){const w=document.createElement('div');w.className='tbv olv';w.oncontextmenu=e=>{e.preventDefault()};w.innerHTML=`<div class="tbh"><b>${TBW(n)} 원문</b><span class="tbc">지문</span><button class="tbz" onclick="const v=this.closest('.tbv');v.classList.toggle('zm');this.textContent=v.classList.contains('zm')?'원래대로':'크게 보기'">크게 보기</button><button class="tbx" aria-label="닫기" onclick="this.closest('.tbv').remove()">✕</button></div><div class="tbw" role="note">${WARN}<p><b>학습용으로만 보여 드리는 ${TBW(n)} 원문이에요.</b> 이 화면을 캡처하거나 복제해서 무단으로 배포하면 저작권법에 따라 처벌받을 수 있어요.</p></div><div class="tbs olb"><div class="olx">${ptH(o.pt)}</div></div>`;document.body.appendChild(w)}
+function ptOpen(n,o){const w=document.createElement('div');w.className='tbv olv';w.oncontextmenu=e=>{e.preventDefault()};w.innerHTML=`<div class="tbh"><b>${TBW(n)} 원문</b><span class="tbc">지문</span><button class="tbz" onclick="const v=this.closest('.tbv');v.classList.toggle('zm');this.textContent=v.classList.contains('zm')?'원래대로':'크게 보기'">크게 보기</button><button class="tbx" aria-label="닫기" onclick="this.closest('.tbv').remove()">✕</button></div><div class="tbw" role="note">${WARN}<p><b>학습용으로만 보여 드리는 ${TBW(n)} 원문이에요.</b> 이 화면을 캡처하거나 복제해서 무단으로 배포하면 저작권법에 따라 처벌받을 수 있어요.</p></div><div class="tbs olb"><div class="olx">${ptH(o.pt)}</div></div>`;document.body.appendChild(w);zmTbv(w)}
 function tbOpen(n,u,k){const o=noteOf(n,u,k);if(o&&o.pt&&o.pt.length)return ptOpen(n,o);if(!o||!o.pg||!o.pg.length)return soonMsg(TBW(n)+' 원문은 아직 준비 중이에요.');
  const w=document.createElement('div');w.className='tbv';w.oncontextmenu=e=>{e.preventDefault()};
  w.innerHTML=`<div class="tbh"><b>${TBW(n)} 원문</b><span class="tbc">${o.pg.length}쪽</span><button class="tbz" onclick="const v=this.closest('.tbv');v.classList.toggle('zm');this.textContent=v.classList.contains('zm')?'원래대로':'크게 보기'">크게 보기</button><button class="tbx" aria-label="닫기" onclick="this.closest('.tbv').remove()">✕</button></div>
  <div class="tbw" role="note">${WARN}<p><b>학습용으로만 보여 드리는 ${TBW(n)} 원문이에요.</b> 이 화면을 캡처하거나 복제해서 무단으로 배포하면 저작권법에 따라 처벌받을 수 있어요.</p></div>
- <div class="tbs">${tbPairs(o.pg).map(r=>`<div class="tbr${r.length>1?'':' one'}">${r.map(i=>`<figure><img src="${esc(o.pg[i])}" alt="교과서 원문 ${i+1}쪽" loading="lazy" draggable="false"></figure>`).join('')}</div>`).join('')}</div>`;document.body.appendChild(w);noOver(w,n,u,k)}
+ <div class="tbs">${tbPairs(o.pg).map(r=>`<div class="tbr${r.length>1?'':' one'}">${r.map(i=>`<figure><img src="${esc(o.pg[i])}" alt="교과서 원문 ${i+1}쪽" loading="lazy" draggable="false"></figure>`).join('')}</div>`).join('')}</div>`;document.body.appendChild(w);noOver(w,n,u,k);zmTbv(w)}
 // 교과서를 펼친 모습 그대로 짝수 쪽은 왼쪽, 홀수 쪽은 오른쪽에 묶음 (파일 이름 끝이 쪽 번호, 세로 화면에서는 한 장씩 보임)
 function tbPairs(pg){const N=pg.map(x=>{const m=String(x).match(/(\d+)\.\w+$/);return m?+m[1]:null}),R=[];for(let i=0;i<pg.length;i++){const a=N[i],b=N[i+1];if(i+1<pg.length&&(a==null||b==null||(a%2==0&&b==a+1)))R.push([i,++i]);else R.push([i])}return R}
 
@@ -1716,7 +1716,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){HIDAT=Date
  pull().then(ok=>{if(ok&&!document.querySelector('.mdw,.bsw,.tbv,#svw')&&(TBR.includes(CURR)||/^(subj|notes|prob|star|wrong)\//.test(CURR)))goR(CURR)})});
 
 // ---------- 프로필 ----------
-document.addEventListener('gesturestart',e=>{if(!document.body.classList.contains('ntz'))e.preventDefault()});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>{const c=document.body.classList;if(!c.contains('ntz')||c.contains('nzl'))e.preventDefault()});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 
 const PSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.9-3.9 3.9-6 7.4-6s6.5 2.1 7.4 6"/></svg>';
 (function(){const b=document.createElement('button');b.id='rf';b.setAttribute('aria-label','내 프로필');
@@ -1728,7 +1728,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v301';
+const APPV='v302';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -2000,8 +2000,8 @@ quiz=(f=>function(){setR('quiz');const x=f.apply(this,arguments);saveSS();return
 result=(f=>function(){REPL=true;setR('result');const x=f.apply(this,arguments);saveSS();return x})(result);
 // 아이폰 홈 화면 앱: 왼쪽 가장자리에서 오른쪽으로 밀면 뒤로 가기
 (function(){const sa=window.navigator.standalone===true;if(!sa)return;let sx=null,sy=0,dx=0;
- document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<26&&history.length>1){sx=t.clientX;sy=t.clientY;dx=0;A.style.transition='none'}else sx=null},{passive:true});
- document.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0];dx=t.clientX-sx;if(Math.abs(t.clientY-sy)>Math.abs(dx)&&dx<30){sx=null;A.style.transform='';return}A.style.transform='translateX('+Math.max(0,dx*.6)+'px)'},{passive:true});
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<26&&history.length>1&&e.touches.length==1&&!(e.target.closest&&e.target.closest('.zmon'))){sx=t.clientX;sy=t.clientY;dx=0;A.style.transition='none'}else sx=null},{passive:true});
+ document.addEventListener('touchmove',e=>{if(sx==null)return;if(e.touches.length>1){sx=null;A.style.transform='';return}const t=e.touches[0];dx=t.clientX-sx;if(Math.abs(t.clientY-sy)>Math.abs(dx)&&dx<30){sx=null;A.style.transform='';return}A.style.transform='translateX('+Math.max(0,dx*.6)+'px)'},{passive:true});
  document.addEventListener('touchend',()=>{if(sx==null)return;A.style.transition='transform .2s ease';A.style.transform='';if(dx>80){CWM?cwBack():history.back()}sx=null})})();
 async function boot(){{const m=location.hash.match(/^#s=([A-Za-z0-9]{16,64})$/);if(m){if(ls('sk')!==m[1]){ls('subnick',null)}ls('sk',m[1]);ls('pin',null);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}{const m=location.hash.match(/^#k=([A-Za-z0-9]{16,64})$/);if(m){if(!(ls('akoff')&&isApp())){ls('akoff',null);ls('ak',m[1])}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{sessionStorage.removeItem(KEY+'alive')}catch(e){}}}const FRESH=(()=>{try{const f=!sessionStorage.getItem(KEY+'alive');sessionStorage.setItem(KEY+'alive','1');return f}catch(e){return true}})();
  await chkAdmin();if(CWM)cwArm();
