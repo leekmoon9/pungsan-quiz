@@ -290,16 +290,17 @@ const SECN=['언어 영역','수리 영역','사회 영역','과학 영역'];
 const COMMON=['독서와|작문','영어','미적분'];
 // 한능검(js/hng.js): 과목 목록에 넣지 않고 따로 둔다. HNG_OPEN이 false면 관리자와 보조 관리자에게만 보인다
 const HNG='한능검',HNG_OPEN=true;
-const selOK=()=>Array.isArray(R._sel);
+// 1학년은 선택과목이 없다. 2학년인데 빈 목록이면(1학년에서 학년을 바꾼 경우) 아직 안 고른 것
+const selOK=()=>R._grade==1||Array.isArray(R._sel)&&(R._sel.length>0||R._grade!=2);
 let SELF=false;
 function selRe(){if(SELF&&CURR=='sel'&&selOK()){SELF=false;SELT=null;document.body.classList.remove('selg');subjects()}}
 let SELT=null;
-function pickSel(){if(!SELT)SELT=new Set(Array.isArray(R._sel)?R._sel:[]);const first=!Array.isArray(R._sel);SELF=first;document.body.classList.toggle('selg',first);
+function pickSel(){if(!SELT)SELT=new Set(Array.isArray(R._sel)?R._sel:[]);const first=!selOK();SELF=first;document.body.classList.toggle('selg',first);
   const body=SUBJ.map((row,ri)=>{const L=row.filter(([n])=>!COMMON.includes(n));return L.length?`<section><h3>${SECN[ri]}</h3><div class="n-g">${L.map(([n])=>`<button class="n-sj pk-s${SELT.has(n)?' on':''}" data-n="${encodeURIComponent(n)}" aria-pressed="${SELT.has(n)}" onclick="selTog(this)">${cvI(n)}<i>${NI(NP.ck,18,3)}</i><b><span class="lg">${sNm(n)}</span><span class="sm">${SHN[n]||sNm(n)}</span></b></button>`).join('')}</div></section>`:''}).join('');
   show(nSub('선택과목 고르기',`<div class="pk-g">${body}</div>`+`<div class="pk-bar"><p>독서와 작문, 영어, 미적분은 자동으로 들어가요.</p><button class="n-go" id="sls" ${SELT.size?'':'disabled'} onclick="selSave()">${selLb()}</button></div>`,{cls:'pk-pg'+(first?' pk-1':'')}))}
 const selLb=()=>SELT.size?`${SELT.size}과목 선택 완료`:'듣는 과목을 모두 골라 주세요';
 function selTog(el){const n=decodeURIComponent(el.dataset.n);SELT.has(n)?SELT.delete(n):SELT.add(n);el.classList.toggle('on',SELT.has(n));el.setAttribute('aria-pressed',SELT.has(n));const b=document.getElementById('sls');if(b){b.disabled=!SELT.size;b.textContent=selLb()}}
-function selSave(){if(!SELT||!SELT.size)return;const first=!Array.isArray(R._sel);R._sel=SUBJ.flat().map(x=>x[0]).filter(n=>SELT.has(n));SELT=null;document.body.classList.remove('selg');save();soonMsg(first?'선택과목을 저장했어요.':'선택과목을 바꿨어요.');subjects()}
+function selSave(){if(!SELT||!SELT.size)return;const first=!selOK();R._sel=SUBJ.flat().map(x=>x[0]).filter(n=>SELT.has(n));SELT=null;document.body.classList.remove('selg');save();soonMsg(first?'선택과목을 저장했어요.':'선택과목을 바꿨어요.');subjects()}
 const SC={y:'#f2cf6b',b:'#8fb8ec',r:'#ee9a9a',t:'#93d3d8',j:'#c9b6ec',g:'#9bd3ae',p:'#f1a9c8'};
 // 풍산 학습 전용 손글씨 제목 (한 획씩 그린 모노라인)
 const HW_TITLE='<svg viewBox="-12 -8 484 116" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="translate(0 0)" d="M24 12H76 M38 13C37.5 20 37 26 36 33 M62 13C62.5 20 63 26 64 33 M18 33H82 M10 49H90 M50 49V62 M32 81 A18 13 0 1 0 68 81 A18 13 0 1 0 32 81Z"/><path transform="translate(108 0)" d="M36 8C36 26 26 40 12 50 M31 27C38 36 46 42 55 47 M74 4V62 M74 32H90 M22 64V80Q22 89 31 89H86"/><path transform="translate(246 0)" d="M28 5.5L40 8.5 M12 20H54 M19 40 A14 11 0 1 0 47 40 A14 11 0 1 0 19 40Z M74 2V60 M74 30H90 M16 70H70Q79 70 79 80C79 88 75 95 69 100"/><path transform="translate(354 0)" d="M50 4C50 18 38 30 22 37 M49 18C56 27 64 32 78 37 M6 50H94 M26 62V88Q26 95 33 95H67Q74 95 74 88V62 M26 77H74"/></svg>';
@@ -385,7 +386,7 @@ async function treePage(){show(treeHTML());await treeLoad(true);if(CURR=='tree')
 function trBtn(){const b=document.body;b.classList.toggle('beta',!!NICK);let t=document.getElementById('xtb');if(!NICK||!trOn()){if(t)t.remove();return}if(!t){t=document.createElement('button');t.id='xtb';t.setAttribute('aria-label','풍산 트리');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="4" fill="#2c7a55"/><ellipse cx="12" cy="12" rx="6.2" ry="3.8" fill="#3a9068"/><ellipse cx="12" cy="7.6" rx="4.2" ry="3.2" fill="#2c7a55"/><rect x="10.6" y="19.6" width="2.8" height="2.6" rx="1" fill="#8a5a3a"/><path d="M12 1.2l1 2 2.2.3-1.6 1.5.4 2.2L12 6.2 10 7.2l.4-2.2L8.8 3.5l2.2-.3z" fill="#f6c928"/><circle cx="9.5" cy="13" r="1" fill="#e8493d"/><circle cx="14.6" cy="16" r="1" fill="#f3cf5a"/><circle cx="8.6" cy="17.4" r="1" fill="#5b8fcf"/></svg>';t.onclick=()=>treePage();document.body.appendChild(t)}}
 const sNm=n=>esc(n.split('|').join(' '));
 // 학년별 홈: 기본은 내 학년(R._grade), 로고 옆 학년 버튼으로 다른 학년 홈 보기. 지금 과목이 있는 건 2학년뿐
-// 3학년 과목이 생기기 전까지, 2학년에서 올라온 사람(선택과목이 있는 3학년)은 보던 2학년 홈을 먼저 보여 준다
+// 3학년 과목이 생기기 전까지, 2학년에서 올라온 사람(선택과목이 있는 3학년)은 2학년 홈을 먼저 보여 준다
 let VG=0;const GSUB={1:['통합사회','통합과학'],3:[]},myG=()=>+R._grade||2,dfG=()=>myG()==3&&!GSUB[3].length&&(R._sel||[]).length?2:myG(),vg=()=>VG||dfG();
 const gSelHTML=()=>`<button class="n-gr" onclick="gMenu(this)" aria-haspopup="menu" aria-label="다른 학년 홈 보기">${vg()}학년${NI(NP.dn,16,2.4)}</button>`;
 function gMenu(b){const o=document.querySelector('.n-gm');if(o){o.remove();return}
@@ -400,7 +401,8 @@ const sjGrid=L=>`<div class="n-g">${L.map(sjTile).join('')}</div>`;
 function gradePH(G){const L=GSUB[G]||[];return `<div class="n-hero n-soon"><h2>${G}학년 과목은 준비하고 있어요</h2>${G==myG()?'<button class="n-go" onclick="gSet(2)">2학년 과목 둘러보기</button>':`<button class="n-go" onclick="gSet(${myG()})">내 학년으로 돌아가기</button>`}</div><section class="n-sh"><h3>${G}학년 과목</h3>${L.length?`<div class="n-g">${L.map(n=>`<div class="n-sj off"><span class="n-nc" aria-hidden="true">${esc(n)}</span><b>${esc(n)}</b><span class="n-pr"><em>준비 중</em></span></div>`).join('')}</div>`:''}</section>`}
 const homeTop=()=>{const D=dayOK(dkey()),n=streakN();let u=0;try{u=unread()+(POSTS||[]).filter(pNew).length}catch(e){}
  return `<header class="n-hd n-home"><h1 class="n-logo" aria-label="풍산 학습">${HW_TITLE}</h1>${gSelHTML()}<div class="n-r"><button class="n-fl${D?'':' off'}" aria-label="연속 학습 ${n}일" onclick="stkTog(this)">${flameSVG(n,D)}</button><button class="n-ib mlb" aria-label="소식" onclick="board()">${NI(NP.bell)}<span class="mlc"${u?'':' hidden'}>${u>9?'9+':u}</span></button><button class="n-ib" aria-label="피드백 보내기" onclick="fbForm(0)">${NI(NP.chat)}</button></div></header>`};
-function mySubs(){const ALL=SUBJ.flat().map(x=>x[0]),SEL=myG()!==2&&!(R._sel||[]).length?ALL.filter(x=>!COMMON.includes(x)):Array.isArray(R._sel)?R._sel:[];return [...ALL.filter(x=>COMMON.includes(x)),...ALL.filter(x=>SEL.includes(x))]}
+// 내 학년이 아닌 학년의 홈을 볼 때는 선택과목과 상관없이 모든 과목
+function mySubs(){const ALL=SUBJ.flat().map(x=>x[0]),SEL=myG()!==2?ALL:Array.isArray(R._sel)?R._sel:[];return [...ALL.filter(x=>COMMON.includes(x)),...ALL.filter(x=>!COMMON.includes(x)&&SEL.includes(x))]}
 // 전체 과목: 따로 된 화면이라 뒤로가기로 홈에 돌아온다
 function allSubs(){show(nSub('전체 과목',SUBJ.map((r,i)=>`<div class="n-sec"><h3>${SECN[i]}</h3>${sjGrid(r.map(x=>x[0]))}</div>`).join(''),{cls:'n-all'}),'all');animBars()}
 // 큰 표지: 최근에 공부한 순서로 둥글게 이어짐. 옆 표지를 누르면 가운데로 오고, 가운데 표지를 누르면 그 과목으로 간다
@@ -416,7 +418,7 @@ function fanTap(b,i){const L=fanL(),n=L[i];if(!n||Date.now()-FANT<320)return;if(
 function homeHTML(){
  if(vg()!==2)return kPage('home',homeTop(),gradePH(vg()).replace(/<\/section>$/,hngSec()+'</section>'));
  const my=mySubs(),L=fanL(),n=L[fanC(L)];
- return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${L.map((x,i)=>`<button class="n-cv ${fanK(i,L)}" onclick="fanTap(this,${i})" aria-label="${sNm(x)}">${cvI(x)}</button>`).join('')}</div><div class="n-cap">${capHTML(n)}</div>`:''}</div><section class="n-sh"><h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>${sjGrid(my)}${hngSec()}</section>`)}
+ return kPage('home',homeTop(),`<div class="n-hero">${n?`<div class="n-fan">${L.map((x,i)=>`<button class="n-cv ${fanK(i,L)}" onclick="fanTap(this,${i})" aria-label="${sNm(x)}">${cvI(x)}</button>`).join('')}</div><div class="n-cap">${capHTML(n)}</div>`:''}</div><section class="n-sh">${myG()===2?`<h3>내 과목</h3><button class="n-all" onclick="allSubs()">전체 과목${NI(NP.ch,16,2.3)}</button>`:'<h3>2학년 과목</h3>'}${sjGrid(my)}${hngSec()}</section>`)}
 // 연속 학습: 홈 위쪽 불꽃을 누르면 이번 주가 나옴
 function stkTog(b){const o=document.getElementById('stkp');if(o){o.remove();return}
  const now=new Date(),td=dayOK(dkey()),yd=new Date(now);yd.setDate(now.getDate()-1);const pend=!td&&dayOK(dkey(yd)),mo=new Date(now);mo.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -1728,7 +1730,7 @@ function askBox(title,msg,ok){return new Promise(res=>{const w=document.createEl
 let PFOK=false,PFSHOW=false,CALM=null;
 function pfGate(next){pfForm('비밀번호 확인',`<p class="pf-q">${next=='nick'?'닉네임을 바꾸려면':next=='pin'?'비밀번호를 바꾸려면':'비밀번호를 보려면'} 지금 비밀번호 4자리를 입력해 주세요.</p><input type="text" class="pw pf-inp pf-pin" autocomplete="off" id="gp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="비밀번호" aria-label="비밀번호" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==4)pfChk('${next||''}')">`);setTimeout(()=>{const e=document.getElementById('gp');if(e)e.focus()},50)}
 function pfChk(next){const e=document.getElementById('gp');if(e.value===PIN){PFOK=true;if(next=='cal')return cal();if(next=='nick')return pfNick();if(next=='pin')return pfPin();if(next=='show'){PFSHOW=true;return goUp()}return profile()}e.value='';soonMsg('비밀번호가 틀렸어요.')}
-const APPV='v303';
+const APPV='v304';
 function nagTog(){if(R._nagoff)delete R._nagoff;else R._nagoff=1;save();profile();soonMsg(R._nagoff?'공부 알림을 껐어요.':'공부를 안 한 날 저녁에 알림이 와요.')}
 // 설문조사: 원하는 사람만 (관리자 계정은 관리자 화면의 미리보기를 씀)
 const pfGo=(t,s,on)=>`<button class="pf-go" onclick="${on}"><b>${t}</b><span>${s}</span>${NI(NP.ch,18,2.2)}</button>`;
@@ -1754,7 +1756,7 @@ function pfHTML(){const ch=kChips('pf');if(KCH.pf>=ch.length)KCH.pf=0;const nm=c
  const sv=Object.keys(R).filter(k=>k[0]!='_'&&R[k]&&typeof R[k]=='object'&&'ok' in R[k]).length,fix=ADMINMODE||SUBMODE,sc=R._school||'',gr=R._grade?R._grade+'학년':'';
  const who=`<div class="pf-who"><h2>${esc(NICK)}</h2>${sc||gr?`<p>${esc((sc+' '+gr).trim())}</p>`:''}</div><dl class="pf-nums"><div><dt>연속 학습</dt><dd>${streakN()}<i>일</i></dd></div><div><dt>이번 주 공부</dt><dd>${stBig(wk)}</dd></div><div><dt>푼 문제</dt><dd>${sv}<i>문제</i></dd></div></dl>`;
  const sel=Array.isArray(R._sel)?R._sel:null;
- const bk=c=>`<section class="pf-bk ${c}"><h3>선택과목</h3><button class="n-bt" onclick="pickSel()">바꾸기</button>${sel&&sel.length?`<div>${sel.map(n=>COVER[n]?`<img src="${COVER[n]}" alt="${esc(sNm(n))}">`:`<span>${esc(sNm(n))}</span>`).join('')}</div>`:`<p>${sel?'없음':'아직 안 골랐어요'}</p>`}</section>`;
+ const bk=c=>R._grade==1?'':`<section class="pf-bk ${c}"><h3>선택과목</h3><button class="n-bt" onclick="pickSel()">바꾸기</button>${sel&&sel.length?`<div>${sel.map(n=>COVER[n]?`<img src="${COVER[n]}" alt="${esc(sNm(n))}">`:`<span>${esc(sNm(n))}</span>`).join('')}</div>`:`<p>${sel?'없음':'아직 안 골랐어요'}</p>`}</section>`;
  const th=thNow(),nv=nmNow(),ns=notiState();
  const rows=`<div class="pf-gp"><div class="pf-rw"><span>테마</span><b>${THS.find(x=>x[0]==th)[1]}</b><button class="n-bt" onclick="themePage()">바꾸기</button></div>
 <div class="pf-rw"><span>필기 보기</span><b></b><div class="pf-s2">${NMS.map(([v,n],i)=>`<button class="${v==nv?'on':''}" aria-label="${n}" aria-pressed="${v==nv}" onclick="nmSet(${v}).then(profile)">${['이어보기','넘겨보기','함께보기'][i]}</button>`).join('')}</div></div></div>
@@ -1933,7 +1935,7 @@ function setR(r){const prev=CURR;if(prev!==r){SCRS[pgKey(prev)]=scY();const m=r.
 function parentOf(r){const [k,...rest]=r.split('/'),v=rest.join('/');
  if(!r)return null;if(k=='subjects')return null;
  if(k=='tong')return 'subj/영어';if(k=='prob'||k=='notes')return 'subj/'+v;if(k=='note'){const ps=v.split('/');ps.pop();ps.pop();return 'subj/'+ps.join('/')}
- if(k=='sel')return Array.isArray(R._sel)?'subjects':null;
+ if(k=='sel')return selOK()?'subjects':null;
   if(k=='theme')return 'profile';if(k=='pdf')return 'admin';
  if(k=='all'||k=='leader'||k=='tree')return 'subjects';if((k=='inbox'||k=='board')&&v)return LS()?'subjects':'board';if(k=='inbox')return 'board';if(k=='board')return 'subjects';
  if(k=='pick'||k=='menu'||k=='subj'||k=='profile'&&!v)return 'subjects';if(k=='stats')return 'subjects';if(k=='admin'&&!v)return 'profile';if(k=='admin'&&/^[wnd](\/|$)/.test(v))return BKO[v[0]]||(v[0]=='w'?'board':'profile');
